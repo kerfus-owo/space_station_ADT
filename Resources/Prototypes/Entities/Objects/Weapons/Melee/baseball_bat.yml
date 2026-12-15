@@ -5,7 +5,7 @@
   description: A robust baseball bat.
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Melee/baseball_bat.rsi
+    sprite: ADT/Objects/Weapons/Melee/baseball_bat.rsi #ADT-Tweak
     state: icon
   - type: MeleeWeapon
     wideAnimationRotation: -135
@@ -23,6 +23,11 @@
         Structural: 10
   - type: Item
     size: Normal
+    shape:
+    - 0,0,0,3
+    storedSprite:
+      state: storage
+      sprite: ADT/Objects/Weapons/Melee/baseball_bat.rsi #ADT-Tweak
   - type: Tool
     qualities:
     - Rolling
@@ -31,6 +36,7 @@
     quickEquip: false
     slots:
     - back
+    - suitStorage #ADT-Tweak
   - type: Construction
     graph: WoodenBat
     node: bat
@@ -54,6 +60,11 @@
     state: icon
   - type: Item
     size: Normal
+    shape:
+    - 0,0,0,3
+    storedSprite:
+      state: storage
+      sprite: Objects/Weapons/Melee/incomplete_bat.rsi
     sprite: Objects/Weapons/Melee/incomplete_bat.rsi
   - type: Construction
     graph: WoodenBat

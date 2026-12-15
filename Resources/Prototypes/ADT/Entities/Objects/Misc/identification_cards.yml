@@ -1,4 +1,12 @@
 - type: entity
+  parent: ResearchIDCard
+  id: XenobioIDCard
+  name: xenobiologist ID card
+  components:
+  - type: IdCard
+    jobTitle: job-name-xenobio
+
+- type: entity
   parent: IDCardStandard
   id: MagistratIDCard
   name: magistrat ID card
@@ -61,6 +69,82 @@
         - state: idconsultant
     - type: PresetIdCard
       job: ADTCentcomConsultant
+
+- type: entity
+  parent: IDCardStandard
+  id: ADTCentcomInspectorIDCard
+  name: Centcom Inspector ID card
+  components:
+    - type: Sprite
+      sprite: ADT/Objects/Misc/id_cards.rsi
+      layers:
+        - state: centcom
+        - state: idcardinspector
+    - type: IdCard
+      jobTitle: job-name-ADTCentcomInspector
+    - type: PresetIdCard
+      job: ADTCentcomInspector
+
+- type: entity
+  parent: IDCardStandard
+  id: ADTCentcomInquisitorIDCard
+  name: Inquisitor ID card
+  components:
+    - type: Sprite
+      sprite: ADT/Objects/Misc/id_cards.rsi
+      layers:
+        - state: centcom
+        - state: idcardinquisitor
+    - type: IdCard
+      jobTitle: job-name-ADTInquisition
+    - type: PresetIdCard
+      job: ADTCentcomInquisitor
+
+- type: entity
+  parent: IDCardStandard
+  id: ADTCentcomOperatorIDCard
+  name: Operator ID card
+  components:
+    - type: Sprite
+      sprite: ADT/Objects/Misc/id_cards.rsi
+      layers:
+        - state: centcom
+        - state: idcentcomoperator
+    - type: IdCard
+      jobTitle: job-name-ADTCentcomOperator
+    - type: PresetIdCard
+      job: ADTCentcomOperator
+
+
+- type: entity
+  parent: IDCardStandard
+  id: ADTCentcomOfficerIDCard
+  name: centcom officer ID card
+  components:
+    - type: Sprite
+      sprite: ADT/Objects/Misc/id_cards.rsi
+      layers:
+        - state: centcom
+        - state: idcentcomofficer
+    - type: IdCard
+      jobTitle: job-name-ADTCentcomOfficer
+    - type: PresetIdCard
+      job: ADTCentcomOfficer
+
+- type: entity
+  parent: IDCardStandard
+  id: ADTSODOfficerIDCard
+  name: SOD Officer ID card
+  components:
+    - type: Sprite
+      sprite: ADT/Objects/Misc/id_cards.rsi
+      layers:
+        - state: centcom
+        - state: idsodofficer
+    - type: IdCard
+      jobTitle: job-name-ADTSODOfficer
+    - type: PresetIdCard
+      job: ADTSODOfficer
 
 - type: entity
   parent: IDCardStandard
@@ -436,6 +520,16 @@
   components:
   - type: IdCard
     jobTitle: job-name-welder
+
+# Quartermaster
+
+- type: entity
+  parent: QuartermasterIDCard
+  id: ADTIntendantIDCard
+  name: intendant ID card
+  components:
+  - type: IdCard
+    jobTitle: job-name-intendant
 
 # Cargo Technician
 

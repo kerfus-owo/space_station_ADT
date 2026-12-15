@@ -7,20 +7,12 @@ namespace Content.Shared.Xenoarchaeology.Artifact.XAT;
 /// Base type for xeno artifact trigger systems. Each system should work with 1 trigger mechanics.
 /// </summary>
 /// <typeparam name="T">Type of XAT component that system will work with.</typeparam>
-public abstract class BaseXATSystem<T> : EntitySystem where T : Component
+public abstract partial class BaseXATSystem<T> : EntitySystem where T : Component
 {
-    [Dependency] protected readonly IGameTiming Timing = default!;
-    [Dependency] protected readonly SharedXenoArtifactSystem XenoArtifact = default!;
+    [Dependency] protected IGameTiming Timing = default!;
+    [Dependency] protected SharedXenoArtifactSystem XenoArtifact = default!;
 
-    private EntityQuery<XenoArtifactUnlockingComponent> _unlockingQuery;
-
-    /// <inheritdoc/>
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        _unlockingQuery = GetEntityQuery<XenoArtifactUnlockingComponent>();
-    }
+    [Dependency] private EntityQuery<XenoArtifactUnlockingComponent> _unlockingQuery = default!;
 
     /// <summary>
     /// Subscribes to event occurring on artifact (and by relaying - on node).
@@ -33,7 +25,7 @@ public abstract class BaseXATSystem<T> : EntitySystem where T : Component
         {
         // ADT-Tweak-Start: Добавлены проверки существования сущности
         // Проверяем существование сущности перед получением компонента
-        if (!EntityManager.EntityExists(uid))
+        if (!Exists(uid))
             return;
 
         if (!TryComp<XenoArtifactNodeComponent>(uid, out var nodeComp))
@@ -56,7 +48,7 @@ public abstract class BaseXATSystem<T> : EntitySystem where T : Component
     protected bool CanTrigger(Entity<XenoArtifactComponent> artifact, Entity<XenoArtifactNodeComponent> node)
     {
         // Проверяем существование обеих сущностей
-        if (!EntityManager.EntityExists(artifact.Owner) || !EntityManager.EntityExists(node.Owner))
+        if (!Exists(artifact.Owner) || !Exists(node.Owner))
             return false;
 
         // Проверяем компоненты
@@ -85,12 +77,9 @@ public abstract class BaseXATSystem<T> : EntitySystem where T : Component
     /// </summary>
     protected void Trigger(Entity<XenoArtifactComponent> artifact, Entity<T, XenoArtifactNodeComponent> node)
     {
-        if (!Timing.IsFirstTimePredicted)
-            return;
-
         //ADT-tweak-start
         // Дополнительная проверка существования перед триггером
-        if (!EntityManager.EntityExists(artifact.Owner) || !EntityManager.EntityExists(node.Owner))
+        if (!Exists(artifact.Owner) || !Exists(node.Owner))
             return;
         //ADT-tweak-end
 

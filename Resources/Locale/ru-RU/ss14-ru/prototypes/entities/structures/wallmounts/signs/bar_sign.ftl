@@ -1,5 +1,5 @@
 ent-BaseBarSign = вывеска бара
-    .desc = { ent-BaseStructure.desc }
+    .desc = { ent-BaseWallmountGlass.desc }
 ent-BarSign = вывеска бара
     .desc = { ent-BaseBarSign.desc }
     .suffix = Случайный
@@ -53,3 +53,5 @@ ent-BarSignMaltroach = Пивная Моль
     .desc = Сквик!
 ent-BarSignWhiskeyEchoes = Виски Эхо
     .desc = Элитный бар для элитных опер... Подождите, это же станция Nanotrasen. Почему эта вывеска в базе данных?
+ent-BarSignEmped = сбоящая вывеска бара
+    .desc = Кажется, хороший шлепок её починит.

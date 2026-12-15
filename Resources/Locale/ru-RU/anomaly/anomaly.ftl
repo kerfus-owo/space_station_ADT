@@ -8,6 +8,7 @@ anomaly-particles-zeta = Зета-частицы
 anomaly-particles-omega = Омега-частицы
 anomaly-particles-sigma = Сигма-частицы
 anomaly-scanner-component-scan-complete = Сканирование завершено!
+anomaly-scanner-verb-scan = Просканировать аномалию
 anomaly-scanner-ui-title = сканер аномалий
 anomaly-scanner-no-anomaly = Нет просканированной аномалии.
 anomaly-scanner-severity-percentage = Потенциальная опасность: [color=gray]{ $percent }[/color]
@@ -53,6 +54,8 @@ anomaly-sync-examine-connected = Он [color=darkgreen]присоединён[/c
 anomaly-sync-examine-not-connected = Он [color=darkred]не присоединён[/color] к аномалии.
 anomaly-sync-connect-verb-text = Присоединить аномалию
 anomaly-sync-connect-verb-message = Присоединить близлежащую аномалию к { $machine }.
+anomaly-sync-disconnect-verb-text = Отсоединить аномалию
+anomaly-sync-disconnect-verb-message = Отсоединить подключённую аномалию от { $machine }.
 anomaly-generator-ui-title = генератор аномалий
 anomaly-generator-fuel-display = Топливо:
 anomaly-generator-cooldown = Перезарядка: [color=gray]{ $time }[/color]
@@ -90,3 +93,5 @@ anomaly-behavior-inconstancy = [color=crimson]Обнаружено непост�
 anomaly-behavior-fast = [color=crimson]Частота импульсов значительно повышена.[/color]
 anomaly-behavior-strenght = [color=crimson]Мощность импульсов значительно повышена.[/color]
 anomaly-behavior-moving = [color=crimson]Обнаружена координатная нестабильность.[/color]
+anomaly-scanner-doafter-examine = { CAPITALIZE($user) } [color=plum]сканирует аномалию[/color].
+anomaly-secret-admin = [color=red](ОШИБКА)[/color]

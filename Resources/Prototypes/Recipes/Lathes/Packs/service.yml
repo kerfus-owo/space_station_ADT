@@ -4,7 +4,7 @@
   id: ServiceStatic
   recipes:
   #ADT-Tweak-Start
-  - ADTWateringCan 
+  - ADTWateringCan
   - Mousetrap
   - ADTPlantAnalyzer
   - ADTBotanicalSeedDNADisk
@@ -41,10 +41,12 @@
   - MicrowaveMachineCircuitboard
   - ReagentGrinderMachineCircuitboard
   - ElectricGrillMachineCircuitboard
-  - BoozeDispenserMachineCircuitboard
-  - SodaDispenserMachineCircuitboard
+  - ADTEnergyBoozeDispenserMachineCircuitboard #ADT-Tweak
+  - ADTEnergySodaDispenserMachineCircuitboard #ADT-Tweak
+  - SmartFridgeCircuitboard
   - PrinterDocMachineCircuitboard # Corvax-Printer
   - ADTCoffeeMachineCircuitboard # ADT Tweak
+  - ADTBookPrinterMachineCircuitboard # ADT Tweak
 
 ## Dynamic
 
@@ -57,12 +59,14 @@
   - MegaSprayBottle
   - ADTBluespaceTrashCan # ADT tweak
   - ADTAdvancedWateringCan #ADT-Tweak
+  # - TrashBagHolding # ADT-Tweak
 
 - type: latheRecipePack
   id: Instruments
   recipes:
   - SynthesizerInstrument
   - PushHorn
+  - ADTJukeBoxPlayerVintage #ADT-Tweak
 
 - type: latheRecipePack
   id: ServiceBoards
@@ -77,9 +81,10 @@
   - ReagentGrinderIndustrialMachineCircuitboard
   - JukeboxCircuitBoard
   - DawInstrumentMachineCircuitboard
+  - ADTColormatMachineCircuitboard # ADT-Tweak
   # ADT-Tweak-Start
-  - ADTAdvancedMicrowaveMachineCircuitBoard
+  # - ADTAdvancedMicrowaveMachineCircuitBoard
   - ADTCoffeeMachineBluespaceCircuitboard
-  - ADTAdvancedReagentGrinderMachineCircuitboard
-  - ADTHydroponicsTrayAdvancedMachineCircuitboard
+  # - ADTAdvancedReagentGrinderMachineCircuitboard
+  # - ADTHydroponicsTrayAdvancedMachineCircuitboard
   # ADT-Tweak-End

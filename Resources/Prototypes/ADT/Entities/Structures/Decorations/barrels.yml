@@ -1,5 +1,6 @@
-- type: entity
-  id: ADTBaseBarrel
+﻿- type: entity
+  abstract: true
+  id: ADTBaseBarrelStructure
   parent: BaseStructureDynamic
   name: black barrel
   description: Do a barrel roll!
@@ -10,9 +11,23 @@
     sprite: /Textures/ADT/Structures/Decoration/blackbarrel.rsi
     state: barrel
   - type: Damageable
-    damageContainer: StructuralInorganic
     damageModifierSet: StructuralMetallicStrong
+  - type: Injurable
+    damageContainer: StructuralInorganic
   - type: Pullable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  id: ADTBaseBarrel
+  parent: ADTBaseBarrelStructure
+  components:
   - type: Destructible
     thresholds:
     - trigger:
@@ -24,15 +39,13 @@
           SheetSteel1:
             min: 3
             max: 5
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
   - type: Construction
     graph: ADTBaseBarrel
     node: adtbasebarrel
 
 - type: entity
   id: ADTBarrelPlanks
-  parent: ADTBaseBarrel
+  parent: ADTBaseBarrelStructure
   components:
   - type: Sprite
     noRot: true
@@ -50,24 +63,22 @@
             min: 3
             max: 5
           MaterialWoodPlank1:
-            min: 2
-            max: 4
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
+            min: 1
+            max: 3
   - type: Construction
     graph: ADTBarrelPlanks
     node: adtbarrelplanks
 
 - type: entity
   id: ADTBarrelFire
-  parent: ADTBaseBarrel
+  parent: ADTBaseBarrelStructure
   name: barrel fire
   description: Perfectly warm for the perfectly jobless!
   components:
   - type: Sprite
     noRot: true
-    sprite: /Textures/ADT/Structures/Decoration/blackbarrel.rsi
-    state: barrel_fire
+    sprite: Structures/Storage/barrels.rsi
+    state: flamingmetalbarrel
   - type: Destructible
     thresholds:
     - trigger:
@@ -80,10 +91,8 @@
             min: 3
             max: 5
           Coal1:
-            min: 3
-            max: 4
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
+            min: 1
+            max: 3
   - type: PointLight
     radius: 5
     energy: 3
@@ -97,3 +106,5 @@
   - type: Construction
     graph: ADTBarrelFire
     node: adtbarrelfire
+  - type: ParticleEmitter
+    effect: ADTFireContinuous

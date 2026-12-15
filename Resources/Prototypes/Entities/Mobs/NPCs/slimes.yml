@@ -1,7 +1,7 @@
-- type: entity
+﻿- type: entity
   name: basic slime
   id: BaseMobAdultSlimes
-  parent: [ SimpleMobBase, MobCombat ]
+  parent: [ BaseMobSlimes, SimpleMobBase, MobCombat, BaseSlicingRefinable, MobNightVision, BaseMobDestructible ]
   abstract: true
   description: It looks so much like jelly. I wonder what it tastes like?
   components:
@@ -37,9 +37,8 @@
     tags:
     - FootstepSound
     - DoorBumpOpener
-  - type: Butcherable
-    butcheringType: Knife
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: FoodMeatSlime
       amount: 2
   - type: Respirator
@@ -51,10 +50,14 @@
         Asphyxiation: -1.0
     maxSaturation: 15
   - type: Damageable
-    damageContainer: Biological
     damageModifierSet: Slime
+  - type: Injurable
+    damageContainer: Biological
   - type: Bloodstream
-    bloodReagent: Slime
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Slime
+        Quantity: 150
     bloodlossDamage:
       types:
         Bloodloss:
@@ -75,22 +78,18 @@
     - reagents: [ Water, SpaceCleaner ]
       methods: [ Touch ]
       effects:
-      - !type:WashCreamPieReaction
+      - !type:WashCreamPie
     - reagents: [ Water ]
       methods: [ Touch ]
       effects:
       - !type:HealthChange
-        scaleByQuantity: true
         damage:
           types:
-            Heat: 0.15
+            Heat: 0.60 # ADT-Tweak 0.05 -> 0.60 #Same as slime species
       - !type:PopupMessage
         type: Local
         messages: [ "slime-hurt-by-water-popup" ]
-        probability: 0.25
-  - type: Body
-    prototype: Slimes
-    requiredLegs: 1
+        probability: 0.35 #ADT-Tweak 0.25 > 0.35
   - type: MeleeWeapon
     altDisarm: false
     soundHit:
@@ -187,8 +186,8 @@
       rules: ghost-role-information-angry-slimes-rules
       mindRoles:
       - MindRoleGhostRoleTeamAntagonist
-#      raffle:
-#        settings: short ADT tweak для быстрого захода на рольку
+      raffle:
+        settings: short
 
 - type: entity
   name: green slime
@@ -227,8 +226,8 @@
       rules: ghost-role-information-angry-slimes-rules
       mindRoles:
       - MindRoleGhostRoleTeamAntagonist
-#      raffle:
-#        settings: short ADT tweak для быстрого захода на рольку
+      raffle:
+        settings: short
 
 - type: entity
   name: yellow slime
@@ -266,5 +265,5 @@
       rules: ghost-role-information-angry-slimes-rules
       mindRoles:
       - MindRoleGhostRoleTeamAntagonist
-#      raffle:
-#        settings: short ADT tweak для быстрого захода на рольку
+      raffle:
+        settings: short

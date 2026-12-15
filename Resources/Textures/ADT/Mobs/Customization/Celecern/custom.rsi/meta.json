@@ -1,0 +1,187 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Created by discord:lunalita",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "bint1-l-leg",
+            "directions": 4
+        },
+        {
+            "name": "bint1-r-leg",
+            "directions": 4
+        },
+        {
+            "name": "bint2-l-leg",
+            "directions": 4
+        },
+        {
+            "name": "bint2-r-leg",
+            "directions": 4
+        },
+        {
+            "name": "bint3-l-leg",
+            "directions": 4
+        },
+        {
+            "name": "bint3-r-leg",
+            "directions": 4
+        },
+        {
+            "name": "blood_moons",
+            "directions": 4
+        },
+        {
+            "name": "color_hooves",
+            "directions": 4
+        },
+        {
+            "name": "color_hooves_l",
+            "directions": 4
+        },
+        {
+            "name": "color_hooves_r",
+            "directions": 4
+        },
+        {
+            "name": "double_shetka",
+            "directions": 4
+        },
+        {
+            "name": "fawn_spots",
+            "directions": 4
+        },
+        {
+            "name": "goatee",
+            "directions": 4
+        },
+        {
+            "name": "guards_stripes",
+            "directions": 4
+        },
+        {
+            "name": "hair_celecern",
+            "directions": 4
+        },
+        {
+            "name": "legs_fur",
+            "directions": 4
+        },
+        {
+            "name": "legs_fur_l",
+            "directions": 4
+        },
+        {
+            "name": "legs_fur_r",
+            "directions": 4
+        },
+        {
+            "name": "legs_gradient",
+            "directions": 4
+        },
+        {
+            "name": "legs_gradient_l",
+            "directions": 4
+        },
+        {
+            "name": "legs_gradient_r",
+            "directions": 4
+        },
+        {
+            "name": "lines_emperos",
+            "directions": 4
+        },
+        {
+            "name": "mini_shetka",
+            "directions": 4
+        },
+        {
+            "name": "queen_lines",
+            "directions": 4
+        },
+        {
+            "name": "scar1-l-leg",
+            "directions": 4
+        },
+        {
+            "name": "scar1-r-leg",
+            "directions": 4
+        },
+        {
+            "name": "scar2-l-leg",
+            "directions": 4
+        },
+        {
+            "name": "scar2-r-leg",
+            "directions": 4
+        },
+        {
+            "name": "scar3-l-leg",
+            "directions": 4
+        },
+        {
+            "name": "scar3-r-leg",
+            "directions": 4
+        },
+        {
+            "name": "shetka",
+            "directions": 4
+        },
+        {
+            "name": "stars",
+            "directions": 4
+        },
+        {
+            "name": "stripes",
+            "directions": 4
+        },
+        {
+            "name": "tattoo",
+            "directions": 4
+        },
+        {
+            "name": "tree_lines",
+            "directions": 4
+        },
+        {
+            "name": "trinity_spots",
+            "directions": 4
+        },
+        {
+            "name": "uzor1-l-leg",
+            "directions": 4
+        },
+        {
+            "name": "uzor1-r-leg",
+            "directions": 4
+        },
+        {
+            "name": "uzor2-l-leg",
+            "directions": 4
+        },
+        {
+            "name": "uzor2-r-leg",
+            "directions": 4
+        },
+        {
+            "name": "uzor3-l-leg",
+            "directions": 4
+        },
+        {
+            "name": "uzor3-r-leg",
+            "directions": 4
+        },
+        {
+            "name": "uzor4-l-leg",
+            "directions": 4
+        },
+        {
+            "name": "uzor4-r-leg",
+            "directions": 4
+        }
+    ]
+}

@@ -21,20 +21,20 @@ public sealed partial class GeneralRecord : Control
     // ADT Station Records Showcase End
 
     public Action<uint>? OnDeletePressed;
-    public GeneralRecord(GeneralStationRecord record, bool canDelete, uint? id, IEntityManager ent, IPrototypeManager proto)    // ADT Station Records Showcase Tweaked
+    public GeneralRecord(GeneralStationRecord record, bool canDelete, uint? id, IEntityManager ent, IPrototypeManager prototypeManager)
     {
         RobustXamlLoader.Load(this);
         // ADT Station Records Showcase Start
         _ui = UserInterfaceManager.GetUIController<LobbyUIController>();
         _ent = ent;
         _ent.DeleteEntity(CurrentShowcase);
-        var dummy = _ui.LoadProfileEntity(record.Profile, proto.Index<JobPrototype>(record.JobPrototype), true);
+        var dummy = _ui.LoadProfileEntity(record.Profile, prototypeManager.Index<JobPrototype>(record.JobPrototype), true);
         Showcase.SetEntity(dummy);
 
         RecordName.SetMessage(record.Name, defaultColor: Color.White);
         Age.SetMessage(Loc.GetString("general-station-record-console-record-age", ("age", record.Age.ToString())), defaultColor: Color.White);
         Title.SetMessage(Loc.GetString("general-station-record-console-record-title",
-            ("job", Loc.GetString(record.JobTitle))), defaultColor: Color.White);
+            ("job", record.JobTitle)), defaultColor: Color.White); // ADT-Tweak
         Species.SetMessage(Loc.GetString("general-station-record-console-record-species", ("species", Loc.GetString("species-name-" + record.Species.ToLower()))), defaultColor: Color.White);
         Gender.SetMessage(Loc.GetString("general-station-record-console-record-gender",
             ("gender", Loc.GetString("station-records-sex-" + record.Profile.Sex.ToString().ToLower()))), defaultColor: Color.White);
@@ -44,7 +44,8 @@ public sealed partial class GeneralRecord : Control
         Dna.Text = Loc.GetString("general-station-record-console-record-dna",
             ("dna", record.DNA ?? Loc.GetString("generic-not-available-shorthand")));
 
-        if (canDelete && id != null )
+        if (canDelete && id != null)
+        if (canDelete && id != null)
         {
             DeleteButton.Visible = true;
             DeleteButton.OnPressed += _ => OnDeletePressed?.Invoke(id.Value);
@@ -52,6 +53,7 @@ public sealed partial class GeneralRecord : Control
     }
 
     // ADT Station Records Showcase Start
+    [Obsolete]
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);

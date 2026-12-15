@@ -1,10 +1,15 @@
-# Core logic shared between regular and wall-mount substation
+﻿# Core logic shared between regular and wall-mount substation
 - type: entity
   abstract: true
   id: CoreSubstation
   components:
   # Core power behavior
   - type: Battery
+    # Very important:
+    # Disable networking to prevent the battery getting continuously dirtied every tick as it interacts with the power network.
+    # This can not be done by changing the charge rate as the power supply ramps up over time.
+    # This disables prediction for this battery.
+    netsync: false
   - type: ExaminableBattery
   - type: NodeContainer
     examinable: true
@@ -47,8 +52,9 @@
 
   # Damage
   - type: Damageable
-    damageContainer: StructuralInorganic
     damageModifierSet: StructuralMetallicStrong
+  - type: Injurable
+    damageContainer: StructuralInorganic
   - type: PacifismDangerousAttack
 
   # Guidebook
@@ -68,7 +74,7 @@
 - type: entity
   abstract: true
   id: BaseSubstation
-  parent: [ CoreSubstation, BaseMachine, ConstructibleMachine ]
+  parent: [ CoreSubstation, BaseMachine, ConstructibleMachine, BaseConstructibleMachineDestructible ]
   name: substation
   description: Reduces the voltage of electricity put into it.
   placement:
@@ -98,32 +104,17 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 200
+        damage: 175
       behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-    - trigger:
-        !type:DamageTrigger
-        damage: 100
-      behaviors:
-      - !type:DoActsBehavior
-        acts: ["Destruction"]
       - !type:PlaySoundBehavior
         sound:
           collection: MetalGlassBreak
       - !type:ExplodeBehavior
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          MachineFrameDestroyed:
-            min: 1
-            max: 1
       - !type:SpawnGasBehavior
         gasMixture:
           volume: 1000
           moles:
-          - 0 # oxygen
-          - 0 # nitrogen
-          - 340.5701689 # carbon dioxide
+            CarbonDioxide: 340.5701689 # carbon dioxide
           temperature: 373.15
   - type: Explosive
     explosionType: Default
@@ -133,6 +124,7 @@
   - type: WiresPanel
   - type: Machine
     board: SubstationMachineCircuitboard
+  - type: SubstationMachineParts #ADT-Tweak: machine parts
   - type: AmbientSound
     range: 3
   - type: Electrified
@@ -193,12 +185,6 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 200
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-    - trigger:
-        !type:DamageTrigger
         damage: 100
       behaviors:
       - !type:DoActsBehavior
@@ -247,12 +233,10 @@
   - type: ContainerFill
     containers:
       board: [ WallmountSubstationElectronics ]
-      manipulator: [ MicroManipulatorStockPart ]
       powercell: [ PowerCellSmall ]
   - type: ContainerContainer
     containers:
       board: !type:Container
-      manipulator: !type:Container
       powercell: !type:Container
 
       # Construction Frame

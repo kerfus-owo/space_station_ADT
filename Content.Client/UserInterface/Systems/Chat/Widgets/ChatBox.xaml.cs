@@ -1,3 +1,6 @@
+using System.Linq;
+using Content.Client.ADT.Chat.Controls;
+using Content.Client.ADT.UI.Chat; 
 using Content.Client.UserInterface.Systems.Chat.Controls;
 using Content.Shared.Chat;
 using Content.Shared.Input;
@@ -19,13 +22,15 @@ namespace Content.Client.UserInterface.Systems.Chat.Widgets;
 [Virtual]
 public partial class ChatBox : UIWidget
 {
-    [Dependency] private readonly IEntityManager _entManager = default!;
-    [Dependency] private readonly ILogManager _log = default!;
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private ILogManager _log = default!;
 
     private readonly ISawmill _sawmill;
     private readonly ChatUIController _controller;
+    private readonly ChatSearchController _searchController; // ADT-Tweak
 
     public bool Main { get; set; }
+    public string SearchFilter { get; private set; } = string.Empty; // ADT-Tweak
 
     public ChatSelectChannel SelectedChannel => ChatInput.ChannelSelector.SelectedChannel;
 
@@ -42,7 +47,14 @@ public partial class ChatBox : UIWidget
         ChatInput.ChannelSelector.OnChannelSelect += OnChannelSelect;
         ChatInput.FilterButton.Popup.OnChannelFilter += OnChannelFilter;
         ChatInput.FilterButton.Popup.OnNewHighlights += OnNewHighlights;
+        ChatInput.FilterButton.Popup.OnOpenCustomEmotes += OnOpenCustomEmotes; // ADT-Tweak
+        // ADT-Tweak start
+        ChatInput.OnSearchButtonPressed += ToggleSearch;
+        ChatSearch.OnSearchChanged += OnSearchTextChanged;
+        ChatSearch.OnSearchClosed += CloseSearch;
+        // ADT-Tweak end
         _controller = UserInterfaceManager.GetUIController<ChatUIController>();
+        _searchController = UserInterfaceManager.GetUIController<ChatSearchController>(); // ADT-Tweak
         _controller.MessageAdded += OnMessageAdded;
         _controller.HighlightsUpdated += OnHighlightsUpdated;
         _controller.RegisterChat(this);
@@ -61,8 +73,15 @@ public partial class ChatBox : UIWidget
             return;
         }
 
+        // ADT-Tweak start
+        if (_searchController.SkipMessage(SearchFilter, msg))
+        {
+            return;
+        }
+        // ADT-Tweak end
+
         if (msg is { Read: false, AudioPath: { } })
-            _entManager.System<AudioSystem>().PlayGlobal(msg.AudioPath, Filter.Local(), false, AudioParams.Default.WithVolume(msg.AudioVolume));
+            _entManager.System<AudioSystem>().PlayGlobal(msg.AudioPath, Filter.Local(), false, AudioParams.Default.AddVolume(msg.AudioVolume));
 
         msg.Read = true;
 
@@ -71,10 +90,64 @@ public partial class ChatBox : UIWidget
         AddLine(msg.WrappedMessage, color);
     }
 
+    // ADT-Tweak start
+    public void SetSearchFilter(string filter)
+    {
+        var query = filter.Trim();
+
+        if (SearchFilter == query)
+            return;
+
+        SearchFilter = query;
+        Repopulate();
+    }
+
+    private void ToggleSearch()
+    {
+        if (SearchPanel.Visible)
+        {
+            CloseSearch();
+        }
+        else
+        {
+            OpenSearch();
+        }
+    }
+
+    private void OpenSearch()
+    {
+        SearchPanel.Visible = true;
+        ChatSearch.FocusSearch();
+    }
+
+    private void CloseSearch()
+    {
+        if (!SearchPanel.Visible)
+            return;
+
+        SearchPanel.Visible = false;
+        ChatSearch.CancelPendingSearch();
+        ChatSearch.SearchInput.Clear();
+        _searchController.ClearSearch(this);
+    }
+
+    private void OnSearchTextChanged(string query)
+    {
+        _searchController.SetSearch(this, query);
+    }
+    // ADT-Tweak end
+
     private void OnHighlightsUpdated(string highlights)
     {
         ChatInput.FilterButton.Popup.UpdateHighlights(highlights);
     }
+
+    // ADT-Tweak-Start
+    private void OnOpenCustomEmotes()
+    {
+        _controller.OpenCustomEmotesWindow();
+    }
+    // ADT-Tweak-End
 
     private void OnChannelSelect(ChatSelectChannel channel)
     {
@@ -83,22 +156,24 @@ public partial class ChatBox : UIWidget
 
     public void Repopulate()
     {
+        // ADT-Tweak start
+        _controller.MessageAdded -= OnMessageAdded;
+
         Contents.Clear();
 
-        foreach (var message in _controller.History)
+        foreach (var message in _searchController.GetDisplayHistory(this, _controller.History, SearchFilter))
         {
-            OnMessageAdded(message.Item2);
+            OnMessageAdded(message);
         }
+
+        _controller.MessageAdded += OnMessageAdded;
+        // ADT-Tweak end
     }
 
     private void OnChannelFilter(ChatChannel channel, bool active)
     {
-        Contents.Clear();
-
-        foreach (var message in _controller.History)
-        {
-            OnMessageAdded(message.Item2);
-        }
+        // ADT-Tweak start
+        Repopulate();
 
         if (active)
         {
@@ -115,9 +190,9 @@ public partial class ChatBox : UIWidget
     {
         var formatted = new FormattedMessage(3);
         formatted.PushColor(color);
-        formatted.AddMarkupOrThrow(message);
+        formatted.AddMarkupPermissive(message); // ADT-Tweak
         formatted.Pop();
-        Contents.AddMessage(formatted);
+        Contents.AddMessage(formatted, tagsAllowed: null);
     }
 
     public void Focus(ChatSelectChannel? channel = null)
@@ -169,6 +244,14 @@ public partial class ChatBox : UIWidget
 
         if (args.Function == ContentKeyFunctions.CycleChatChannelForward)
         {
+            // ADT-Tweak-Start
+            if (ChatInput.Input is PrayerHintLineEdit prayerInput && prayerInput.TryCompleteHint())
+            {
+                args.Handle();
+                return;
+            }
+            // ADT-Tweak-End
+
             CycleChatChannel(true);
             args.Handle();
             return;
@@ -212,5 +295,10 @@ public partial class ChatBox : UIWidget
         ChatInput.Input.OnKeyBindDown -= OnInputKeyBindDown;
         ChatInput.Input.OnTextChanged -= OnTextChanged;
         ChatInput.ChannelSelector.OnChannelSelect -= OnChannelSelect;
+        // ADT-Tweak start
+        ChatInput.OnSearchButtonPressed -= ToggleSearch;
+        ChatSearch.OnSearchChanged -= OnSearchTextChanged;
+        ChatSearch.OnSearchClosed -= CloseSearch;
+        // ADT-Tweak end
     }
 }

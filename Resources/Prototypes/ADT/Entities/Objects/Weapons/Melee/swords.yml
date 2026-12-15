@@ -4,16 +4,15 @@
   id: ADTKatanacursed
   description: Ancient craftwork made with not so ancient plasteel.
   components:
-  - type: Sharp
-  - type: Unremoveable
+  - type: Tool
+    qualities:
+    - Slicing
   - type: Tag
     tags:
     - Katana
   - type: Sprite
     sprite: ADT/Objects/Weapons/Melee/katana_cursed.rsi
-    layers:
-    - state: icon-of
-      map: [ "enum.ComboWeaponState.State" ]
+    state: icon-of
   - type: MeleeWeapon
     wideAnimationRotation: -135
     attackRate: 1.3
@@ -24,86 +23,24 @@
     soundHit:
         path: /Audio/Weapons/bladeslice.ogg
     range: 2.3
+  - type: ADTCursedKatana
+    hungerDamage:
+      types:
+        Blunt: 8
+        Slash: 8
+        Piercing: 8
+    healCost:
+      types:
+        Slash: 10
+  - type: WeaponMartialArt
+    martialArtsForm: CursedKatana
+    combos: CursedKatanaMoves
   - type: Item
     sprite: ADT/Objects/Weapons/Melee/katana_cursed.rsi
   - type: DisarmMalus
   - type: GuideHelp
     guides:
-    - ADTMartialArts
-  - type: ComboWeapon
-    swapSound:
-      path: /Audio/ADT/Entities/helmet_drop.ogg
-    availableMoves:
-      - actionsNeeds:
-          - OffensiveWideHit
-          - OffensiveWideHit
-        comboEvent:
-          - !type:ComboEffectToStanding
-            comboEvents:
-            - !type:ComboDamageEffect
-              damage:
-                types:
-                  Slash: 10
-            - !type:ComboFallEffect
-            - !type:ComboSpawnEffect
-              spawnOnTarget: ADTByondCut
-            - !type:ComboAudioEffect
-              sound:
-                path: /Audio/ADT/Entities/Objects/Weapons/Melee/cut.ogg
-      - actionsNeeds:
-          - ProtectiveWideHit
-          - OffensiveHit
-          - ProtectiveWideHit
-        comboEvent:
-          - !type:ComboEffectToStuned
-            comboEvents:
-            - !type:ComboDamageEffect
-              damage:
-                types:
-                  Slash: 25
-            - !type:ComboTrowTargetEffect
-              thrownSpeed: 13
-          - !type:ComboAudioEffect
-            sound:
-              collection: SwordHit
-      - actionsNeeds:
-          - ProtectiveWideHit
-          - OffensiveHit
-          - ProtectiveHit
-        comboEvent:
-          - !type:ComboEffectToPulled
-            comboEvents:
-            - !type:ComboDamageEffect
-              damage:
-                types:
-                  Slash: 15
-            - !type:ComboStunEffect
-              stunTime: 4
-              dropItems: false
-          - !type:ComboAudioEffect
-            sound:
-              collection: SwordHit
-      - actionsNeeds:
-          - ProtectiveWideHit
-          - OffensiveWideHit
-        comboEvent:
-          - !type:ComboEffectToDowned
-            comboEvents:
-            - !type:ComboDamageEffect
-              damage:
-                types:
-                  Slash: 20
-            - !type:ComboEffectTeleportOnVictim
-            - !type:ComboAudioEffect
-              sound:
-                collection: SwordHit
-  - type: GenericVisualizer
-    visuals:
-      enum.ComboWeaponState.State:
-        enum.ComboWeaponState.State:
-          True: {state: icon-of}
-          False: {state: icon-prot}
-  - type: Appearance
+    - ADTMaKatana
 
 - type: entity
   parent: BaseItem
@@ -114,11 +51,7 @@
   - type: Sprite
     sprite: ADT/Objects/Specific/cursed_katana_shard.rsi
     state: katana-shard
-  - type: SpawnItemsOnUse
-    items:
-    - id: ADTKatanacursed
-    sound:
-      path: /Audio/Effects/demon_attack1.ogg
+  - type: ADTCursedKatanaShard
 
 - type: entity
   name: dagger plasma
@@ -149,10 +82,9 @@
     damage:
       types:
         Piercing: 8
-  - type: SolutionContainerManager
+  - type: SolutionManager
     solutions:
-      melee:
-        maxVol: 1
+    - ADTPlasmaDaggerSolution
   - type: MeleeChemicalInjector
     solution: melee
   - type: RefillableSolution
@@ -203,10 +135,9 @@
     damage:
       types:
         Piercing: 7
-  - type: SolutionContainerManager
+  - type: SolutionManager
     solutions:
-      melee:
-        maxVol: 1
+    - ADTGlassReinDaggerSolution
   - type: MeleeChemicalInjector
     solution: melee
   - type: RefillableSolution
@@ -257,10 +188,9 @@
     damage:
       types:
         Piercing: 6
-  - type: SolutionContainerManager
+  - type: SolutionManager
     solutions:
-      melee:
-        maxVol: 1
+    - ADTGlassDaggerSolution
   - type: MeleeChemicalInjector
     solution: melee
   - type: RefillableSolution
@@ -312,10 +242,9 @@
       types:
         Piercing: 5
         Radiation: 5
-  - type: SolutionContainerManager
+  - type: SolutionManager
     solutions:
-      melee:
-        maxVol: 1
+    - ADTGlassUranDaggerSolution
   - type: MeleeChemicalInjector
     solution: melee
   - type: RefillableSolution
@@ -479,3 +408,66 @@
   - type: Construction
     graph: ADTBBattleaxe
     node: ADTBoneCompBattleaxe
+
+- type: entity
+  parent: [ BaseSword, BaseSyndicateContraband ]
+  id: ADTRapier
+  name: rapier
+  description: A thin syndicate rapier, its blade designed to pierce through armor with precise thrusts.
+  components:
+  - type: Sprite
+    sprite: ADT/Objects/Weapons/Melee/rapier.rsi
+  - type: MeleeWeapon
+    attackRate: 1.5
+    damage:
+      types:
+        Slash: 17
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+  - type: ArmorPenetration
+    penetration: 0.3
+    heavyPenetration: 0.15
+  - type: Reflect
+    reflectProb: .1
+    spread: 90
+  - type: DisarmMalus
+
+- type: entity
+  parent: SolutionWeapon
+  id: ADTPlasmaDaggerSolution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    solution:
+      maxVol: 1
+      reagents: []
+
+- type: entity
+  parent: SolutionWeapon
+  id: ADTGlassReinDaggerSolution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    solution:
+      maxVol: 1
+      reagents: []
+
+- type: entity
+  parent: SolutionWeapon
+  id: ADTGlassDaggerSolution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    solution:
+      maxVol: 1
+      reagents: []
+
+- type: entity
+  parent: SolutionWeapon
+  id: ADTGlassUranDaggerSolution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    solution:
+      maxVol: 1
+      reagents: []

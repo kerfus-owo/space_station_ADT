@@ -4,17 +4,25 @@
   description: job-description-rd
   playTimeTracker: JobResearchDirector
   requirements:
-  - !type:RoleTimeRequirement
-    role: JobScientist
-    time: 18000 #5 hrs
-  - !type:DepartmentTimeRequirement
-    department: Science
-    time: 36000 #10 hrs
-  weight: 10
+    #- !type:RoleTimeRequirement
+    #  role: JobScientist
+    #  time: 5h
+    - !type:DepartmentTimeRequirement
+      department: Science
+      time: 10h # ADT-Tweak
+    - !type:TraitsRequirement #Corvax-TraitsRequirement
+      inverted: true
+      traits:
+      - Muted
+    # ADT-Tweak: Start
+    - !type:SpeciesRequirement
+      inverted: true
+      species:
+      - Vox
+    # ADT-Tweak: End
   startingGear: ResearchDirectorGear
   icon: "JobIconResearchDirector"
   supervisors: job-supervisors-captain
-  canBeAntag: false
   access:
   - Research
   - Command
@@ -28,7 +36,6 @@
   - !type:AddComponentSpecial
     components:
       - type: CommandStaff
-      # - type: PhantomTyranyTarget # ADT Phantom
 
 - type: startingGear
   id: ResearchDirectorGear
@@ -39,7 +46,7 @@
     back:
     - Flash
     - ADTtelescopicBaton #ADT-CustomADTLoadoutStart
-    - ADTHumanCubeWrapped #ADT-CustomADTLoadoutEnd
+    #- ADTHumanCubeWrapped #ADT-CustomADTLoadoutEnd
 
 - type: chameleonOutfit
   id: ResearchDirectorChameleonOutfit

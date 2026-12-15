@@ -1,25 +1,4 @@
-- type: guideEntry
-  id: References
-  name: guide-entry-references
-  priority: 30
-  text: "/ServerInfo/Guidebook/References.xml"
-  children:
-  - Medicine #ADT-Tweak
-# - Chemicals
-  - Drinks
-  - FoodRecipes
-  - Writing
-
-  # ADT-Tweak Start
-- type: guideEntry
-  id: Medicine
-  name: guide-entry-medicine
-  text: "/ServerInfo/Guidebook/Medicine.xml"
-  children:
-    - MedicinalRecipes
-    - Chemicals
-  #ADT-Tweak End
-
+# ADT-Tweak
 - type: guideEntry
   id: Drinks
   name: guide-entry-drinks
@@ -173,3 +152,8 @@
   name: guide-entry-writing
   text: "/ServerInfo/Guidebook/Writing.xml"
 
+- type: guideEntry
+  id: Lawsets
+  name: guide-entry-lawsets
+  text: "/ServerInfo/Guidebook/ReferenceTables/Lawsets.xml"
+  filterEnabled: True

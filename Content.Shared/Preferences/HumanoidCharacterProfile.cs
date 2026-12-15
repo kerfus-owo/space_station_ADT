@@ -1,15 +1,16 @@
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Content.Shared.ADT.CCVar;
-using Content.Shared.ADT.Language;
-using Content.Shared.ADT.SpeechBarks;
+using Content.Shared.ADT.Sponsors; // ADT-Tweak
 using Content.Shared.CCVar;
-using Content.Shared.Corvax.TTS;
+using Content.Shared.Chat.Prototypes;
+using Content.Shared.EntityEffects.Effects;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
+using Content.Shared.Speech.Components;
 using Content.Shared.Traits;
 using Robust.Shared.Collections;
 using Robust.Shared.Configuration;
@@ -17,8 +18,12 @@ using Robust.Shared.Enums;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Serialization.Markdown;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
+using Robust.Shared;
+using YamlDotNet.RepresentationModel;
 
 namespace Content.Shared.Preferences
 {
@@ -27,14 +32,12 @@ namespace Content.Shared.Preferences
     /// </summary>
     [DataDefinition]
     [Serializable, NetSerializable]
-    public sealed partial class HumanoidCharacterProfile : ICharacterProfile
+    public sealed partial class HumanoidCharacterProfile
     {
+        public static readonly ProtoId<SpeciesPrototype> DefaultSpecies = "Human";
+        public static readonly ProtoId<EmoteSoundsPrototype> DefaultVoice = "MaleHuman";
         private static readonly Regex RestrictedNameRegex = new("[^A-Za-zА-Яа-яёЁ0-9' _.<>^%~ -]"); //ADT-Tweak
         private static readonly Regex ICNameCaseRegex = new(@"^(?<word>\w)|\b(?<word>\w)(?=\w*$)");
-
-        public const int MaxNameLength = 96;    // ну тип ADT
-        public const int MaxLoadoutNameLength = 32;
-        public const int MaxDescLength = 512;
 
         /// <summary>
         /// Job preferences for initial spawn.
@@ -75,27 +78,12 @@ namespace Content.Shared.Preferences
         /// </summary>
         [DataField]
         public string FlavorText { get; set; } = string.Empty;
-        //ADT-tweak-start
-        /// <summary>
-        /// ООС заметки у персонажа
-        /// </summary>
-        [DataField]
-        public string OOCNotes { get; set; } = string.Empty;
-        /// <summary>
-        /// ссылка на хэдшот персонажа
-        /// </summary>
-        [DataField]
-        public string HeadshotUrl { get; set; } = string.Empty;
-        //ADT-tweak-end
 
         /// <summary>
         /// Associated <see cref="SpeciesPrototype"/> for this profile.
         /// </summary>
         [DataField]
-        public ProtoId<SpeciesPrototype> Species { get; set; } = SharedHumanoidAppearanceSystem.DefaultSpecies;
-
-        [DataField]
-        public string Voice { get; set; } = SharedHumanoidAppearanceSystem.DefaultVoice;
+        public ProtoId<SpeciesPrototype> Species { get; set; } = DefaultSpecies;
 
         [DataField]
         public int Age { get; set; } = 18;
@@ -104,12 +92,10 @@ namespace Content.Shared.Preferences
         public Sex Sex { get; private set; } = Sex.Male;
 
         [DataField]
-        public Gender Gender { get; private set; } = Gender.Male;
+        public ProtoId<EmoteSoundsPrototype> Voice { get; set; } = DefaultVoice;
 
-        /// <summary>
-        /// <see cref="Appearance"/>
-        /// </summary>
-        public ICharacterAppearance CharacterAppearance => Appearance;
+        [DataField]
+        public Gender Gender { get; private set; } = Gender.Male;
 
         /// <summary>
         /// Stores markings, eye colors, etc for the profile.
@@ -122,17 +108,6 @@ namespace Content.Shared.Preferences
         /// </summary>
         [DataField]
         public SpawnPriorityPreference SpawnPriority { get; private set; } = SpawnPriorityPreference.None;
-
-        // ADT Barks start
-        [DataField]
-        public BarkData Bark = new();
-        // ADT Barks end
-        // ADT Languages start
-        [DataField]
-        private HashSet<ProtoId<LanguagePrototype>> _languages = new();
-
-        public IReadOnlySet<ProtoId<LanguagePrototype>> Languages => _languages;
-        // ADT Languages end
 
         /// <summary>
         /// <see cref="_jobPriorities"/>
@@ -159,9 +134,9 @@ namespace Content.Shared.Preferences
             string name,
             string flavortext,
             string species,
-            string voice, // Corvax-TTS
             int age,
             Sex sex,
+            ProtoId<EmoteSoundsPrototype> voice,
             Gender gender,
             HumanoidCharacterAppearance appearance,
             SpawnPriorityPreference spawnPriority,
@@ -169,21 +144,14 @@ namespace Content.Shared.Preferences
             PreferenceUnavailableMode preferenceUnavailable,
             HashSet<ProtoId<AntagPrototype>> antagPreferences,
             HashSet<ProtoId<TraitPrototype>> traitPreferences,
-            Dictionary<string, RoleLoadout> loadouts,
-            //ADT-tweak-start
-            BarkData bark,
-            HashSet<ProtoId<LanguagePrototype>> languages,
-            string oocNotes,
-            string headshotUrl
-            )
-            //ADT-tweak-end
+            Dictionary<string, RoleLoadout> loadouts)
         {
             Name = name;
             FlavorText = flavortext;
             Species = species;
-            Voice = voice; // Corvax-TTS
             Age = age;
             Sex = sex;
+            Voice = voice;
             Gender = gender;
             Appearance = appearance;
             SpawnPriority = spawnPriority;
@@ -192,12 +160,6 @@ namespace Content.Shared.Preferences
             _antagPreferences = antagPreferences;
             _traitPreferences = traitPreferences;
             _loadouts = loadouts;
-            // ADT start
-            Bark = bark;
-            _languages = languages;
-            OOCNotes = oocNotes;
-            HeadshotUrl = headshotUrl;
-            // ADT end
 
             var hasHighPrority = false;
             foreach (var (key, value) in _jobPriorities)
@@ -219,9 +181,9 @@ namespace Content.Shared.Preferences
             : this(other.Name,
                 other.FlavorText,
                 other.Species,
-                other.Voice,
                 other.Age,
                 other.Sex,
+                other.Voice,
                 other.Gender,
                 other.Appearance.Clone(),
                 other.SpawnPriority,
@@ -229,20 +191,14 @@ namespace Content.Shared.Preferences
                 other.PreferenceUnavailable,
                 new HashSet<ProtoId<AntagPrototype>>(other.AntagPreferences),
                 new HashSet<ProtoId<TraitPrototype>>(other.TraitPreferences),
-                new Dictionary<string, RoleLoadout>(other.Loadouts),
-                // ADT start
-                other.Bark,
-                other._languages,
-                other.OOCNotes,
-                other.HeadshotUrl
-                )
-                // ADT end
+                new Dictionary<string, RoleLoadout>(other.Loadouts))
         {
+            CopyADTFrom(other); // ADT-Tweak
         }
 
         /// <summary>
         ///     Get the default humanoid character profile, using internal constant values.
-        ///     Defaults to <see cref="SharedHumanoidAppearanceSystem.DefaultSpecies"/> for the species.
+        ///     Defaults to <see cref="DefaultSpecies"/> for the species.
         /// </summary>
         /// <returns></returns>
         public HumanoidCharacterProfile()
@@ -252,59 +208,109 @@ namespace Content.Shared.Preferences
         /// <summary>
         ///     Return a default character profile, based on species.
         /// </summary>
-        /// <param name="species">The species to use in this default profile. The default species is <see cref="SharedHumanoidAppearanceSystem.DefaultSpecies"/>.</param>
+        /// <param name="species">The species to use in this default profile. The default species is <see cref="DefaultSpecies"/>.</param>
+        /// <param name="sex">Self explanatory.</param>
         /// <returns>Humanoid character profile with default settings.</returns>
-        public static HumanoidCharacterProfile DefaultWithSpecies(string? species = null)
+        public static HumanoidCharacterProfile DefaultWithSpecies(ProtoId<SpeciesPrototype>? species = null, Sex? sex = null)
         {
-            var proto = IoCManager.Resolve<IPrototypeManager>();    // ADT Languages
-            species ??= SharedHumanoidAppearanceSystem.DefaultSpecies;
+            species ??= HumanoidCharacterProfile.DefaultSpecies;
+            sex ??= Sex.Male;
 
             return new()
             {
-                Species = species,
-                _languages = proto.Index<SpeciesPrototype>(species).DefaultLanguages.ToHashSet()    // ADT Languages
+                Species = species.Value,
+                Sex = sex.Value,
+                Appearance = HumanoidCharacterAppearance.DefaultWithSpecies(species.Value, sex.Value),
+                _languages = DefaultLanguagesFor(species.Value), // ADT-Tweak
             };
         }
 
-        // TODO: This should eventually not be a visual change only.
-        public static HumanoidCharacterProfile Random(HashSet<string>? ignoredSpecies = null)
+        /// <summary>
+        /// An enum defining randomizable values in character editor.
+        /// </summary>
+        [Flags]
+        public enum RandomizeCfg
         {
-            var prototypeManager = IoCManager.Resolve<IPrototypeManager>();
-            var random = IoCManager.Resolve<IRobustRandom>();
-
-            var species = random.Pick(prototypeManager
-                .EnumeratePrototypes<SpeciesPrototype>()
-                .Where(x => ignoredSpecies == null ? x.RoundStart : x.RoundStart && !ignoredSpecies.Contains(x.ID))
-                .ToArray()
-            ).ID;
-
-            return RandomWithSpecies(species);
+            // profile
+            None = 0,
+            Name = 1 << 0,
+            Species = 1 << 1,
+            Age = 1 << 2,
+            Sex = 1 << 3,
+            Gender = 1 << 4,
+            // appearance
+            Eyes = 1 << 5,
+            Skin = 1 << 6,
+            Markings = 1 << 7,
+            Height = 1 << 8, // ADT-Tweak
         }
 
-        public static HumanoidCharacterProfile RandomWithSpecies(string? species = null)
-        {
-            species ??= SharedHumanoidAppearanceSystem.DefaultSpecies;
+        /// <summary>
+        /// A randomize config that covers all possible values (including appearance).
+        /// </summary>
+        public const RandomizeCfg RandomizeConfigAll =
+            RandomizeCfg.Name
+            | RandomizeCfg.Species
+            | RandomizeCfg.Age
+            | RandomizeCfg.Sex
+            | RandomizeCfg.Gender
+            | RandomizeCfg.Eyes
+            | RandomizeCfg.Skin
+            | RandomizeCfg.Markings
+            | RandomizeCfg.Height; // ADT-Tweak
 
+        /// <summary>
+        /// Picks a random species from roundstart species.
+        /// <param name="ignoredSpecies">Species to exclude from randomizer.</param>
+        /// </summary>
+        public static SpeciesPrototype RandomSpecies(HashSet<string>? ignoredSpecies = null)
+        {
             var prototypeManager = IoCManager.Resolve<IPrototypeManager>();
             var random = IoCManager.Resolve<IRobustRandom>();
 
-            var sex = Sex.Unsexed;
-            var age = 18;
-            HashSet<ProtoId<LanguagePrototype>> languages = new();  // ADT Languages
-            if (prototypeManager.TryIndex<SpeciesPrototype>(species, out var speciesPrototype))
-            {
-                sex = random.Pick(speciesPrototype.Sexes);
-                age = random.Next(speciesPrototype.MinAge, speciesPrototype.OldAge); // people don't look and keep making 119 year old characters with zero rp, cap it at middle aged
-                languages = speciesPrototype.DefaultLanguages.ToHashSet();  // ADT Languages
-            }
+            var pool = prototypeManager.EnumeratePrototypes<SpeciesPrototype>()
+                .Where(x => ignoredSpecies == null ? x.RoundStart : x.RoundStart && !ignoredSpecies.Contains(x.ID))
+                .ToArray();
+            var species = random.Pick(pool);
+            return species;
+        }
 
-            // Corvax-TTS-Start
-            var voiceId = random.Pick(prototypeManager
-                .EnumeratePrototypes<TTSVoicePrototype>()
-                .Where(o => CanHaveVoice(o, sex, species)).ToArray() // ADT-Tweak
-            ).ID;
-            // Corvax-TTS-End
+        /// <summary>
+        /// Picks a random name using species and gender.
+        /// </summary>
+        public static string RandomName(SpeciesPrototype species, Gender gender)
+        {
+            var name = GetName(species.ID, gender);
+            return name;
+        }
 
+        /// <summary>
+        /// Picks a random age using species.
+        /// </summary>
+        public static int RandomAge(SpeciesPrototype species)
+        {
+            var random = IoCManager.Resolve<IRobustRandom>();
+
+            var age = random.Next(species.MinAge, species.OldAge);
+            return age;
+        }
+
+        /// <summary>
+        /// Picks a random sex using species.
+        /// </summary>
+        public static Sex RandomSex(SpeciesPrototype species)
+        {
+            var random = IoCManager.Resolve<IRobustRandom>();
+
+            var sex = random.Pick(species.Sexes);
+            return sex;
+        }
+
+        /// <summary>
+        /// Picks a random gender using species sex;
+        /// </summary>
+        public static Gender RandomGender(Sex sex)
+        {
             var gender = Gender.Epicene;
 
             switch (sex)
@@ -316,20 +322,76 @@ namespace Content.Shared.Preferences
                     gender = Gender.Female;
                     break;
             }
+            return gender;
+        }
 
-            var name = GetName(species, gender);
-
-            return new HumanoidCharacterProfile()
+        /// <summary>
+        /// Generates a randomized character profile.
+        /// </summary>
+        /// <returns>A new character profile with values randomized</returns>
+        public static HumanoidCharacterProfile Random(HashSet<string>? ignoredSpecies = null)
+        {
+            var config = RandomizeConfigAll;
+            var baseProfile = new HumanoidCharacterProfile();
+            if (ignoredSpecies != null)
             {
-                Name = name,
-                Sex = sex,
-                Age = age,
-                Gender = gender,
-                Species = species,
-                Voice = voiceId, // Corvax-TTS
-                Appearance = HumanoidCharacterAppearance.Random(species, sex),
-                _languages = languages,
-            };
+                baseProfile.Species = RandomSpecies(ignoredSpecies);
+                config &= ~RandomizeCfg.Species; // ADT-Tweak
+            }
+            var profile = Random(config, baseProfile);
+            return profile;
+        }
+
+        /// <summary>
+        /// Generates a randomized character profile with selective randomizing.
+        /// </summary>
+        /// <param name="randomizeCfg">Which values to randomize.</param>
+        /// <param name="baseProfile">Profile to base the new profile on. Values that are not randomized will be taken from this profile.</param>
+        /// <returns>A new character profile with selected values randomized</returns>
+        public static HumanoidCharacterProfile Random(RandomizeCfg randomizeCfg, HumanoidCharacterProfile baseProfile)
+        {
+            var prototypeManager = IoCManager.Resolve<IPrototypeManager>();
+
+            var profile = new HumanoidCharacterProfile();
+            if ((randomizeCfg & RandomizeCfg.Species) != 0)
+            {
+                profile.Species = RandomSpecies();
+            }
+            else
+            {
+                profile.Species = DefaultSpecies;
+                if (prototypeManager.HasIndex(baseProfile.Species))
+                {
+                    profile.Species = baseProfile.Species;
+                }
+            }
+            var speciesProto = prototypeManager.Index(profile.Species);
+
+            profile.Sex = (randomizeCfg & RandomizeCfg.Sex) != 0 ? RandomSex(speciesProto) : baseProfile.Sex;
+            profile.Voice = speciesProto.DefaultSoundsBySex[(int)profile.Sex];
+            profile.Gender = (randomizeCfg & RandomizeCfg.Gender) != 0 ? RandomGender(profile.Sex) : baseProfile.Gender;
+            profile.Name = (randomizeCfg & RandomizeCfg.Name) != 0 ? RandomName(speciesProto, profile.Gender) : baseProfile.Name;
+            profile.Age = (randomizeCfg & RandomizeCfg.Age) != 0 ? RandomAge(speciesProto) : baseProfile.Age;
+
+            profile.Appearance = HumanoidCharacterAppearance.Random(speciesProto, profile.Sex, randomizeCfg, baseProfile.Appearance);
+            profile.RandomizeADT(speciesProto, randomizeCfg, baseProfile); // ADT-Tweak
+
+            return profile;
+        }
+
+        /// <summary>
+        /// Generates a randomized character profile.
+        /// </summary>
+        /// <param name="species">Species to constrain randomizer to.</param>
+        /// <returns>A new character profile</returns>
+        public static HumanoidCharacterProfile RandomWithSpecies(string? species = null)
+        {
+            species ??= DefaultSpecies;
+
+            return Random(
+                RandomizeConfigAll ^ RandomizeCfg.Species,
+                new HumanoidCharacterProfile().WithSpecies(species)
+            );
         }
 
         public HumanoidCharacterProfile WithName(string name)
@@ -341,16 +403,6 @@ namespace Content.Shared.Preferences
         {
             return new(this) { FlavorText = flavorText };
         }
-        //ADT-tweak-start: ООС заметки и ЮРЛ
-        public HumanoidCharacterProfile WithOOCNotes(string oocNotes)
-        {
-            return new(this) { OOCNotes = oocNotes };
-        }
-        public HumanoidCharacterProfile WithHeadshotUrl(string headshotUrl)
-        {
-            return new(this) { HeadshotUrl = headshotUrl };
-        }
-        //ADT-tweak-end
         public HumanoidCharacterProfile WithAge(int age)
         {
             return new(this) { Age = age };
@@ -359,6 +411,11 @@ namespace Content.Shared.Preferences
         public HumanoidCharacterProfile WithSex(Sex sex)
         {
             return new(this) { Sex = sex };
+        }
+
+        public HumanoidCharacterProfile WithVoice(ProtoId<EmoteSoundsPrototype> voice)
+        {
+            return new(this) { Voice = voice };
         }
 
         public HumanoidCharacterProfile WithGender(Gender gender)
@@ -371,46 +428,6 @@ namespace Content.Shared.Preferences
             return new(this) { Species = species };
         }
 
-        // Corvax-TTS-Start
-        public HumanoidCharacterProfile WithVoice(string voice)
-        {
-            return new(this) { Voice = voice };
-        }
-        // Corvax-TTS-End
-
-        // ADT Barks start
-        public HumanoidCharacterProfile WithBarkProto(string bark)
-        {
-            return new(this)
-            {
-                Bark = Bark.WithProto(bark),
-            };
-        }
-
-        public HumanoidCharacterProfile WithBarkPitch(float pitch)
-        {
-            return new(this)
-            {
-                Bark = Bark.WithPitch(pitch),
-            };
-        }
-
-        public HumanoidCharacterProfile WithBarkMinVariation(float variation)
-        {
-            return new(this)
-            {
-                Bark = Bark.WithMinVar(variation),
-            };
-        }
-
-        public HumanoidCharacterProfile WithBarkMaxVariation(float variation)
-        {
-            return new(this)
-            {
-                Bark = Bark.WithMaxVar(variation),
-            };
-        }
-        // ADT Barks end
         public HumanoidCharacterProfile WithCharacterAppearance(HumanoidCharacterAppearance appearance)
         {
             return new(this) { Appearance = appearance };
@@ -442,6 +459,31 @@ namespace Content.Shared.Preferences
             return new(this)
             {
                 _jobPriorities = dictionary
+            };
+        }
+
+        /// <summary>
+        /// Return a HumanoidCharacterProfile with only the job priorities listed in the NewCharacterJobs cvar
+        /// </summary>
+        public HumanoidCharacterProfile WithJobFromCvar(IConfigurationManager cfg)
+        {
+            // This path should run only rarely, so the cvar does not need to be locally stored
+            var jobs = new HashSet<string>(cfg.GetCVar(CCVars.NewCharacterJobs).Split(","));
+            var priority = JobPriority.High;
+            Dictionary<ProtoId<JobPrototype>, JobPriority> priorities = new();
+
+            foreach (var job in jobs)
+            {
+                // Remove whitespaces in case the input contained any
+                priorities.Add(job.Trim(), priority);
+
+                // There can be only one High priority
+                priority = JobPriority.Medium;
+            }
+
+            return new(this)
+            {
+                _jobPriorities = priorities,
             };
         }
 
@@ -516,7 +558,7 @@ namespace Content.Shared.Preferences
             // Category not found so dump it.
             TraitCategoryPrototype? traitCategory = null;
 
-            if (category != null && !protoManager.TryIndex(category, out traitCategory))
+            if (category != null && !protoManager.Resolve(category, out traitCategory))
                 return new(this);
 
             var list = new HashSet<ProtoId<TraitPrototype>>(_traitPreferences) { traitId };
@@ -572,13 +614,12 @@ namespace Content.Shared.Preferences
                 ("age", Age)
             );
 
-        public bool MemberwiseEquals(ICharacterProfile maybeOther)
+        public bool MemberwiseEquals(HumanoidCharacterProfile other)
         {
-            if (maybeOther is not HumanoidCharacterProfile other) return false;
             if (Name != other.Name) return false;
-            if (Voice != other.Voice) return false; //ADT-TTS-Tweak
             if (Age != other.Age) return false;
             if (Sex != other.Sex) return false;
+            if (Voice != other.Voice) return false;
             if (Gender != other.Gender) return false;
             if (Species != other.Species) return false;
             if (PreferenceUnavailable != other.PreferenceUnavailable) return false;
@@ -586,15 +627,10 @@ namespace Content.Shared.Preferences
             if (!_jobPriorities.SequenceEqual(other._jobPriorities)) return false;
             if (!_antagPreferences.SequenceEqual(other._antagPreferences)) return false;
             if (!_traitPreferences.SequenceEqual(other._traitPreferences)) return false;
-            if (!_languages.SequenceEqual(other._languages)) return false;  // ADT Languages
             if (!Loadouts.SequenceEqual(other.Loadouts)) return false;
             if (FlavorText != other.FlavorText) return false;
-            // ADT-tweak-start
-            if (OOCNotes != other.OOCNotes) return false;
-            if (HeadshotUrl != other.HeadshotUrl) return false;
-            if (!Bark.MemberwiseEquals(other.Bark)) return false;
-            // ADT-tweak-end
-            return Appearance.MemberwiseEquals(other.Appearance);
+            if (!MemberwiseEqualsADT(other)) return false; // ADT-Tweak
+            return Appearance.Equals(other.Appearance);
         }
 
         public void EnsureValid(ICommonSession session, IDependencyCollection collection, string[] sponsorPrototypes)
@@ -604,17 +640,25 @@ namespace Content.Shared.Preferences
 
             if (!prototypeManager.TryIndex(Species, out var speciesPrototype) || speciesPrototype.RoundStart == false)
             {
-                Species = SharedHumanoidAppearanceSystem.DefaultSpecies;
+                Species = HumanoidCharacterProfile.DefaultSpecies;
                 speciesPrototype = prototypeManager.Index(Species);
             }
 
             // Corvax-Sponsors-Start: Reset to human if player not sponsor
             if (speciesPrototype.SponsorOnly && !sponsorPrototypes.Contains(Species.Id))
             {
-                Species = SharedHumanoidAppearanceSystem.DefaultSpecies;
+                Species = DefaultSpecies;
                 speciesPrototype = prototypeManager.Index(Species);
             }
             // Corvax-Sponsors-End
+
+            // ADT-Tweak-Start
+            if (!SponsorProfileValidation.IsSpeciesAllowed(session, collection, speciesPrototype))
+            {
+                Species = DefaultSpecies;
+                speciesPrototype = prototypeManager.Index(Species);
+            }
+            // ADT-Tweak-End
 
             var sex = Sex switch
             {
@@ -623,6 +667,10 @@ namespace Content.Shared.Preferences
                 Sex.Unsexed => Sex.Unsexed,
                 _ => Sex.Male // Invalid enum values.
             };
+
+            var voice = Voice;
+            if (!speciesPrototype.Voices.Contains(voice))
+                voice = speciesPrototype.DefaultSoundsBySex[(int)sex];
 
             // ensure the species can be that sex and their age fits the founds
             if (!speciesPrototype.Sexes.Contains(sex))
@@ -683,26 +731,9 @@ namespace Content.Shared.Preferences
                 flavortext = FormattedMessage.RemoveMarkupOrThrow(FlavorText);
             }
 
-            //ADT-tweak-start
-            string oocNotes = OOCNotes; // Initialize with the property value
-            if (oocNotes.Length > maxFlavorTextLength)
-            {
-                oocNotes = FormattedMessage.RemoveMarkupOrThrow(oocNotes)[..maxFlavorTextLength];
-            }
-            else
-            {
-                oocNotes = FormattedMessage.RemoveMarkupOrThrow(oocNotes);
-            }
+            SponsorProfileValidation.StripMarkings(Appearance, session, collection); // ADT-Tweak
 
-            string headshoturl = HeadshotUrl;
-            if (headshoturl.Length > 500 || !HeadshotUrl.Contains(configManager.GetCVar(ADTCCVars.HeadshotUrl))) //чутка хардкод, но это просто чтобы не засирали ссылкками на что угодно
-            {
-                headshoturl = string.Empty;
-            }
-            //максимальная длина ООЦ заметок не больше чем длина флавора
-            //ADT-tweak-end
-
-            var appearance = HumanoidCharacterAppearance.EnsureValid(Appearance, Species, Sex, sponsorPrototypes);
+            var appearance = HumanoidCharacterAppearance.EnsureValid(Appearance, Species, Sex);
 
             var prefsUnavailableMode = PreferenceUnavailable switch
             {
@@ -748,14 +779,13 @@ namespace Content.Shared.Preferences
                          .Where(prototypeManager.HasIndex)
                          .ToList();
 
+            traits = SponsorProfileValidation.FilterTraits(traits, session, collection); // ADT-Tweak
+
             Name = name;
             FlavorText = flavortext;
-            //ADT-tweak-start
-            OOCNotes = oocNotes;
-            HeadshotUrl = headshoturl;
-            //ADT-tweak-end
             Age = age;
             Sex = sex;
+            Voice = voice;
             Gender = gender;
             Appearance = appearance;
             SpawnPriority = spawnPriority;
@@ -775,12 +805,6 @@ namespace Content.Shared.Preferences
             _traitPreferences.Clear();
             _traitPreferences.UnionWith(traits); // ADT-Tweak
 
-            // Corvax-TTS-Start
-            prototypeManager.TryIndex<TTSVoicePrototype>(Voice, out var voice);
-            if (voice is null || !CanHaveVoice(voice, Sex, Species)) // ADT-Tweak
-                Voice = SharedHumanoidAppearanceSystem.DefaultSexVoice[sex];
-            // Corvax-TTS-End
-
             // Checks prototypes exist for all loadouts and dump / set to default if not.
             var toRemove = new ValueList<string>();
 
@@ -792,6 +816,9 @@ namespace Content.Shared.Preferences
                     continue;
                 }
 
+                // This happens after we verify the prototype exists
+                // These values are set equal in the database and we need to make sure they're equal here too!
+                loadouts.Role = roleName;
                 loadouts.EnsureValid(this, session, collection);
             }
 
@@ -800,22 +827,7 @@ namespace Content.Shared.Preferences
                 _loadouts.Remove(value);
             }
 
-            // ADT start
-            if (_languages.Count <= 0)
-                _languages = new(speciesPrototype.DefaultLanguages);
-            List<ProtoId<LanguagePrototype>> langsInvalid = new();
-            foreach (var language in _languages)
-            {
-                if (!prototypeManager.Index(language).Roundstart && !speciesPrototype.UniqueLanguages.Contains(language))
-                    langsInvalid.Add(language);
-            }
-            foreach (var lang in langsInvalid)
-            {
-                _languages.Remove(lang);
-            }
-
-            GetQuirkPoints();
-            // ADT end
+            EnsureValidADT(session, collection, speciesPrototype, maxFlavorTextLength); // ADT-Tweak
         }
 
         /// <summary>
@@ -840,48 +852,24 @@ namespace Content.Shared.Preferences
                 }
 
                 // No category so dump it.
-                if (!protoManager.TryIndex(traitProto.Category, out var category))
+                if (!protoManager.Resolve(traitProto.Category, out var category))
                     continue;
 
-                // ADT-Tweak start
-                if (category.MaxTraitPoints < 0)
-                {
-                    result.Add(trait);
-                    continue;
-                }
+                var existing = groups.GetOrNew(category.ID);
+                existing += traitProto.Cost;
 
-                var total = groups.GetOrNew(category.ID);
-                var newTotal = total + traitProto.Cost;
-                // Ganimed edit trait points end
-
-                if (newTotal > category.MaxTraitPoints)
-                // ADT-Tweak end
+                // Too expensive.
+                if (existing > category.MaxTraitPoints)
                     continue;
 
-                groups[category.ID] = newTotal; //  ADT-Tweak trait points
+                groups[category.ID] = existing;
                 result.Add(trait);
             }
 
             return result;
         }
 
-        // Corvax-TTS-Start
-        // SHOULD BE NOT PUBLIC, BUT....
-        public static bool CanHaveVoice(TTSVoicePrototype voice, Sex sex, ProtoId<SpeciesPrototype> species)
-        {
-            // ADT-Tweak-Start
-            if (voice.SpeciesBlacklist.Contains(species))
-                return false;
-
-            if (voice.SpeciesWhitelist.Count > 0 && !voice.SpeciesWhitelist.Contains(species))
-                return false;
-            // ADT-Tweak-End
-
-            return voice.RoundStart && sex == Sex.Unsexed || (voice.Sex == sex || voice.Sex == Sex.Unsexed);
-        }
-        // Corvax-TTS-End
-
-        public ICharacterProfile Validated(ICommonSession session, IDependencyCollection collection, string[] sponsorPrototypes)
+        public HumanoidCharacterProfile Validated(ICommonSession session, IDependencyCollection collection, string[] sponsorPrototypes)
         {
             var profile = new HumanoidCharacterProfile(this);
             profile.EnsureValid(session, collection, sponsorPrototypes);
@@ -895,10 +883,17 @@ namespace Content.Shared.Preferences
             var namingSystem = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<NamingSystem>();
             return namingSystem.GetName(species, gender);
         }
+        public bool Equals(HumanoidCharacterProfile? other)
+        {
+            if (other is null)
+                return false;
+
+            return ReferenceEquals(this, other) || MemberwiseEquals(other);
+        }
 
         public override bool Equals(object? obj)
         {
-            return ReferenceEquals(this, obj) || obj is HumanoidCharacterProfile other && Equals(other);
+            return obj is HumanoidCharacterProfile other && Equals(other);
         }
 
         public override int GetHashCode()
@@ -909,15 +904,12 @@ namespace Content.Shared.Preferences
             hashCode.Add(_traitPreferences);
             hashCode.Add(_loadouts);
             hashCode.Add(Name);
-            //ADT-tweak-start
-            hashCode.Add(OOCNotes);
-            hashCode.Add(HeadshotUrl);
-            //ADT-tweak-end
             hashCode.Add(FlavorText);
             hashCode.Add(Species);
             hashCode.Add(Age);
             hashCode.Add((int)Sex);
-            hashCode.Add(Voice); //ADT-TTS-Tweak
+            hashCode.Add(Voice);
+            AddHashCodeADT(ref hashCode); // ADT-Tweak
             hashCode.Add((int)Gender);
             hashCode.Add(Appearance);
             hashCode.Add((int)SpawnPriority);
@@ -966,83 +958,50 @@ namespace Content.Shared.Preferences
             return new HumanoidCharacterProfile(this);
         }
 
-        // ADT start
-        public HumanoidCharacterProfile WithLanguage(ProtoId<LanguagePrototype> language)
+        public DataNode ToDataNode(ISerializationManager? serialization = null, IConfigurationManager? configuration = null)
         {
-            var proto = IoCManager.Resolve<IPrototypeManager>();
-            var species = proto.Index(Species);
-            if (!proto.Index(language).Roundstart && !species.UniqueLanguages.Contains(language))
-                return new(this);
-            if (_languages.Contains(language))
-                return new(this);
-            if (_languages.Count >= species.MaxLanguages)
-                return new(this);
+            IoCManager.Resolve(ref serialization);
+            IoCManager.Resolve(ref configuration);
 
-            HashSet<ProtoId<LanguagePrototype>> list = new(_languages);
-            list.Add(language);
-
-            return new(this)
+            var export = new HumanoidProfileExportV2()
             {
-                _languages = list,
+                ForkId = configuration.GetCVar(CVars.BuildForkId),
+                Profile = this,
             };
+
+            var dataNode = serialization.WriteValue(export, alwaysWrite: true, notNullableOverride: true);
+            return dataNode;
         }
 
-        public HumanoidCharacterProfile WithoutLanguage(ProtoId<LanguagePrototype> language)
+        public static HumanoidCharacterProfile FromStream(Stream stream, ICommonSession session, ISerializationManager? serialization = null, IConfigurationManager? configuration = null)
         {
-            var proto = IoCManager.Resolve<IPrototypeManager>();
-            var species = proto.Index(Species);
-            if (!proto.Index(language).Roundstart && !species.UniqueLanguages.Contains(language))
-                return new(this);
-            if (!_languages.Contains(language))
-                return new(this);
-            if (_languages.Count <= 1)
-                return new(this);
+            IoCManager.Resolve(ref serialization);
+            IoCManager.Resolve(ref configuration);
 
-            HashSet<ProtoId<LanguagePrototype>> list = new(_languages);
-            list.Remove(language);
+            using var reader = new StreamReader(stream, EncodingHelpers.UTF8);
+            var yamlStream = new YamlStream();
+            yamlStream.Load(reader);
 
-            return new(this)
+            var root = yamlStream.Documents[0].RootNode;
+            HumanoidCharacterProfile profile;
+            if (root["version"].Equals(new YamlScalarNode("1")))
             {
-                _languages = list,
-            };
-        }
-
-        public bool CanToggleQuirk(TraitPrototype proto)
-        {
-            var protoMan = IoCManager.Resolve<IPrototypeManager>();
-            var list = TraitPreferences.Where(x => protoMan.Index(x).Quirk);
-
-            int points = 0;
-            foreach (var item in list)
+                var export = serialization.Read<HumanoidProfileExportV1>(root.ToDataNode(), notNullableOverride: true);
+                profile = export.ToV2().Profile;
+            }
+            else if (root["version"].Equals(new YamlScalarNode("2")))
             {
-                points -= protoMan.Index(item).Cost;
+                var export = serialization.Read<HumanoidProfileExportV2>(root.ToDataNode(), notNullableOverride: true);
+                profile = export.Profile;
+            }
+            else
+            {
+                throw new InvalidOperationException($"Unknown version {root["version"]}");
             }
 
-            if (list.Contains(proto.ID) && points + proto.Cost < 0)
-                return false;
-            else if (!list.Contains(proto.ID) && points < proto.Cost)
-                return false;
-
-            return true;
+            var collection = IoCManager.Instance;
+            profile.EnsureValid(session, collection!, Array.Empty<string>());
+            return profile;
         }
-
-        public int GetQuirkPoints()
-        {
-            var count = 0;
-            var proto = IoCManager.Resolve<IPrototypeManager>();
-            var quirks = TraitPreferences.Where(x => proto.Index(x).Quirk);
-            foreach (var item in quirks)
-            {
-                count += proto.Index(item).Cost;
-            }
-            if (count > 0)
-            {
-                _traitPreferences.Clear();
-                count = 0;
-            }
-
-            return -count;
-        }
-        // ADT end
     }
 }

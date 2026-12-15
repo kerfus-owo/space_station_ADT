@@ -12,20 +12,22 @@ using Content.Shared.Movement.Events;
 using Content.Shared.Mobs;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Damage.Components;
 
 namespace Content.Shared.ADT.Controlled;
 
-public sealed partial class SharedControlledSystem : EntitySystem
+public sealed partial class ControlledSystem : EntitySystem
 {
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedEyeSystem _eye = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physicsSystem = default!;
-    [Dependency] protected readonly SharedContainerSystem ContainerSystem = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] protected readonly IGameTiming GameTiming = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedEyeSystem _eye = default!;
+    [Dependency] private SharedPhysicsSystem _physicsSystem = default!;
+    [Dependency] private SharedContainerSystem _containerSystem = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    private static readonly ProtoId<DamageGroupPrototype> BruteDamageGroup = "Brute";
 
     public override void Initialize()
     {
@@ -100,7 +102,7 @@ public sealed partial class SharedControlledSystem : EntitySystem
         observerComp.Source = target;
 
         var xform = Transform(observer);
-        ContainerSystem.AttachParentToContainerOrGrid((observer, xform));
+        _containerSystem.AttachParentToContainerOrGrid((observer, xform));
 
         // If we didn't get to parent's container.
         if (xform.ParentUid != Transform(xform.ParentUid).ParentUid)
@@ -123,7 +125,7 @@ public sealed partial class SharedControlledSystem : EntitySystem
         UpdateVisuals(observer, observerComp);
 
         if (TryComp<DamageableComponent>(target, out var damageable))
-            _damageable.TryChangeDamage(observer, damageable.Damage);
+            _damageable.TryChangeDamage(observer, _damageable.GetAllDamage((target, damageable)));
 
         _mind.TransferTo(uidMindId, target);
     }
@@ -151,7 +153,7 @@ public sealed partial class SharedControlledSystem : EntitySystem
                 _mind.TransferTo(mindId, uid);
             QueueDel(component.Observer);
             RemComp<ControlledComponent>(uid);
-            var damage_brute = new DamageSpecifier(_proto.Index<DamageGroupPrototype>("Brute"), 1f);
+            var damage_brute = new DamageSpecifier(_proto.Index(BruteDamageGroup), 1f);
             _damageable.TryChangeDamage(uid, damage_brute);
             return true;
         }
@@ -164,7 +166,7 @@ public sealed partial class SharedControlledSystem : EntitySystem
                 _mind.TransferTo(mindId, uid);
             QueueDel(component.Observer);
             RemComp<ControlledComponent>(uid);
-            var damage_brute = new DamageSpecifier(_proto.Index<DamageGroupPrototype>("Brute"), 1f);
+            var damage_brute = new DamageSpecifier(_proto.Index(BruteDamageGroup), 1f);
             _damageable.TryChangeDamage(uid, damage_brute);
             return true;
         }

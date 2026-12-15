@@ -1,17 +1,30 @@
 - type: guideEntry
   id: Species
   name: guide-entry-species
-  text: "/ServerInfo/Guidebook/Mobs/Species.xml"
+  text: "/ServerInfo/ADT/Guidebook/Mobs/Species.xml" # ADT-Tweak
   children:
-    - Arachnid
-    - Diona
-    - Dwarf
-    - Human
-    - Moth
-    - Reptilian
-    - SlimePerson
-    - Vulpkanin # Corvax
-    - Vox
+  - Arachnid
+  - Diona
+  - Dwarf
+  - Human
+  - Moth
+  - Reptilian
+  - SlimePerson
+  - Vox
+  - Vulpkanin
+  - Shadekin # ADT-Tweak
+  # ADT-Tweak-Start
+  - ADTArkana
+  - ADTDrask
+  - ADTKobolt
+  - ADTCelecern
+  - ADTTajaran
+  - ADTUrsus
+  - ADTFelinid
+  - ADTIPC
+  - ADTNovakid
+  - ADTResomi
+  # ADT-Tweak-End
 
 - type: guideEntry
   id: Arachnid
@@ -52,3 +65,17 @@
   id: Vox
   name: species-name-vox
   text: "/ServerInfo/Guidebook/Mobs/Vox.xml"
+
+- type: guideEntry
+  id: Vulpkanin
+  name: species-name-vulpkanin
+  text: "/ServerInfo/ADT/Guidebook/Mobs/Vulpkanin.xml" # ADT-tweak
+
+# ADT-Tweak: Start
+
+- type: guideEntry
+  id: Shadekin
+  name: species-name-shadekin
+  text: "/ServerInfo/ADT/Guidebook/Mobs/Shadekin.xml"
+
+# ADT-Tweak: End

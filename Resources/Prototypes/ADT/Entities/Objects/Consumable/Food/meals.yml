@@ -12,16 +12,15 @@
   components:
   - type: Item
     storedRotation: -90
-  - type: Food
+  - type: Edible
   - type: Sprite
     sprite: ADT/Objects/Consumable/Food/meals.rsi
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 26
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 20
+  - type: Solution
+    solution:
+      maxVol: 26
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 20
 
 # Tastes like egg, cheese.
 - type: entity
@@ -38,15 +37,14 @@
       - cheesy
   - type: Sprite
     state: khachapuri
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 13
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 10
-        - ReagentId: TableSalt
-          Quantity: 3
+  - type: Solution
+    solution:
+      maxVol: 13
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 10
+      - ReagentId: TableSalt
+        Quantity: 3
 
 
 - type: entity
@@ -100,6 +98,19 @@
   - type: Sprite
     sprite: ADT/Objects/Consumable/Food/noodles.rsi
     state: cloth
+  - type: Edible
+    requiresSpecialDigestion: true
+  - type: Solution
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 7.5
+      - ReagentId: Fiber
+        Quantity: 7.5
+  - type: Tag
+    tags:
+    - ClothMade
 
 - type: entity
   parent: ADTFoodMealBase
@@ -203,22 +214,21 @@
       - vegetables
       - meaty
       - magical
-  - type: Food
+  - type: Edible
     transferAmount: 5
   - type: Sprite
     sprite: ADT/Objects/Consumable/Food/meals.rsi
     state: shawerma
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 25
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 15
-        - ReagentId: Vitamin
-          Quantity: 3
-        - ReagentId: Protein
-          Quantity: 3
+  - type: Solution
+    solution:
+      maxVol: 25
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 15
+      - ReagentId: Vitamin
+        Quantity: 3
+      - ReagentId: Protein
+        Quantity: 3
   - type: Item
     sprite: ADT/Objects/Consumable/Food/meals.rsi
   - type: Tag
@@ -237,22 +247,21 @@
       - vegetables
       - meaty
       - magical
-  - type: Food
+  - type: Edible
     transferAmount: 5
   - type: Sprite
     sprite: ADT/Objects/Consumable/Food/meals.rsi
     state: shawerma
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 25
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 15
-        - ReagentId: Vitamin
-          Quantity: 3
-        - ReagentId: Protein
-          Quantity: 3
+  - type: Solution
+    solution:
+      maxVol: 25
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 15
+      - ReagentId: Vitamin
+        Quantity: 3
+      - ReagentId: Protein
+        Quantity: 3
 
 - type: entity
   name: shawerma-cheese-name
@@ -266,19 +275,73 @@
       - meaty
       - cheesy
       - magical
-  - type: Food
+  - type: Edible
     transferAmount: 5
   - type: Sprite
     sprite: ADT/Objects/Consumable/Food/meals.rsi
     state: cheese_shawerma
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 25
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 16
-        - ReagentId: Vitamin
-          Quantity: 3
-        - ReagentId: Protein
-          Quantity: 4
+  - type: Solution
+    solution:
+      maxVol: 25
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 16
+      - ReagentId: Vitamin
+        Quantity: 3
+      - ReagentId: Protein
+        Quantity: 4
+
+# Сыр косичка
+- type: entity
+  name: string cheese
+  parent: ADTFoodMealBase
+  id: ADTStringCheese
+  description: A salty treat to go with your beer, although you can eat it without beer.
+  components:
+  - type: FlavorProfile
+    flavors:
+      - salty
+      - cheesy
+  - type: Edible
+    transferAmount: 5
+  - type: Sprite
+    sprite: ADT/Objects/Consumable/Food/meals.rsi
+    state: string-cheese
+  - type: Solution
+    solution:
+      maxVol: 25
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 15
+      - ReagentId: Vitamin
+        Quantity: 3
+      - ReagentId: Protein
+        Quantity: 3
+
+# Чак-чак
+- type: entity
+  name: chak chak
+  parent: ADTFoodMealBase
+  id: ADTChakChak
+  description: An oriental dessert made from fried pieces of dough and mead, as the apiary was not brought to the station.
+  components:
+  - type: FlavorProfile
+    flavors:
+      - ADTChakChakFlavor
+  - type: Edible
+    transferAmount: 5
+    trash:
+    - FoodPlateSmall
+  - type: Sprite
+    sprite: ADT/Objects/Consumable/Food/chak-chak.rsi
+    state: chak-chak
+  - type: Solution
+    solution:
+      maxVol: 25
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 15
+      - ReagentId: Vitamin
+        Quantity: 3
+      - ReagentId: Protein
+        Quantity: 3

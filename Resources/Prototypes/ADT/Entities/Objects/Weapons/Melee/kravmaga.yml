@@ -13,12 +13,15 @@
     fiberColor: fibers-red
   - type: GuideHelp
     guides:
-    - ADTMartialArts
+    - ADTMaKravMaga
   - type: ClothingGrantComponent
     component:
-    - type: PrepareAction
+    - type: KravMaga
   - type: StealTarget
     stealGroup: ClothingHandsGlovesKravMaga
+  - type: ADTProjectileParry
+    parry:
+      catchChance: 0.6
 
 - type: entity
   parent: ClothingHandsChameleon
@@ -27,4 +30,4 @@
   - type: Item
   - type: ClothingGrantComponent
     component:
-    - type: PrepareAction
+    - type: KravMaga

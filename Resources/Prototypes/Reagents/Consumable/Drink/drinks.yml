@@ -8,32 +8,24 @@
   color: "#664300"
   recognizable: true
   metabolisms:
-    Drink:
+    Digestion:
+      metabolites:
+        Theobromine: 0.1
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
         time: 2
         type: Remove
-      - !type:AdjustReagent
-        reagent: Theobromine
-        amount: 0.05
-      # Start ADT tweak
-      - !type:GenericStatusEffect
-        key: StaminaModifier
-        component: StaminaModifier
-        time: 1.15
-        type: Add
-      - !type:MovespeedModifier
-        walkSpeedModifier: 1.03
-        sprintSpeedModifier: 1.05
+      # ADT tweak start
       - !type:AdjustTemperature
         conditions:
-        - !type:Temperature
-          max: 310
+        - !type:TemperatureCondition
+          max: 323
         amount: 2500
-      # End ADT tweak
+      # ADT tweak end
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/coffeeglass.rsi
     state: icon_empty
@@ -51,21 +43,17 @@
   color: "#664300"
   recognizable: true
   metabolisms:
-    Drink:
+    Digestion:
+      metabolites:
+        Theobromine: 0.1
       effects:
-      - !type:SatiateThirst
-        factor: 2
-      - !type:AdjustReagent
-        reagent: Theobromine
-        amount: 0.05
-      # Start ADT tweak
+      # ADT tweak start
       - !type:AdjustTemperature
         conditions:
-        - !type:Temperature
-          max: 310
+        - !type:TemperatureCondition
+          max: 303
         amount: 2500
-      # End ADT tweak
-
+      # ADT tweak end
 - type: reagent
   id: Cream
   name: reagent-name-cream
@@ -75,9 +63,10 @@
   flavor: creamy
   color: "#DFD7AF"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 1
 
 - type: reagent
@@ -89,9 +78,10 @@
   flavor: nutty
   color: "#f4eadb"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 4 # Coconut water is 94% water
 
 - type: reagent
@@ -103,9 +93,10 @@
   flavor: creamy
   color: "#FFEABF"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 2
 
 - type: reagent
@@ -118,35 +109,27 @@
   color: "#664300"
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/cafe_latte.rsi
-    state: icon_empty
+    state: icon
   metamorphicMaxFillLevels: 1
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
         time: 2
         type: Remove
-      # Start ADT tweak
+      # ADT tweak start
       - !type:AdjustTemperature
         conditions:
-        - !type:Temperature
-          max: 310
+        - !type:TemperatureCondition
+          max: 303
         amount: 2500
-      - !type:GenericStatusEffect
-        key: StaminaModifier
-        component: StaminaModifier
-        time: 1.05
-        type: Add
-      - !type:MovespeedModifier
-        walkSpeedModifier: 1.03
-        sprintSpeedModifier: 1.05
-      # End ADT tweak
-
+      # ADT tweak end
 - type: reagent
   id: GreenTea
   name: reagent-name-green-tea
@@ -161,24 +144,6 @@
   metamorphicMaxFillLevels: 4
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
-      # Start ADT tweak
-  metabolisms:
-    Drink:
-      effects:
-      - !type:GenericStatusEffect
-        key: StaminaModifier
-        component: StaminaModifier
-        time: 1.25
-        type: Add
-      - !type:MovespeedModifier
-        walkSpeedModifier: 1.05
-        sprintSpeedModifier: 1.10
-      - !type:AdjustTemperature
-        conditions:
-        - !type:Temperature
-          max: 310
-        amount: 2500
-      # End ADT tweak
 
 - type: reagent
   id: Grenadine
@@ -212,29 +177,17 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Drink:
+    Digestion:
+      metabolites:
+        Theobromine: 0.1
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
         time: 2
         type: Remove
-      # Start ADT tweak
-      - !type:AdjustTemperature
-        conditions:
-        - !type:Temperature
-          min: 280
-        amount: -2500
-      - !type:PopupMessage
-        conditions:
-        - !type:ReagentThreshold
-          min: 5
-        type: Local
-        visualType: Medium
-        messages: [ "generic-reagent-effect-icedcoffee" ]
-        probability: 0.05
-      # End ADT tweak
 
 - type: reagent
   id: IcedGreenTea
@@ -250,16 +203,6 @@
   metamorphicMaxFillLevels: 5
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
-      # Start ADT tweak
-  metabolisms:
-    Drink:
-      effects:
-      - !type:AdjustTemperature
-        conditions:
-        - !type:Temperature
-          min: 280
-        amount: -2500
-      # End ADT tweak
 
 - type: reagent
   id: IcedTea
@@ -276,20 +219,10 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Drink:
-      effects:
-      - !type:SatiateThirst
-        factor: 2
-      - !type:AdjustReagent
-        reagent: Theobromine
-        amount: 0.05
-      # Start ADT tweak
-      - !type:AdjustTemperature
-        conditions:
-        - !type:Temperature
-          min: 280
-        amount: -2500
-      # End ADT tweak
+    Digestion:
+      metabolites:
+        Theobromine: 0.1
+
 
 - type: reagent
   id: JuiceBerryPoison
@@ -301,11 +234,10 @@
   flavor: bitter
   color: "#6600CC"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
-    Poison:
-      effects:
+      - !type:Satiate
+        satiationType: Thirst
       - !type:HealthChange
         damage:
           types:
@@ -327,17 +259,11 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 2
-      # Start ADT tweak
-      - !type:AdjustTemperature
-        conditions:
-        - !type:Temperature
-          min: 310
-        amount: -2500
-      # End ADT tweak
 
 - type: reagent
   id: Milk
@@ -354,9 +280,10 @@
     - !type:PlantAdjustWater
       amount: 0.9
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 4
 
 - type: reagent
@@ -364,6 +291,12 @@
   parent: Milk
   name: reagent-name-milk-goat
   desc: reagent-desc-milk-goat
+
+- type: reagent
+  id: MilkSheep
+  parent: Milk
+  name: reagent-name-milk-sheep
+  desc: reagent-desc-milk-sheep
 
 - type: reagent
   id: MilkOat
@@ -375,9 +308,10 @@
   color: "#DEDACD"
   recognizable: true
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 4
 
 - type: reagent
@@ -398,9 +332,10 @@
   flavor: terrible
   color: "#faffba"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: -2
 
 - type: reagent
@@ -410,9 +345,10 @@
   group: Drinks
   physicalDesc: reagent-physical-desc-nothing
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 2
         # TODO heal mimes
 
@@ -432,31 +368,19 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 6
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
         time: 3
         type: Remove
-    Poison:
-      effects:
       - !type:HealthChange
         damage:
           types:
-            Radiation: 0.5
-      # Start ADT tweak
-      - !type:GenericStatusEffect
-        conditions:
-        - !type:ReagentThreshold
-          min: 4
-        key: SeeingRainbows
-        component: SeeingRainbows
-        type: Add
-        time: 15
-        refresh: false
-      # End ADT tweak
+            Poison: 1
   fizziness: 0.5
 
 - type: reagent
@@ -484,9 +408,10 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -503,34 +428,9 @@
   color: "#8a5a3a"
   recognizable: true
   metabolisms:
-    Drink:
-      effects:
-      - !type:SatiateThirst
-        factor: 2
-      - !type:AdjustReagent
-        reagent: Theobromine
-        amount: 0.05
-      # Start ADT tweak
-      - !type:GenericStatusEffect
-        key: StaminaModifier
-        component: StaminaModifier
-        time: 1.2
-        type: Add
-      - !type:HealthChange
-        conditions:
-        damage:
-          types:
-            Poison: -0.5
-        probability: 0.3
-      - !type:MovespeedModifier
-        walkSpeedModifier: 1.03
-        sprintSpeedModifier: 1.05
-      - !type:AdjustTemperature
-        conditions:
-        - !type:Temperature
-          max: 310
-        amount: 2500
-      # End ADT tweak
+    Digestion:
+      metabolites:
+        Theobromine: 0.1
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/teaglass.rsi
     state: icon_empty
@@ -558,6 +458,7 @@
   id: Water
   name: reagent-name-water
   parent: BaseDrink
+  intensityMod: -3 # ADT-Tweak
   desc: reagent-desc-water
   evaporationSpeed: 0.3
   absorbent: true
@@ -569,31 +470,18 @@
   meltingPoint: 0.0
   friction: 0.4
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 4
-#ADT Add starts
-    Poison:
+    Respiration:
       effects:
       - !type:HealthChange
         ignoreResistances: true
-        damage:
-          types:
-            Cold: 1.3
         conditions:
-        - !type:OrganType
-          type: Novakid
-#ADT add ends
-    Gas:
-      effects:
-      - !type:HealthChange
-        scaleByQuantity: true
-        ignoreResistances: true
-        conditions:
-        - !type:OrganType
-          type: Slime
-          shouldHave: true
+        - !type:MetabolizerTypeCondition
+          type: [ Slime ]
         damage:
           types:
             Heat: 3
@@ -604,32 +492,36 @@
   desc: reagent-desc-ice
   slipData:
     requiredSlipSpeed: 3.5
+  evaporationSpeed: 0.15 # TODO: Ideally Ice should just turn into Water if the room is warm enough (and vis versa), rather than Ice directly evaporating
   physicalDesc: reagent-physical-desc-frosty
   flavor: cold
   color: "#bed8e6"
   recognizable: true
   meltingPoint: 0.0
   boilingPoint: 100.0
-  friction: 0.05 #Copied from Ice Crust
+  friction: 0.05 # Copied from Ice Crust
+  metabolisms:
+    Digestion:
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 3 # Slightly worse for quenching thirst than just straight water
+      # ADT tweak start
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          min: 243 # ADT-Tweak end
+        amount: -2500
+      # ADT tweak end
   plantMetabolism:
   - !type:PlantAdjustWater
-    amount: 1
+    amount: 1 # The internet tells me I should avoid watering plants with ice, but mostly because of temperature, so this value being the same as water should probably be fine?
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/iceglass.rsi
     state: icon_empty
   metamorphicMaxFillLevels: 3
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
-      # Start ADT tweak
-  metabolisms:
-    Drink:
-      effects:
-      - !type:AdjustTemperature
-        conditions:
-        - !type:Temperature
-          min: 280
-        amount: -2500
-      # End ADT tweak
 
 - type: reagent
   id: DryRamen
@@ -640,9 +532,10 @@
   flavor: cheapnoodles
   color: "#664300"
   metabolisms:
-    Food:
+    Digestion:
       effects:
-      - !type:SatiateHunger
+      - !type:Satiate
+        satiationType: Hunger
         factor: 1
 
 - type: reagent
@@ -654,18 +547,18 @@
   flavor: cheapnoodles
   color: "#664300"
   metabolisms:
-    Food:
+    Digestion:
       effects:
-      - !type:SatiateHunger
+      - !type:Satiate
+        satiationType: Hunger
         factor: 4
-      # Start ADT tweak
+      # ADT-Tweak start
       - !type:AdjustTemperature
         conditions:
-        - !type:Temperature
-          max: 310
+        - !type:TemperatureCondition
+          max: 303
         amount: 2500
-      # End ADT tweak
-
+      # ADT-Tweak end
 - type: reagent
   id: ArnoldPalmer
   name: reagent-name-arnold-palmer
@@ -681,20 +574,13 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Drink:
+    Digestion:
+      metabolites:
+        Theobromine: 0.1
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 4
-      - !type:AdjustReagent
-        reagent: Theobromine
-        amount: 0.05
-      # Start ADT tweak
-      - !type:AdjustTemperature
-        conditions:
-        - !type:Temperature
-          min: 280
-        amount: -2500
-      # End ADT tweak
 
 - type: reagent
   id: Pilk
@@ -705,9 +591,10 @@
   flavor: pilk
   color: "#e7c69f"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-        - !type:SatiateThirst
+        - !type:Satiate
+          satiationType: Thirst
           factor: 1
   fizziness: 0.3
 
@@ -721,15 +608,15 @@
   color: "#B3B599"
 
 - type: reagent
-  id: KiraSpecial
-  name: reagent-name-kira-special
+  id: OrangeLimeSoda
+  name: reagent-name-orange-lime-soda
   parent: BaseDrink
-  desc: reagent-desc-kira-special
+  desc: reagent-desc-orange-lime-soda
   physicalDesc: reagent-physical-desc-strong-smelling
   flavor: sweet
   color: "#CCCC99"
   metamorphicSprite:
-    sprite: Objects/Consumable/Drinks/kiraspecial.rsi
+    sprite: Objects/Consumable/Drinks/orangelime_soda.rsi
     state: icon_empty
   metamorphicMaxFillLevels: 3
   metamorphicFillBaseName: fill-
@@ -751,19 +638,6 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: true
   fizziness: 0.3
-      # Start ADT tweak
-  metabolisms:
-    Drink:
-      effects:
-      - !type:PopupMessage
-        conditions:
-        - !type:ReagentThreshold
-          min: 15
-        type: Local
-        visualType: Medium
-        messages: [ "generic-reagent-effect-rewriter" ]
-        probability: 0.3
-      # End ADT tweak
 
 - type: reagent
   id: Mopwata
@@ -774,9 +648,10 @@
   flavor: mopwata
   color: "#59502b"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 0.6
 
 - type: reagent

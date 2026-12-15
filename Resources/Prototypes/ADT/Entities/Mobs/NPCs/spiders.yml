@@ -2,7 +2,7 @@
 # random sprite state when you spawn it.
 - type: entity
   name: base spider
-  parent: SimpleSpaceMobBase
+  parent: [ SimpleSpaceMobBase, BaseSlicingRefinable ]
   id: ADTMobBaseSpider
   abstract: true
   description: Widely recognized to be the literal worst thing in existence.
@@ -33,7 +33,6 @@
         layer:
         - MobLayer
   - type: Body
-    prototype: AnimalHemocyanin
   - type: DamageStateVisuals
     states:
       Alive:
@@ -47,8 +46,8 @@
     speedModifierThresholds:
       64: 0.7
       72: 0.5
-  - type: Butcherable
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: FoodMeatSpider
       amount: 2
   - type: CombatMode
@@ -79,19 +78,19 @@
       path: /Audio/Animals/snake_hiss.ogg
   - type: NoSlip
   - type: Spider
+    spawnsWebsAsNonPlayer: false
   - type: IgnoreSpiderWeb
   - type: Bloodstream
-    bloodMaxVolume: 150
-    bloodReagent: CopperBlood
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: CopperBlood
+        Quantity: 150
   - type: Speech
     speechVerb: Arachnid
     speechSounds: Arachnid
     allowedEmotes: ['Click', 'Chitter']
   - type: Vocal
-    sounds:
-      Male: UnisexArachnid
-      Female: UnisexArachnid
-      Unsexed: UnisexArachnid
+    emoteSounds: UnisexArachnid
   - type: TypingIndicator
     proto: spider
   - type: Tag
@@ -107,25 +106,32 @@
   - type: PassiveDamage # Slight passive regen. Assuming one damage type, comes out to about 4 damage a minute from base.yml.
     allowedStates:
     - Alive
-    damageCap: 89
     damage:
       types:
         Poison: -0.07
-      groups:
-        Brute: -0.07
-        Burn: -0.07
+        Blunt: -0.07
+        Slash: -0.07
+        Piercing: -0.07
+        Heat: -0.07
+        Caustic: -0.07
   - type: LanguageSpeaker
     languages:
       Arachnid: Speak
   - type: SupermatterIgnore
   - type: GrabProtection
-  # ADT-Tweak start
+  - type: NightVision
+    innate: true
+
+- type: entity
+  parent: ADTMobBaseSpider
+  id: ADTMobBaseSpiderVentCrawler
+  abstract: true
+  components:
   - type: VentCrawler
-  # ADT-Tweak end
 
 - type: entity
   name: hunter
-  parent: ADTMobBaseSpider
+  parent: ADTMobBaseSpiderVentCrawler
   id: ADTMobHunterSpider
   components:
   - type: Sprite
@@ -151,7 +157,7 @@
       0: Alive
       70: Dead
   - type: MovementSpeedModifier
-    baseWalkSpeed : 4.3
+    baseWalkSpeed : 2.5
     baseSprintSpeed : 4.3
   - type: SlowOnDamage
     speedModifierThresholds:
@@ -160,20 +166,17 @@
   - type: MeleeWeapon
     damage:
       types:
-        Piercing: 4.8
-  - type: SolutionContainerManager
+        Piercing: 10
+  - type: SolutionManager
     solutions:
-      melee:
-        reagents:
-        - ReagentId: Toxin
-          Quantity: 50
+    - ADTMobHunterSpiderSolution
   - type: MeleeChemicalInjector
-    transferAmount: 1.5
+    transferAmount: 2
     solution: melee
 
 - type: entity
   name: guard
-  parent: ADTMobBaseSpider
+  parent: ADTMobBaseSpiderVentCrawler
   id: ADTMobGuardSpider
   components:
   - type: Sprite
@@ -195,7 +198,7 @@
       Dead:
         Base: guard_dead
   - type: MovementSpeedModifier
-    baseWalkSpeed : 3.8
+    baseWalkSpeed : 2.5
     baseSprintSpeed : 3.8
   - type: SlowOnDamage
     speedModifierThresholds:
@@ -208,20 +211,17 @@
   - type: MeleeWeapon
     damage:
       types:
-        Piercing: 6.4
-  - type: SolutionContainerManager
+        Piercing: 15
+  - type: SolutionManager
     solutions:
-      melee:
-        reagents:
-        - ReagentId: Toxin
-          Quantity: 50
+    - ADTMobGuardSpiderSolution
   - type: MeleeChemicalInjector
-    transferAmount: 0.25
+    transferAmount: 0.5
     solution: melee
 
 - type: entity
   name: viper
-  parent: ADTMobBaseSpider
+  parent: ADTMobBaseSpiderVentCrawler
   id: ADTMobViperSpider
   components:
   - type: Sprite
@@ -247,33 +247,32 @@
       0: Alive
       40: Dead
   - type: MovementSpeedModifier
-    baseWalkSpeed : 4.5
+    baseWalkSpeed : 2.5
     baseSprintSpeed : 4.5
   - type: SlowOnDamage
     speedModifierThresholds:
       25: 0.7
       35: 0.5
-  - type: Butcherable
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: FoodMeatSpider
       amount: 1
     - id: ADTViperChelicerae
-      amount: 1
+      amount: 2
   - type: Bloodstream
-    bloodMaxVolume: 75
-    bloodReagent: ADTLatrotoxin
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: ADTLatrotoxin
+        Quantity: 75
   - type: MeleeWeapon
     damage:
       types:
-        Piercing: 1.5
-  - type: SolutionContainerManager
+        Piercing: 7
+  - type: SolutionManager
     solutions:
-      melee:
-        reagents:
-        - ReagentId: ADTLatrotoxin
-          Quantity: 100
+    - ADTMobViperSpiderSolution
   - type: MeleeChemicalInjector
-    transferAmount: 4
+    transferAmount: 6
     solution: melee
 
 - type: entity
@@ -312,28 +311,28 @@
       Dead:
         Base: tarantula_dead
   - type: Stamina
-    critThreshold: 200
+    baseCritThreshold: 200
   - type: MovementSpeedModifier
-    baseWalkSpeed : 2.7
-    baseSprintSpeed : 2.7
+    baseWalkSpeed : 2.5
+    baseSprintSpeed : 3
   - type: SlowOnDamage
     speedModifierThresholds:
-      200: 0.7
-      260: 0.5
+      100: 0.7
+      150: 0.5
   - type: MobThresholds
     thresholds:
       0: Alive
-      300: Dead
+      200: Dead
   - type: Prying # Open door from xeno.yml.
     speedModifier: 3
   - type: MeleeWeapon
     damage:
       types:
-        Piercing: 24
+        Piercing: 28
 
 - type: entity
   name: little spider
-  parent: ADTMobBaseSpider
+  parent: ADTMobBaseSpiderVentCrawler
   id: ADTMobMiniSpider
   components:
   - type: Sprite
@@ -361,6 +360,9 @@
         - SmallMobMask
         layer:
         - SmallMobLayer
+  - type: Tag
+    tags:
+    - FootstepSound
   - type: DamageStateVisuals
     states:
       Alive:
@@ -386,7 +388,10 @@
     sprite: ADT/Mobs/Animals/minispider.rsi
     size: Huge
   - type: Bloodstream
-    bloodMaxVolume: 25
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Blood
+        Quantity: 25
   - type: Clothing
     quickEquip: false
     sprite: ADT/Mobs/Animals/minispider.rsi
@@ -421,12 +426,9 @@
     pryPowered: false
     force: false
     speedModifier: 0.1
-  - type: SolutionContainerManager
+  - type: SolutionManager
     solutions:
-      melee:
-        reagents:
-        - ReagentId: Toxin
-          Quantity: 30
+    - ADTMobMiniSpiderSolution
   - type: MeleeChemicalInjector
     transferAmount: 1
     solution: melee
@@ -439,7 +441,7 @@
 
 - type: entity
   name: clown spider
-  parent: ADTMobBaseSpider
+  parent: ADTMobBaseSpiderVentCrawler
   id: ADTMobClownSpider
   description: Combines the two most terrifying things in existence, spiders and clowns.
   components:
@@ -456,8 +458,8 @@
       noMovementLayers:
         movement:
           state: clown
-    - type: Butcherable
-      spawned:
+    - type: ToolRefinable
+      refineResult:
         - id: MaterialBananium1
           amount: 1
     - type: DamageStateVisuals
@@ -491,16 +493,15 @@
     - type: Speech
       speechVerb: Cluwne
     - type: Bloodstream
-      bloodMaxVolume: 150
-      bloodReagent: Laughter
-    - type: SolutionContainerManager
+      bloodReferenceSolution:
+        reagents:
+        - ReagentId: Laughter
+          Quantity: 150
+    - type: SolutionManager
       solutions:
-        melee:
-          reagents:
-          - ReagentId: Laughter
-            Quantity: 90
+      - ADTMobClownSpiderSolution
     - type: MeleeChemicalInjector
-      transferAmount: 1
+      transferAmount: 3
       solution: melee
     - type: NpcFactionMember
       factions:
@@ -592,3 +593,63 @@
       description: ghost-role-information-giant-spider-description
       rules: ghost-role-information-giant-spider-rules
     - type: GhostTakeoverAvailable
+
+- type: entity
+  parent: SolutionWeapon
+  id: ADTMobHunterSpiderSolution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    solution:
+      maxVol: 50
+      reagents:
+      - ReagentId: Toxin
+        Quantity: 50
+
+- type: entity
+  parent: SolutionWeapon
+  id: ADTMobGuardSpiderSolution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    solution:
+      maxVol: 50
+      reagents:
+      - ReagentId: Toxin
+        Quantity: 50
+
+- type: entity
+  parent: SolutionWeapon
+  id: ADTMobViperSpiderSolution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    solution:
+      maxVol: 100
+      reagents:
+      - ReagentId: ADTLatrotoxin
+        Quantity: 100
+
+- type: entity
+  parent: SolutionWeapon
+  id: ADTMobMiniSpiderSolution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Toxin
+        Quantity: 30
+
+- type: entity
+  parent: SolutionWeapon
+  id: ADTMobClownSpiderSolution
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    solution:
+      maxVol: 90
+      reagents:
+      - ReagentId: Laughter
+        Quantity: 90

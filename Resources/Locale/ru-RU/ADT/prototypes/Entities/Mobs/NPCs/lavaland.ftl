@@ -7,18 +7,40 @@ ent-ADTMobLegionSkull = череп легиона
 ent-MobAncientGoliath = древний голиаф
     .desc = Древнее месиво, состоящее из выпирающих костей, плоти и щупалец. Атакует всё живое наугад.
 
-ent-ADTMobBloodMiner = кровожадный шахтёр
-    .desc = Некогда бывший шахтёр, ныне безумец падкий до вкуса крови. Все, чем он теперь живет это вечная жажда охоты. Двигайтесь осторожно и смотрите в оба или станете его следующей жертвой.
+ent-ADTMobLegionTendril = { ent-ADTMobLegion }
+    .desc = { ent-ADTMobLegion.desc }
+    .suffix = Шип некрополя
 
-ent-ADTMobBloodMinerBuffed = разъярённый кровавый шахтёр
-    .desc = Некогда бывший шахтёр, ныне безумец, падкий до вкуса крови. Все, ради чего он теперь живет, -  это вечная жажда охоты. Он явно зол и сильно ранен.
+ent-ADTMobMarrowWeaver = костномозговой ткач
+    .desc = Большой, злой и ядовитый паук. Обожает костный мозг. И его любимый источник пищи - это вы.
 
-ent-ADTMobNightmareSpider = кошмарник
-    .desc = Паук, от которого даже при свете дня всё погружается во тьму.
+ent-ADTMobMarrowWeaverDangerous = { ent-ADTMobMarrowWeaver }
+    .desc = { ent-ADTMobMarrowWeaver.desc }
+    .suffix = Опасный
 
-ent-ADTMobShockSpider = паушок
-    .desc = Маленький паушок. Ну что он может вам сделать?
+ent-ADTMobMarrowWeaverFrost = морозный костномозговой ткач
+    .desc = Большой, злой и ядовитый ледяной паук. Обожает костный мозг. И его любимый источник пищи - это вы.
+
+adt-marrow-weaver-angry = { CAPITALIZE(THE($weaver)) } яростно стрекочет, оскалив клыки!
+adt-marrow-weaver-calm = { CAPITALIZE(THE($weaver)) } вроде бы успокоился, но не до конца.
 
 ent-ADTMobBSCrab = рудокраб
     .desc = Рудный краб, состоящий из блюспейс кристалла.
     .suffix = Блюспейс кристалл
+ent-ADTMobLavalandGoliath = голиаф
+    .desc = Громадный зверь в бронированном панцире, со щупальцами, изгибающимися у него за спиной.
+
+ent-ADTMobLavalandGoliathAncient = древний голиаф
+    .desc = Голиафы биологически бессмертны, и редкие особи живут веками. Этот явно древний, и его щупальца постоянно взрыхляют землю вокруг.
+
+ent-ADTEffectLavalandGoliathTentacle = щупальце голиафа
+    .desc = { "" }
+
+ent-ADTEffectLavalandGoliathChargeDecoy = { "" }
+    .desc = { "" }
+
+ent-ADTEffectLavalandGoliathAncientChargeDecoy = { "" }
+    .desc = { "" }
+
+ent-ADTLegionCharredRemains = обугленные останки
+    .desc = Скелет, обгоревший дочерна. Кем бы ни был этот человек, некрополь забрал его очень давно.

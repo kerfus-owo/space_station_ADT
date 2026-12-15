@@ -3,14 +3,13 @@
   id: DrinkAlexanderGlass
   suffix: alexander
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 30
-        reagents:
-        - ReagentId: Alexander
-          Quantity: 30
-  - type: Drink
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Alexander
+        Quantity: 30
+  #- type: Edible
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/alexander.rsi
     state: icon
@@ -21,14 +20,13 @@
   id: DrinkBadTouchGlass
   suffix: bad touch
   components:
-    - type: SolutionContainerManager
-      solutions:
-        drink:
-          maxVol: 30
-          reagents:
-            - ReagentId: ADTPenetrationDrink
-              Quantity: 30
-    - type: Drink
+    - type: Solution
+      solution:
+        maxVol: 30
+        reagents:
+        - ReagentId: ADTPenetrationDrink
+          Quantity: 30
+    #- type: Edible
     - type: Icon
       sprite: ADT/Objects/Consumable/Drinks/penetration.rsi
       state: icon
@@ -39,14 +37,13 @@
   id: DrinkBoyarskyGlass
   suffix: boyarsky
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 30
-        reagents:
-        - ReagentId: Boyarsky
-          Quantity: 30
-  - type: Drink
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Boyarsky
+        Quantity: 30
+  #- type: Edible
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/boyarsky.rsi
     state: icon
@@ -56,30 +53,28 @@
   id: DrinkBrambleGlass
   suffix: bramble
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 30
-        reagents:
-        - ReagentId: Bramble
-          Quantity: 30
-  - type: Drink
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Bramble
+        Quantity: 30
+  #- type: Edible
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/bramble.rsi
     state: icon
 
 - type: entity
-  parent: DrinkGlassBase
+  parent: [DrinkBaseMaterialGlass, DrinkBaseCup]
   id: DrinkKvassGlass
   suffix: kvass
   components:
-    - type: SolutionContainerManager
-      solutions:
-        drink:
-          maxVol: 30
-          reagents:
-            - ReagentId: Kvass
-              Quantity: 30
+    - type: Solution
+      solution:
+        maxVol: 30
+        reagents:
+        - ReagentId: Kvass
+          Quantity: 30
     - type: Sprite
       sprite: Corvax/Objects/Consumable/Drinks/kvass.rsi
 
@@ -88,14 +83,13 @@
   id: DrinkMaiTaiGlass
   suffix: mai tai
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 30
-        reagents:
-        - ReagentId: MaiTai
-          Quantity: 30
-  - type: Drink
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: MaiTai
+        Quantity: 30
+  #- type: Edible
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/maiTai.rsi
     state: icon
@@ -105,14 +99,13 @@
   id: DrinkNegroniGlass
   suffix: negroni
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 30
-        reagents:
-        - ReagentId: Negroni
-          Quantity: 30
-  - type: Drink
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Negroni
+        Quantity: 30
+  #- type: Edible
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/negroni.rsi
     state: icon
@@ -122,14 +115,13 @@
   id: DrinkOldFashionedGlass
   suffix: old fashioned
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 30
-        reagents:
-        - ReagentId: OldFashioned
-          Quantity: 30
-  - type: Drink
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: OldFashioned
+        Quantity: 30
+  #- type: Edible
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/oldFashioned.rsi
     state: icon
@@ -139,14 +131,13 @@
   id: DrinkPalomaGlass
   suffix: paloma
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 30
-        reagents:
-        - ReagentId: Paloma
-          Quantity: 30
-  - type: Drink
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Paloma
+        Quantity: 30
+  #- type: Edible
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/paloma.rsi
     state: icon
@@ -156,14 +147,13 @@
   id: DrinkYorshGlass
   suffix: yorsh
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 30
-        reagents:
-        - ReagentId: Yorsh
-          Quantity: 30
-  - type: Drink
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Yorsh
+        Quantity: 30
+  #- type: Edible
   - type: Icon
     sprite: Corvax/Objects/Consumable/Drinks/yorsh.rsi
     state: icon

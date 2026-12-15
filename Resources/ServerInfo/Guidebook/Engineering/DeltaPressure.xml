@@ -1,0 +1,69 @@
+<Document>
+  # Разница давлений
+  Разница давлений, или ΔP, - это разница в давлении между двумя областями.
+  Она давит на объекты между этими областями и наносит некоторым из них [bold]урон от давления[/bold].
+
+  Стеклянные объекты вроде окон, стеклянных дверей и ставней получают урон от давления, если ΔP между их сторонами достаточно велика.
+  Из-за этого урона они могут разбиться, и тогда газ свободно потечёт из одной области в другую.
+
+  Разные объекты выдерживают разную ΔP, прежде чем разбиться.
+  Обычно чем прочнее стекло, тем больше оно выдерживает, а тонкие объекты выдерживают меньше.
+
+  На стены, шлюзы и пожарные шлюзы ΔP не действует.
+
+  ## Обычное стекло и объекты
+  <Box>
+    <GuideEntityEmbed Entity="Window" Caption=""/>
+    <GuideEntityEmbed Entity="WindowDirectional" Caption=""/>
+    <GuideEntityEmbed Entity="Windoor" Caption=""/>
+    <GuideEntityEmbed Entity="ShuttersWindow" Caption=""/>
+    <GuideEntityEmbed Entity="InflatableWall" Caption=""/>
+  </Box>
+
+  Обычное полноразмерное стекло и другие непрочные объекты начинают трескаться, когда ΔP превышает [color=orange][protodata="Window" comp="DeltaPressure" member="MinPressureDelta"/] кПа[/color].
+
+  Четвертное стекло, например направленные окна, начинает трескаться, когда ΔP превышает [color=orange][protodata="WindowDirectional" comp="DeltaPressure" member="MinPressureDelta"/] кПа[/color].
+
+  ## Усиленное стекло и объекты
+  <Box>
+    <GuideEntityEmbed Entity="ReinforcedWindow" Caption=""/>
+    <GuideEntityEmbed Entity="WindowReinforcedDirectional" Caption=""/>
+    <GuideEntityEmbed Entity="WindoorSecure" Caption=""/>
+    <GuideEntityEmbed Entity="ShuttleWindow" Caption=""/>
+  </Box>
+
+  Усиленное полноразмерное стекло начинает трескаться, когда ΔP превышает [color=orange][protodata="ReinforcedWindow" comp="DeltaPressure" member="MinPressureDelta"/] кПа[/color].
+
+  Усиленное четвертное стекло начинает трескаться, когда ΔP превышает [color=orange][protodata="WindowReinforcedDirectional" comp="DeltaPressure" member="MinPressureDelta"/] кПа[/color].
+
+  ## Плазменное и урановое стекло
+  <Box>
+    <GuideEntityEmbed Entity="PlasmaWindow" Caption=""/>
+    <GuideEntityEmbed Entity="PlasmaWindowDirectional" Caption=""/>
+    <GuideEntityEmbed Entity="WindoorPlasma" Caption=""/>
+    <GuideEntityEmbed Entity="UraniumWindow" Caption=""/>
+    <GuideEntityEmbed Entity="UraniumWindowDirectional" Caption=""/>
+    <GuideEntityEmbed Entity="WindoorUranium" Caption=""/>
+  </Box>
+
+  Плазменное и урановое стекло начинает трескаться, когда ΔP превышает [color=orange][protodata="PlasmaWindow" comp="DeltaPressure" member="MinPressureDelta"/] кПа[/color].
+
+  Четвертное плазменное и урановое стекло начинает трескаться, когда ΔP превышает [color=orange][protodata="PlasmaWindowDirectional" comp="DeltaPressure" member="MinPressureDelta"/] кПа[/color].
+
+  ## Усиленное плазменное и урановое стекло
+
+  <Box>
+    <GuideEntityEmbed Entity="ReinforcedPlasmaWindow" Caption=""/>
+    <GuideEntityEmbed Entity="PlasmaReinforcedWindowDirectional" Caption=""/>
+    <GuideEntityEmbed Entity="WindoorSecurePlasma" Caption=""/>
+    <GuideEntityEmbed Entity="ReinforcedUraniumWindow" Caption=""/>
+    <GuideEntityEmbed Entity="UraniumReinforcedWindowDirectional" Caption=""/>
+    <GuideEntityEmbed Entity="WindoorSecureUranium" Caption=""/>
+
+  </Box>
+
+  Усиленное плазменное и урановое стекло начинает трескаться, когда ΔP превышает [color=orange][protodata="ReinforcedPlasmaWindow" comp="DeltaPressure" member="MinPressureDelta"/] кПа[/color].
+
+  Усиленное четвертное плазменное и урановое стекло начинает трескаться, когда ΔP превышает [color=orange][protodata="PlasmaReinforcedWindowDirectional" comp="DeltaPressure" member="MinPressureDelta"/] кПа[/color].
+
+</Document>

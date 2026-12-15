@@ -1,5 +1,5 @@
-- type: entity
-  parent: [ SimpleSpaceMobBase, FlyingMobBase ]
+﻿- type: entity
+  parent: [ SimpleSpaceMobBase, FlyingMobBase, BaseSlicingRefinable ]
   id: ADTMobSpaceEmperor
   name: ADTMobSpaceEmperor-name
   description: ADTMobSpaceEmperor-desc
@@ -34,8 +34,10 @@
     position: Stand
     buckleOffset: "0, 0.5"
   - type: Bloodstream
-    bloodMaxVolume: 250
-    bloodReagent: Cryoxadone
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Cryoxadone
+        Quantity: 250
   - type: GhostRole
     allowMovement: true
     allowSpeech: true
@@ -107,33 +109,30 @@
     canResistFire: true
     alwaysCombustible: false
     canExtinguish: true
-    resisting: false
     damage:
       types: {}
   - type: Temperature
+  - type: TemperatureDamage
     heatDamageThreshold: 800
     coldDamageThreshold: -800
   - type: FlashImmunity
   - type: EyeProtection
   - type: Damageable
     damageModifierSet: ADTDragonDamageSet
+  - type: Injurable
   - type: Stamina
-    critThreshold: 350
+    baseCritThreshold: 350
   - type: StatusEffects
     allowed:
     - Stutter
     - Weakness
-    - RadiationProtection
     - Adrenaline #ADT-Medicine
   - type: Metabolizer
     solutionOnBody: false
     updateInterval: 0.25
     metabolizerTypes: [ Dragon ]
-    groups:
-    - id: Medicine
-    - id: Poison
-  - type: Butcherable
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: FoodMeatDragon
       amount: 2
   - type: InteractionPopup
@@ -148,8 +147,8 @@
     soundHit:
       path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
     damage:
-      groups:
-        Brute: 4
+      types:
+        Blunt: 4
   - type: Tag
     tags:
     - CannotSuicide
@@ -170,8 +169,14 @@
   components:
   - type: Action
     useDelay: 1
-    icon: { sprite: ADT/Interface/Actions/space_emperor.rsi, state: light-off }
-    iconOn: { sprite: ADT/Interface/Actions/space_emperor.rsi, state: light-on }
+  - type: Sprite
+    sprite: ADT/Interface/Actions/space_emperor.rsi
+    layers:
+    - state: light-off
+      map: ["enum.ActionVisuals.Icon"]
+    - state: light-on
+      map: ["enum.ActionVisuals.IconToggled"]
+      visible: false
 
 - type: entity
   id: ADTSpawnPointSpaceEmperor
@@ -184,9 +189,6 @@
     rules: ghost-role-information-space-emperor-rules
     raffle:
       settings: default
-    requirements:
-    - !type:OverallPlaytimeRequirement
-      time: 5000 
   - type: GhostRoleMobSpawner
     prototype: ADTMobSpaceEmperor
   - type: Sprite

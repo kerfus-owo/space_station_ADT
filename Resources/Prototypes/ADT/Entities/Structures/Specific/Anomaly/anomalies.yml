@@ -48,6 +48,8 @@
         maxRange: 2.5
       spawns:
       - ADTSpecialMobGorilla
+  - type: ParticleEmitter
+    effect: ADTMonkeySparkles
 
 
 - type: entity
@@ -63,6 +65,20 @@
     color: "#3363c4"
   - type: EntitySpawnAnomaly
     entries:
+    - settings:
+        spawnOnPulse: true
+        minAmount: 15
+        maxAmount: 20
+        maxRange: 7.5
+      spawns:
+      - ADTSandFloor
+    - settings:
+        spawnOnSuperCritical: true
+        minAmount: 30
+        maxAmount: 50
+        maxRange: 12
+      spawns:
+      - ADTSandFloor
     - settings:
         spawnOnPulse: true
         minAmount: 8
@@ -99,6 +115,8 @@
         maxRange: 5
       spawns:
       - ADTMobSpawnBSCrab
+  - type: ParticleEmitter
+    effect: ADTBlueCrystalDust
 
 #BFUU
 - type: entity
@@ -114,6 +132,20 @@
     color: "#c46333"
   - type: EntitySpawnAnomaly
     entries:
+    - settings:
+        spawnOnPulse: true
+        minAmount: 15
+        maxAmount: 20
+        maxRange: 7.5
+      spawns:
+      - ADTSandFloor
+    - settings:
+        spawnOnSuperCritical: true
+        minAmount: 30
+        maxAmount: 50
+        maxRange: 12
+      spawns:
+      - ADTSandFloor
     - settings:
         spawnOnPulse: true
         minAmount: 8
@@ -150,6 +182,8 @@
         maxRange: 5
       spawns:
       - ADTMobSpawnCopperCrab
+  - type: ParticleEmitter
+    effect: ADTCopperSparks
 
 - type: entity
   id: ADTAnomalyRockLead
@@ -164,6 +198,20 @@
     color: "#0d114a"
   - type: EntitySpawnAnomaly
     entries:
+    - settings:
+        spawnOnPulse: true
+        minAmount: 15
+        maxAmount: 20
+        maxRange: 7.5
+      spawns:
+      - ADTSandFloor
+    - settings:
+        spawnOnSuperCritical: true
+        minAmount: 30
+        maxAmount: 50
+        maxRange: 12
+      spawns:
+      - ADTSandFloor
     - settings:
         spawnOnPulse: true
         minAmount: 8
@@ -200,6 +248,8 @@
         maxRange: 5
       spawns:
       - ADTMobSpawnLeadCrab
+  - type: ParticleEmitter
+    effect: ADTLeadMist
 
 - type: entity
   id: ADTAnomalyRockZinc
@@ -214,6 +264,20 @@
     color: "#64c4a1"
   - type: EntitySpawnAnomaly
     entries:
+    - settings:
+        spawnOnPulse: true
+        minAmount: 15
+        maxAmount: 20
+        maxRange: 7.5
+      spawns:
+      - ADTSandFloor
+    - settings:
+        spawnOnSuperCritical: true
+        minAmount: 30
+        maxAmount: 50
+        maxRange: 12
+      spawns:
+      - ADTSandFloor
     - settings:
         spawnOnPulse: true
         minAmount: 8
@@ -250,6 +314,8 @@
         maxRange: 5
       spawns:
       - ADTMobSpawnZincCrab
+  - type: ParticleEmitter
+    effect: ADTZincDust
 
 
 #Хеллоуин
@@ -300,3 +366,5 @@
         maxRange: 2.5
       spawns:
       - ADTBloodyArmySoldier
+  - type: ParticleEmitter
+    effect: ADTHalloweenMist

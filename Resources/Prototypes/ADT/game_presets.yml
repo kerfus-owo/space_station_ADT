@@ -13,24 +13,42 @@
     - BasicStationEventScheduler
     - MeteorSwarmScheduler
     - CrewTransferScheduler
+    - ADTDiseaseAlertRule
+
+# - type: gamePreset
+#   showInVote: false # secret
+#   id: Changeling
+#   alias:
+#     - ling
+#     - lings
+#     - changeling
+#   name: adt-changeling-gamemode-title
+#   description: adt-changeling-gamemode-description
+#   rules:
+#     - Changeling
+#     - BasicRoundstartVariation
+#     - SubGamemodesRule
+#     - BasicStationEventScheduler
+#     - MeteorSwarmScheduler
+#     - CrewTransferScheduler
+#     - ADTDiseaseAlertRule
 
 - type: gamePreset
-  id: Changeling
+  showInVote: false # secret
+  id: ADTShadowling
   alias:
-    - changeling
-  name: changelings-title
+    - shadowling
+    - tenemorph
+  name: adt-shadowling-title
   minPlayers: 25
-  showInVote: false
-  description: changelings-description
+  description: adt-shadowling-description
   rules:
-    - ChangelingGameRule
+    - ADTShadowlingGameRule
     - BasicRoundstartVariation
-    - SubGamemodesRule
     - BasicStationEventScheduler
     - MeteorSwarmScheduler
     - CrewTransferScheduler
-
-#Облегченная версия предателей
+    - ADTDiseaseAlertRule
 
 - type: gamePreset
   id: TraitorLight
@@ -42,11 +60,10 @@
   showInVote: false
   rules:
     - TraitorLightGameRule
-    - SubGamemodesRule
-    - BasicStationEventScheduler
+    - ExtendedStationEventScheduler
     - MeteorSwarmScheduler
-    - SpaceTrafficControlEventScheduler
     - BasicRoundstartVariation
+    - ADTDiseaseAlertRule
     - CrewTransferScheduler #ADT tweak
 
 #Версия всего понемногу
@@ -58,65 +75,33 @@
   description: antagtrio-description
   showInVote: false
   rules:
-    - TraitorDuoGameRule
-    - ChangelingDuoGameRule
-    - HereticDuoGameRule
-    - SubGamemodesRule
+    - TraitorTripleGameRule
+    - HereticTripleGameRule
+    - ChangelingTripleGameRule
+    - ThiefSecretGameRule
+    - ADTDiseaseAlertRule
+    # - TraitorDuoGameRule
+    # - HereticDuoGameRule
+    # - SubGamemodesRule
     - BasicStationEventScheduler
     - MeteorSwarmScheduler
-    - SpaceTrafficControlEventScheduler
     - BasicRoundstartVariation
     - CrewTransferScheduler #ADT tweak
 
 - type: gamePreset
-  id: DynamicHard
+  id: Blob
   alias:
-    - dynamichard
-  name: dynamic-hard-title
-  description: dynamic-hard-description
+    - blob
+    - blab
+  name: blob-title
+  description: blob-description
   showInVote: false
   rules:
-    - DynamicHardGamerule
+    - BlobGameMode
+    - BasicStationEventScheduler
     - MeteorSwarmScheduler
-    - SpaceTrafficControlEventScheduler
     - BasicRoundstartVariation
-  bannedRound: 3
+    - ADTDiseaseAlertRule
+    - CrewTransferScheduler #ADT tweak
 
-- type: gamePreset
-  id: DynamicLight
-  alias:
-    - dynamiclight
-  name: dynamic-low-title
-  description: dynamic-low-description
-  showInVote: false
-  rules:
-    - DynamicLightGamerule
-    - MeteorSwarmScheduler
-    - SpaceTrafficControlEventScheduler
-    - BasicRoundstartVariation
 
-- type: gamePreset
-  id: DynamicMedium
-  alias:
-    - dynamicmedium
-  name: dynamic-medium-title
-  description: dynamic-medium-description
-  showInVote: false
-  rules:
-    - DynamicMediumGamerule
-    - MeteorSwarmScheduler
-    - SpaceTrafficControlEventScheduler
-    - BasicRoundstartVariation
-  bannedRound: 2
-
-- type: gamePreset
-  id: DynamicRandom
-  alias:
-    - dynamicrandom
-  name: dynamic-random-title
-  minPlayers: 30
-  description: dynamic-random-description
-  showInVote: true
-  rules:
-    - DynamicRandomGamerule
-  bannedRound: 2

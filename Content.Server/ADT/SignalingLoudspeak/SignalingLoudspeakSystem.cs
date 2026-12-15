@@ -1,8 +1,9 @@
 using Content.Server.Chat.Systems;
-using Content.Server.Radio.Components;
 using Content.Server.Speech;
 using Content.Shared.Chat;
 using Content.Shared.Radio;
+using Content.Shared.Radio.Components;
+using Content.Shared.Speech;
 using Content.Shared.Verbs;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -15,9 +16,9 @@ public sealed class SignalingLoudspeakSystem : EntitySystem
 {
     private HashSet<(string, EntityUid, RadioChannelPrototype)> _recentlySent = new();
 
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly ChatSystem _chatSystem = default!;
-    [Dependency] private readonly IPrototypeManager _protoMan = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private ChatSystem _chatSystem = default!;
+    [Dependency] private IPrototypeManager _protoMan = default!;
 
     public override void Initialize()
     {

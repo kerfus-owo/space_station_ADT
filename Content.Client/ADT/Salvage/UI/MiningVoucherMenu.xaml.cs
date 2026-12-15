@@ -13,8 +13,8 @@ namespace Content.Client.ADT.Salvage.UI;
 [GenerateTypedNameReferences]
 public sealed partial class MiningVoucherMenu : RadialMenu
 {
-    [Dependency] private readonly IEntityManager _entMan = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     private readonly SpriteSystem _sprite;
 
@@ -37,7 +37,7 @@ public sealed partial class MiningVoucherMenu : RadialMenu
         {
             var index = i; // copy so the closure doesn't borrow it
             var kit = _proto.Index(comp.Kits[i]);
-            var button = new RadialMenuTextureButtonWithSector()
+            var button = new RadialMenuButtonWithSector()
             {
                 SetSize = new Vector2(64f, 64f),
                 ToolTip = Loc.GetString(kit.Description)

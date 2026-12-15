@@ -1,6 +1,6 @@
 - type: entity
   name: combat hypospray
-  parent: BaseItem
+  parent: BaseHypospray
   description: A hypospray model designed by NT for use in a combat situation - with increased capacity at the expense of speed.
   id: ADTCombatHypospray
   components:
@@ -10,16 +10,12 @@
   - type: Item
     sprite: ADT/Objects/Specific/Medical/adt_combathypo.rsi
     size: Normal
-  - type: SolutionContainerManager
-    solutions:
-      hypospray:
-        maxVol: 45
+  - type: Solution
+    solution:
+      maxVol: 45
+      reagents: []
   - type: RefillableSolution
     solution: hypospray
-  - type: ExaminableSolution
-    solution: hypospray
-  - type: Hypospray
-    onlyAffectsMobs: false
   - type: UseDelay
     delay: 1.2
   - type: StaticPrice
@@ -55,17 +51,17 @@
       map: ["enum.SolutionContainerLayers.Fill"]
   - type: SolutionContainerVisuals
     emptySpriteName: hemostasispen_empty
-  - type: Hypospray
-    transferAmount: 20
-  - type: SolutionContainerManager
-    solutions:
-      pen:
-        maxVol: 20
-        reagents:
-        - ReagentId: TranexamicAcid
-          Quantity: 5
-        - ReagentId: Saline
-          Quantity: 15
+  - type: Injector
+    currentTransferAmount: 20
+    activeModeProtoId: HyposprayInjectMode
+  - type: Solution
+    solution:
+      maxVol: 20
+      reagents:
+      - ReagentId: TranexamicAcid
+        Quantity: 5
+      - ReagentId: Saline
+        Quantity: 15
   - type: Tag
     tags:
     - ADTMedipen
@@ -83,17 +79,17 @@
       map: ["enum.SolutionContainerLayers.Fill"]
   - type: SolutionContainerVisuals
     emptySpriteName: stimulantpen_empty
-  - type: Hypospray
-    transferAmount: 20
-  - type: SolutionContainerManager
-    solutions:
-      pen:
-        maxVol: 20
-        reagents:
-        - ReagentId: Desoxyephedrine
-          Quantity: 10
-        - ReagentId: Dylovene
-          Quantity: 10
+  - type: Injector
+    currentTransferAmount: 20
+    activeModeProtoId: HyposprayInjectMode
+  - type: Solution
+    solution:
+      maxVol: 20
+      reagents:
+      - ReagentId: Desoxyephedrine
+        Quantity: 10
+      - ReagentId: Dylovene
+        Quantity: 10
   - type: Tag
     tags:
     - ADTMedipen
@@ -111,17 +107,17 @@
       map: ["enum.SolutionContainerLayers.Fill"]
   - type: SolutionContainerVisuals
     emptySpriteName: crisispen_empty
-  - type: Hypospray
-    transferAmount: 20
-  - type: SolutionContainerManager
-    solutions:
-      pen:
-        maxVol: 20
-        reagents:
-        - ReagentId: Inaprovaline
-          Quantity: 10
-        - ReagentId: DexalinPlus
-          Quantity: 10
+  - type: Injector
+    currentTransferAmount: 20
+    activeModeProtoId: HyposprayInjectMode
+  - type: Solution
+    solution:
+      maxVol: 20
+      reagents:
+      - ReagentId: Inaprovaline
+        Quantity: 10
+      - ReagentId: DexalinPlus
+        Quantity: 10
   - type: Tag
     tags:
     - ADTMedipen
@@ -139,15 +135,14 @@
       map: ["enum.SolutionContainerLayers.Fill"]
   - type: SolutionContainerVisuals
     emptySpriteName: lacerpen_empty
-  - type: SolutionContainerManager
-    solutions:
-      pen:
-        maxVol: 15
-        reagents:
-        - ReagentId: Lacerinol
-          Quantity: 10
-        - ReagentId: TranexamicAcid
-          Quantity: 5
+  - type: Solution
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Lacerinol
+        Quantity: 10
+      - ReagentId: TranexamicAcid
+        Quantity: 5
   - type: Tag
     tags:
     - ADTMedipen
@@ -165,15 +160,14 @@
       map: ["enum.SolutionContainerLayers.Fill"]
   - type: SolutionContainerVisuals
     emptySpriteName: bruizpen_empty
-  - type: SolutionContainerManager
-    solutions:
-      pen:
-        maxVol: 15
-        reagents:
-        - ReagentId: Bruizine
-          Quantity: 10
-        - ReagentId: TranexamicAcid
-          Quantity: 5
+  - type: Solution
+    solution:
+      maxVol: 15
+      reagents:
+      - ReagentId: Bruizine
+        Quantity: 10
+      - ReagentId: TranexamicAcid
+        Quantity: 5
   - type: Tag
     tags:
     - ADTMedipen
@@ -191,17 +185,148 @@
       map: ["enum.SolutionContainerLayers.Fill"]
   - type: SolutionContainerVisuals
     emptySpriteName: barkeepersfriend_empty
-  - type: Hypospray
-    transferAmount: 20
-  - type: SolutionContainerManager
-    solutions:
-      pen:
-        maxVol: 20
-        reagents:
-        - ReagentId: Ethylredoxrazine
-          Quantity: 15
-        - ReagentId: Dylovene
-          Quantity: 5
+  - type: Injector
+    currentTransferAmount: 20
+    activeModeProtoId: HyposprayInjectMode
+  - type: Solution
+    solution:
+      maxVol: 20
+      reagents:
+      - ReagentId: Ethylredoxrazine
+        Quantity: 15
+      - ReagentId: Dylovene
+        Quantity: 5
   - type: Tag
     tags:
     - ADTMedipen
+
+- type: entity
+  name: custom medipen
+  parent: ChemicalMedipen
+  id: ADTCustomMedipen
+  description: A medipen assembled on a medical assembler with custom contents.
+  components:
+  - type: Sprite
+    layers:
+    - state: medipen
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 2
+    emptySpriteName: medipen_empty
+  - type: Solution
+    solution:
+      maxVol: 10
+      reagents: []
+  - type: Injector
+    currentTransferAmount: null
+    ignoreBlockers: true
+    activeModeProtoId: ADTCustomMedipenInjectMode
+    allowedModes:
+    - ADTCustomMedipenInjectMode
+  - type: Tag
+    tags:
+    - ADTMedipen
+
+- type: entity
+  name: stabilizide auto-injector
+  parent: ChemicalMedipen
+  id: ADTStabilizideAutoInjector
+  description: A rapid dose of coagulants and circulatory fluids. Contains stabilizide.
+  components:
+  - type: Sprite
+    sprite: ADT/Objects/Specific/Medical/medipen.rsi
+    layers:
+    - state: crisispen
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    emptySpriteName: crisispen_empty
+  - type: Injector
+    currentTransferAmount: 20
+    activeModeProtoId: HyposprayInjectMode
+  - type: Solution
+    solution:
+      maxVol: 20
+      reagents:
+      - ReagentId: ADTStabilizide
+        Quantity: 20
+  - type: Tag
+    tags:
+    - ADTMedipen
+
+- type: entity
+  name: custom medipen
+  parent: ADTCustomMedipen
+  id: ADTCustomMedipenFirstaid
+  components:
+  - type: Sprite
+    layers:
+    - state: firstaid
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 2
+    emptySpriteName: firstaid_empty
+
+- type: entity
+  name: custom medipen
+  parent: ADTCustomMedipen
+  id: ADTCustomMedipenHypovolemic
+  components:
+  - type: Sprite
+    layers:
+    - state: hypovolemic
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 2
+    emptySpriteName: hypovolemic_empty
+
+- type: entity
+  name: custom medipen
+  parent: ADTCustomMedipen
+  id: ADTCustomMedipenStimpen
+  components:
+  - type: Sprite
+    layers:
+    - state: stimpen
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 2
+    emptySpriteName: stimpen_empty
+
+- type: entity
+  name: custom medipen
+  parent: ADTCustomMedipen
+  id: ADTCustomMedipenOxapen
+  components:
+  - type: Sprite
+    layers:
+    - state: oxapen
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 2
+    emptySpriteName: oxapen_empty
+
+- type: entity
+  name: custom medipen
+  parent: ADTCustomMedipen
+  id: ADTCustomMedipenBicpen
+  components:
+  - type: Sprite
+    layers:
+    - state: bicpen
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 2
+    emptySpriteName: bicpen_empty
+
+- type: entity
+  name: custom medipen
+  parent: ADTCustomMedipen
+  id: ADTCustomMedipenDexpen
+  components:
+  - type: Sprite
+    layers:
+    - state: dexpen
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 2
+    emptySpriteName: dexpen_empty

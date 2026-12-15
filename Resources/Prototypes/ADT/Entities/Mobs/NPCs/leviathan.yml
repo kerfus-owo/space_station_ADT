@@ -20,10 +20,10 @@
   #   shape: hexagon
   #   visibleFromOtherGrids: true
   - type: MovementIgnoreGravity
-    gravityState: true # wtf lol?
+    weightless: true # wtf lol?
   - type: WarpPoint
     follow: true
-    location: space leviathan
+    location: location-adt-space-leviathan
   - type: HTN
     rootTask:
       task: DragonCarpCompound
@@ -105,15 +105,16 @@
   - type: ContentEye
     maxZoom: 1.5,1.5
     targetZoom: 1.5,1.5
-  - type: SolutionContainerManager
   - type: InjectableSolution
     solution: chemicals
   - type: Bloodstream
     maxBleedAmount: 5
     bloodRefreshAmount: 300
     bleedReductionAmount: 2
-    bloodMaxVolume: 5000
-    bloodReagent: ADTCursedBlood
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: ADTCursedBlood
+        Quantity: 5000
     bloodlossDamage:
       types:
         Bloodloss: 0

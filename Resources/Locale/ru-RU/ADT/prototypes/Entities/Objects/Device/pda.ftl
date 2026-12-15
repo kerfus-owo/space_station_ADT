@@ -12,6 +12,21 @@ ent-ADTBlueshieldOfficerPDA = КПК офицера синего щита
 
 ent-ADTCentcomConsultantPDA = КПК консультанта Центком
 
+ent-ADTCentcomInspectorPDA = КПК Ревизора Центком
+    .desc = { ent-CentcomPDA.desc }
+
+ent-ADTCentcomInquisitorPDA = КПК Инквизитора
+    .desc = { ent-CentcomPDA.desc }
+
+ent-ADTCentcomOperatorPDA = КПК Оператора Центком
+    .desc = { ent-CentcomPDA.desc }
+
+ent-ADTCentcomOfficerPDA = КПК Офицера Центком
+    .desc = { ent-CentcomPDA.desc }
+
+ent-ADTSODOfficerPDA = КПК Офицера ДСО
+    .desc = { ent-CentcomPDA.desc }
+
 ent-ADTGhostPDA = КПК призрака
     .desc = Скажи станции Бу!
 
@@ -40,6 +55,9 @@ ent-ADTTouristPDA = КПК туриста
 
 ent-ADTStudentPDA = КПК студента
     .desc = Приехали ли вы изучать космическую архитектуру, невероятно горячие камеры сгорания, аномалистику или просто на каникулы - теперь вы настоящий космический студент.
+
+ent-ADTPunPunPDA = КПК Пун Пуна
+    .desc = Даже он смог найти работу, а вы только и можете, что смотреть на профессионалов в деле. Мне кажется или он пахнет бананами.
 
 ent-ADTMixologistPDA = КПК миксолога
     .desc = Есть те, кто просто наливает за барной стойкой, а есть те, кто создает опьяняющее искусство.
@@ -220,3 +238,9 @@ ent-ADTCMOPDA = КПК старшего медицинского офицера
 
 ent-ADTTraumatologistPDA = КПК травматолога
     .desc = А что делать, если у пациента больше двух ног?
+
+ent-ADTIntendantPDA = КПК интенданта
+    .desc = КПК интенданта.
+
+ent-XenobioPDA = КПК ксенобиолога
+    .desc = { ent-SciencePDA.desc }

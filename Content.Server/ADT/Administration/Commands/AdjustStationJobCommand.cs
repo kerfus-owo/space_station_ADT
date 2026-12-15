@@ -1,21 +1,20 @@
 using Content.Server.Administration;
 using Content.Server.Commands;
-using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Administration;
 using Content.Shared.Roles;
+using Content.Shared.Station.Components;
 using Robust.Shared.Console;
 using Robust.Shared.Prototypes;
-
 
 namespace Content.Server.ADT.Administration.Commands;
 
 [AdminCommand(AdminFlags.Round)]
 public sealed class AdjustStationJobCommand : LocalizedCommands
 {
-    [Dependency] private readonly IEntityManager _entityManager = default!;
-    [Dependency] private readonly IEntitySystemManager _entSysManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IEntityManager _entityManager = default!;
+    [Dependency] private IEntitySystemManager _entSysManager = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     public override string Command => "adjstationjob";
 

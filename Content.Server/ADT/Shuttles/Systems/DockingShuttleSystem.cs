@@ -1,20 +1,20 @@
+using System.Linq;
 using Content.Server.Shuttles.Events;
-using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.ADT.Shuttles.Components;
 using Content.Shared.ADT.Shuttles.Systems;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Station.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Map.Components;
-using System.Linq;
 
 namespace Content.Server.ADT.Shuttles.Systems;
 
 public sealed class DockingShuttleSystem : SharedDockingShuttleSystem
 {
-    [Dependency] private readonly DockingConsoleSystem _console = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private DockingConsoleSystem _console = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private StationSystem _station = default!;
 
     public override void Initialize()
     {

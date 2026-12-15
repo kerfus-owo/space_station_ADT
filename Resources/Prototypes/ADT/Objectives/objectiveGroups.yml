@@ -1,81 +1,76 @@
 - type: weightedRandom
-  id: PhantomObjectiveGroups
-  weights:
-    PhantomKillObjectives: 1
-    PhantomSocialObjectives: 0.5
-
-- type: weightedRandom
-  id: PhantomKillObjectives
-  weights:
-    KillPhantomImmunePersonObjective: 1
-
-- type: weightedRandom
-  id: PhantomSocialObjectives
-  weights:
-    PhantomKeepAliveObjective: 1
-    # PhantomEscapeShuttleObjective: 1
-
-- type: weightedRandom
-  id: PhantomFinalObjectiveGroup
-  weights:
-    PhantomFinalObjectives: 1
-
-- type: weightedRandom
-  id: PhantomFinalObjectives
-  weights:
-    PhantomStartNightmareObjective: 1
-    PhantomReincarnateObjective: 1
-    PhantomTyranyObjective: 1
-
-# Changeling
-- type: weightedRandom
-  id: ChangelingObjectiveGroups
-  weights:
-    ChangelingObjectiveGroupKill: 1
-    ChangelingObjectiveGroupState: 1
-    ChangelingObjectiveGroupSteal: 1
-    ChangelingObjectiveGroupPersonalitySteal: 1
-    ChangelingObjectiveGroupAbsorbDna: 1
-
-- type: weightedRandom
-  id: ChangelingObjectiveGroupSteal
-  weights:
-    CommandIDStealObjective: 1
-    SmileExtractStealObjective: 1
-
-- type: weightedRandom
-  id: ChangelingObjectiveGroupKill
-  weights:
-    KillRandomPersonObjectiveLing: 1
-
-- type: weightedRandom
-  id: ChangelingObjectiveGroupState
-  weights:
-    EscapeLingShuttleObjective: 1
-
-- type: weightedRandom
-  id: ChangelingObjectiveGroupPersonalitySteal
-  weights:
-    StealRandomPersonalityObjectiveLing: 1
-    #StealRandomHeadPersonalityObjectiveLing: 1
-
-- type: weightedRandom
-  id: ChangelingObjectiveGroupAbsorbDna
-  weights:
-    DnaAbsorbObjective: 1
-    ChangelingAbsorbObjective: 1
-
-- type: weightedRandom
-  id: BloodBrothersObjectiveGroups
-  weights:
-    TraitorObjectiveGroupSteal: 1
-    TraitorObjectiveGroupKill: 1
-    TraitorObjectiveGroupSocial: 0.5 #Involves helping/harming others without killing them or stealing their stuff
-    TraitorObjectiveGroupNukieDisk: 0.01  #Corvax
-
-- type: weightedRandom
   id: HereticObjectiveGroup
   weights:
     HereticKnowledgeObjective: 1
     HereticSacrificeObjective: 1
     HereticSacrificeHeadObjective: 1
+
+- type: weightedRandom
+  id: ADTTraitorObjectiveGroups
+  weights:
+    TraitorObjectiveGroupSteal: 1
+    TraitorObjectiveGroupState: 1
+    TraitorObjectiveGroupSocial: 1
+    TraitorObjectiveGroupNukieDisk: 0.05
+
+- type: weightedRandom
+  id: ADTObjectiveGroupCreditsThief
+  weights:
+    ADTAmassCreditsThiefObjective: 1
+
+# TraitorLight - облегчённые цели без полноценных убийств
+- type: weightedRandom
+  id: TraitorLightObjectiveGroups
+  weights:
+    TraitorLightObjectiveGroupSteal: 1
+    TraitorLightObjectiveGroupState: 1
+    TraitorLightObjectiveGroupSocial: 1
+
+- type: weightedRandom
+  id: TraitorLightObjectiveGroupSteal
+  weights:
+    CaptainIDStealObjective: 1
+    CMOHyposprayStealObjective: 1
+    CMOCrewMonitorStealObjective: 1
+    RDHardsuitStealObjective: 1
+    MagbootsStealObjective: 1
+    CorgiMeatStealObjective: 1
+    ClipboardStealObjective: 1
+    KnuckleDustersStealObjective: 1
+    CaptainGunStealObjective: 0.5
+    CaptainJetpackStealObjective: 0.5
+    HandTeleporterStealObjective: 0.5
+    ADTMobileDefibrillatorStealObjective: 1
+
+- type: weightedRandom
+  id: TraitorLightObjectiveGroupState
+  weights:
+    EscapeShuttleObjective: 1
+
+- type: weightedRandom
+  id: TraitorLightObjectiveGroupSocial
+  weights:
+    RandomTraitorProgressObjective: 1
+
+- type: weightedRandom
+  id: DelayedTraitorObjectiveGroups
+  weights:
+    DelayedTraitorObjectiveGroupKill: 1
+    DelayedTraitorObjectiveGroupTeach: 1
+    DelayedTraitorObjectiveGroupEscape: 1
+
+- type: weightedRandom
+  id: DelayedTraitorObjectiveGroupKill
+  weights:
+    KillRandomHeadObjective: 1
+    KillRandomPersonObjective: 1
+
+- type: weightedRandom
+  id: DelayedTraitorObjectiveGroupTeach
+  weights:
+    TeachLessonRandomPersonObjective: 1
+
+- type: weightedRandom
+  id: DelayedTraitorObjectiveGroupEscape
+  weights:
+    EscapeShuttleObjective: 1

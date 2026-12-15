@@ -60,3 +60,31 @@ ent-ADTClothingUnderwearTopMonokiniWhite = верх белого монокин�
 
 ent-ADTClothingUnderwearTopMonokiniBlack = верх черного монокини
     .desc = верх монокини, черного цвета
+
+ent-ADTClothingUnderwearTopBraCow = коровий лифчик
+    .desc = Милый коровий лифчик. Му-у-у!
+
+ent-ADTClothingUnderwearTopBraBlack = черный лифчик
+    .desc = Стандартный лифчик NanoTrasen для персонала станции. Окрашен в черный цвет.
+
+ent-ADTClothingUnderwearTopBraBlue = синий лифчик
+    .desc = Стандартный лифчик NanoTrasen для персонала станции. Окрашен в синий цвет.
+
+ent-ADTClothingUnderwearTopBraRed = красный лифчик
+    .desc = Стандартный лифчик NanoTrasen для персонала станции. Окрашен в красный цвет.
+
+ent-ADTClothingUnderwearTopTShirtBlack = черная майка
+    .desc = Обычная майка. Окрашена в черный цвет.
+
+ent-ADTClothingUnderwearTopTShirtTelnik = тельняшка
+    .desc = Классическая полосатая тельняшка.
+
+ent-ADTClothingUnderwearTopBigbraCow = коровий большой лифчик
+    .desc = Милый коровий лифчик. Му-у-у!
+
+ent-ADTClothingUnderwearTopBraAmerica = лифчик "США"
+    .desc = От них веет свободой...
+
+ent-ADTClothingUnderwearTopBraPink = розовый лифчик
+    .desc = Стандартный лифчик NanoTrasen для персонала станции. Окрашен в розовый цвет.
+

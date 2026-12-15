@@ -8,25 +8,24 @@
       state: engineering
     - type: MachineBoard
       prototype: ADTUniversalPipeDispenser
-      stackRequirements:
-        Manipulator: 4
+      partRequirements:
+        Servo: 4
+        MatterBin: 2
       tagRequirements:
         GlassBeaker:
           amount: 2
           defaultPrototype: Beaker
 
-# Оригинал данного прототипа был сделан @temporaldarkness (discord). Прототип был взят с https://github.com/ss14-ganimed/ENT14-Master.
-# Ganimed-Book-Printer-Start
 - type: entity
   id: ADTBookPrinterMachineCircuitboard
   parent: BaseMachineCircuitboard
   name: book printer machine board
+  description: A machine printed circuit board for a book printer.
   components:
   - type: MachineBoard
     prototype: ADTBookPrinter
-    stackRequirements:
-      Manipulator: 2
-# Ganimed-Book-Printer-End
+    partRequirements:
+      Servo: 2
 
 - type: entity
   id: ADTBarmenKettleCircuit
@@ -89,8 +88,11 @@
       stackRequirements:
         Steel: 5
         Plasma: 5
-        Manipulator: 3
+
         Glass: 5
+      partRequirements:
+        Servo: 2
+        Capacitor: 1
       tagRequirements:
           GlassBeaker:
             amount: 1
@@ -125,6 +127,9 @@
         Glass: 5
         Cable: 4
         Plasma: 5
+      partRequirements:
+        MatterBin: 2
+        Servo: 1
       tagRequirements:
         GlassBeaker:
           amount: 3
@@ -139,8 +144,10 @@
     - type: MachineBoard
       prototype: ADTAdvancedKitchenReagentGrinder
       stackRequirements:
-        Manipulator: 6
         Plasma: 5
+      partRequirements:
+        Servo: 3
+        MatterBin: 3
       tagRequirements:
         GlassBeaker:
           amount: 1
@@ -159,10 +166,11 @@
     - type: MachineBoard
       prototype: ADTMedicalAssembler
       stackRequirements:
-        Manipulator: 1
         Steel: 5
         Glass: 2
         Cable: 4
+      partRequirements:
+        MatterBin: 1
       tagRequirements:
         GlassBeaker:
           amount: 2
@@ -182,6 +190,10 @@
         Steel: 5
         Glass: 2
         Cable: 4
+      partRequirements:
+        Servo: 2
+        MicroLaser: 2
+        MatterBin: 2
       tagRequirements:
         Igniter:
           amount: 1
@@ -201,6 +213,9 @@
         Steel: 5
         Glass: 2
         Cable: 4
+      partRequirements:
+        MicroLaser: 2
+        MatterBin: 2
       tagRequirements:
         Igniter:
           amount: 1
@@ -217,41 +232,16 @@
     - type: MachineBoard
       prototype: ADTKitchenAssembler
       stackRequirements:
-        Manipulator: 2
         Glass: 2
         Cable: 2
+      partRequirements:
+        MatterBin: 2
       tagRequirements:
         GlassBeaker:
           amount: 1
           defaultPrototype: Beaker
 
 #End of Frontier Station
-
-# Блюспейс харвестер, чё уж
-
-- type: entity
-  id: ADTMachineBluespaceHarvesterCircuitboard
-  parent: BaseMachineCircuitboard
-  name: Bluespace Harvester board
-  description: A machine board for a Bluespace Harvester
-  components:
-  - type: Sprite
-    sprite: ADT/Objects/Misc/module_bluespace.rsi
-    state: bluespace
-  - type: MachineBoard
-    prototype: ADTBluespaceHarvester
-    stackRequirements:
-      Glass: 15
-      Steel: 15
-      CableHV: 5
-      Manipulator: 20
-      ADTBScrystalArt: 10
-    tagRequirements:
-      GlassBeaker:
-        amount: 5
-        defaultPrototype: Beaker
-  - type: Item
-    size: Normal
 
 # движки
 
@@ -265,9 +255,10 @@
   - type: MachineBoard
     prototype: ADTMediumLongThruster
     stackRequirements:
-      Manipulator: 12
       Steel: 15
-      ADTBScrystalArt: 6
+      ADTBScrystal: 3
+    partRequirements:
+      Servo: 12
 
 - type: entity
   id: ADTMachineBigThrusterCircuitboard #3x3
@@ -277,11 +268,12 @@
   - type: Sprite
     state: supply
   - type: MachineBoard
-    prototype: ADTBigThruster
+    prototype: ADTThrusterBig
     stackRequirements:
-      Manipulator: 36
       Steel: 45
-      ADTBScrystalArt: 18
+      ADTBScrystal: 9
+    partRequirements:
+      Servo: 36
 
 - type: entity
   id: ADTMachineMediumThrusterCircuitboard #2x2
@@ -291,11 +283,12 @@
   - type: Sprite
     state: supply
   - type: MachineBoard
-    prototype: ADTMediumThruster
+    prototype: ADTThrusterMedium
     stackRequirements:
-      Manipulator: 16
       Steel: 20
-      ADTBScrystalArt: 8
+      ADTBScrystal: 4
+    partRequirements:
+      Servo: 16
 
 - type: entity
   id: ADTAdvancedMedicalBedCircuitboard
@@ -311,31 +304,36 @@
         Glass: 2
         Steel: 8
         Plasma: 2
-        
-#Зарядник мегабатареек
+      partRequirements:
+        Servo: 1
+        MicroLaser: 1
 
-- type: entity
-  id: ADTMegaCellRechargerCircuitboard
-  parent: BaseMachineCircuitboard
-  name: megacell recharger machine board
-  description: A machine printed circuit board for a megacell recharger.
-  components:
-    - type: Sprite
-      sprite: Objects/Misc/module.rsi
-      state: engineering
-    - type: MachineBoard
-      prototype: ADTMegaCellRecharger
-      stackRequirements:
-        Manipulator: 5
-        Copper: 10
-        Gold: 6
-        Cable: 5
-    - type: PhysicalComposition
-      materialComposition:
-        Steel: 30
-        Plastic: 30
-    - type: StaticPrice
-      price: 15
+#Зарядник мегабатареек
+#
+#- type: entity
+#  id: ADTMegaCellRechargerCircuitboard
+#  parent: BaseMachineCircuitboard
+#  name: megacell recharger machine board
+#  description: A machine printed circuit board for a megacell recharger.
+#  components:
+#    - type: Sprite
+#      sprite: Objects/Misc/module.rsi
+#      state: engineering
+#    - type: MachineBoard
+#      prototype: ADTMegaCellRecharger
+#      stackRequirements:
+#        Manipulator: 5
+#        Copper: 10
+#        Gold: 6
+#        Cable: 5
+#    - type: PhysicalComposition
+#      materialComposition:
+#        Steel: 30
+#        Plastic: 30
+#    - type: StaticPrice
+#      price: 15
+
+#Энерго зарядники
 
 - type: entity
   id: EnergyChemDispenserMachineCircuitboard
@@ -348,10 +346,83 @@
     - type: MachineBoard
       prototype: EnergyChemDispenser
       stackRequirements:
-        Manipulator: 1
         Glass: 1
         Steel: 3
+      partRequirements:
+        Capacitor: 2
+        MatterBin: 2
+        ScanningModule: 2
+      componentRequirements: #ADT-Tweak: батарейка из крафта, ёмкость/заряд химки = батарейка
+        PowerCell:
+          amount: 1
+          defaultPrototype: PowerCellHyper
       tagRequirements:
         GlassBeaker:
           amount: 2
           defaultPrototype: Beaker
+
+- type: entity
+  id: ADTEnergySodaDispenserMachineCircuitboard
+  parent: BaseMachineCircuitboard
+  name: soda dispenser machine board
+  description: A machine printed circuit board for a soda dispenser.
+  components:
+    - type: Sprite
+      state: service
+    - type: MachineBoard
+      prototype: ADTEnergySodaDispenser
+      stackRequirements:
+        Steel: 5
+      partRequirements:
+        Capacitor: 2
+        MatterBin: 2
+        ScanningModule: 2
+      componentRequirements: #ADT-Tweak: батарейка (гипер)
+        PowerCell:
+          amount: 1
+          defaultPrototype: PowerCellHyper
+      tagRequirements:
+          GlassBeaker:
+            amount: 1
+            defaultPrototype: Beaker
+
+- type: entity
+  id: ADTEnergyBoozeDispenserMachineCircuitboard
+  parent: BaseMachineCircuitboard
+  name: booze dispenser machine board
+  description: A machine printed circuit board for a booze dispenser.
+  components:
+    - type: Sprite
+      state: service
+    - type: MachineBoard
+      prototype: ADTEnergyBoozeDispenser
+      stackRequirements:
+        Steel: 5
+      partRequirements:
+        Capacitor: 2
+        MatterBin: 2
+        ScanningModule: 2
+      componentRequirements: #ADT-Tweak: батарейка (гипер)
+        PowerCell:
+          amount: 1
+          defaultPrototype: PowerCellHyper
+      tagRequirements:
+          GlassBeaker:
+            amount: 1
+            defaultPrototype: Beaker
+
+- type: entity
+  id: CrystallizerMachineCircuitboard
+  parent: BaseMachineCircuitboard
+  name: crystallizer machine board
+  description: A machine printed circuit board for a crystallizer.
+  components:
+  - type: MachineBoard
+    prototype: Crystallizer
+    partRequirements:
+      Capacitor: 2
+      Servo: 4
+      MatterBin: 4
+    stackRequirements:
+      Steel: 5
+      Glass: 5

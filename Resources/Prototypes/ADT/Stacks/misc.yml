@@ -1,10 +1,4 @@
-- type: stack
-  id: Ectoplasm
-  name: stack-ectoplasm
-  icon: { sprite: ADT/Objects/Misc/ectoplasm.rsi, state: icon }
-  spawn: ADTPhantomEctoplasm
-  maxCount: 1
-  # itemSize: 1
+
 
 - type: stack
   id: ADTPiastra
@@ -21,13 +15,6 @@
   # itemSize: 1
 
 - type: stack
-  id: ADTBScrystal
-  name: stack-BScrystal
-  icon: { sprite: ADT/Objects/Materials/crystal.rsi, state: crystal }
-  spawn: ADTMaterialBScrystal1
-  maxCount: 10
-
-- type: stack
   id: ADTBScrystalArt
   name: stack-BScrystalArt
   icon: { sprite: ADT/Objects/Materials/crystal_art.rsi, state: crystal }
@@ -40,3 +27,10 @@
   icon: { sprite: ADT/Objects/Materials/marble.rsi, state: icon }
   spawn: ADTmarble1
   maxCount: 10
+
+- type: stack
+  parent: BaseTileStack
+  id: ADTFloorCarpetUSSP
+  name: stack-adt-ussp-carpet-tile
+  icon: { sprite: /Textures/ADT/Objects/Tiles/ussp_carpet.rsi, state: icon }
+  spawn: ADTFloorCarpetItemUSSP

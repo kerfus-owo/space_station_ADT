@@ -1,19 +1,21 @@
-- type: entity
+﻿- type: entity
   name: survival box
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: BoxSurvivalBrigmedic
   description: It's a box with basic internals inside.
   suffix: Medical
   components:
-  - type: StorageFill
-    contents:
-      - id: ClothingMaskBreathMedicalSecurity
-      - id: EmergencyOxygenTankFilled
-      - id: EmergencyMedipen
-      - id: Flare
-      - id: FoodSnackNutribrick
-      - id: DrinkWaterBottleFull
-      - id: SpaceMedipen
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreathMedicalSecurity
+        - id: EmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: FoodSnackNutribrick
+        - id: DrinkWaterBottleFull
+        - id: SpaceMedipen
   - type: Sprite
     layers:
       - state: internals
@@ -21,28 +23,30 @@
 
 #Аварийный запас для молей
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxSurvivalMoth
   name: survival moth box
   description: It's a box with basic internals inside.
   suffix: Moth
   components:
-  - type: StorageFill
-    contents:
-    - id: ClothingMaskBreath
-    - id: EmergencyOxygenTankFilled
-    - id: EmergencyMedipen
-    - id: Flare
-    - id: FoodTinPeaches
-    - id: DrinkWaterBottleFull
-    - id: SpaceMedipen # ADT rework - add SpaceMedipen in all survival box
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreath
+        - id: EmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: ADTFoodTinSmallPeaches
+        - id: DrinkWaterBottleFull
+        - id: SpaceMedipen # ADT rework - add SpaceMedipen in all survival box
   - type: Sprite
     layers:
     - state: internals
     - state: emergencytank
 
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxMothHug
   name: box of moth hugs
   description: A special box for sensitive people.
@@ -54,97 +58,107 @@
     - state: heart
   - type: Item
     heldPrefix: hug
-  - type: StorageFill
-    contents:
-    - id: ClothingMaskBreath
-    - id: EmergencyFunnyOxygenTankFilled
-    - id: EmergencyMedipen
-    - id: Flare
-    - id: FoodTinPeaches
-    - id: DrinkWaterBottleFull
-    - id: SpaceMedipen
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreath
+        - id: EmergencyFunnyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: ADTFoodTinSmallPeaches
+        - id: DrinkWaterBottleFull
+        - id: SpaceMedipen
   - type: Tag
     tags:
     - BoxHug
 
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxSurvivalMothEngineering
   name: extended-capacity moth survival box
   description: It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank.
   suffix: Extended, Moth
   components:
-  - type: StorageFill
-    contents:
-    - id: ClothingMaskBreath
-    - id: ExtendedEmergencyOxygenTankFilled
-    - id: EmergencyMedipen
-    - id: Flare
-    - id: FoodTinPeaches
-    - id: DrinkWaterBottleFull
-    - id: SpaceMedipen
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreath
+        - id: ExtendedEmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: ADTFoodTinSmallPeaches
+        - id: DrinkWaterBottleFull
+        - id: SpaceMedipen
   - type: Sprite
     layers:
     - state: internals
     - state: extendedtank
 
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxSurvivalMothSecurity
   name: survival moth box
   description: It's a box with basic internals inside.
   suffix: Security, Moth
   components:
-  - type: StorageFill
-    contents:
-    - id: ClothingMaskGasSecurity
-    - id: EmergencyOxygenTankFilled
-    - id: EmergencyMedipen
-    - id: Flare
-    - id: FoodTinPeaches
-    - id: DrinkWaterBottleFull
-    - id: SpaceMedipen
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskGasSecurity
+        - id: EmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: ADTFoodTinSmallPeaches
+        - id: DrinkWaterBottleFull
+        - id: SpaceMedipen
   - type: Sprite
     layers:
     - state: internals
     - state: emergencytank
 
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxSurvivalMothMedical
   name: survival moth box
   description: It's a box with basic internals inside.
   suffix: Medical, Moth
   components:
-  - type: StorageFill
-    contents:
-    - id: ClothingMaskBreathMedical
-    - id: EmergencyOxygenTankFilled
-    - id: EmergencyMedipen
-    - id: Flare
-    - id: FoodTinPeaches
-    - id: DrinkWaterBottleFull
-    - id: SpaceMedipen
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreathMedical
+        - id: EmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: ADTFoodTinSmallPeaches
+        - id: DrinkWaterBottleFull
+        - id: SpaceMedipen
   - type: Sprite
     layers:
     - state: internals
     - state: emergencytank
 
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxSurvivalMothSyndicate
   name: extended-capacity survival moth box
   description: It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank.
   suffix: Syndicate, Moth
   components:
-  - type: StorageFill
-    contents:
-    - id: ClothingMaskGasSyndicate
-    - id: ExtendedEmergencyOxygenTankFilled
-    - id: EmergencyMedipen
-    - id: Flare
-    - id: FoodTinPeaches
-    - id: SpaceMedipen
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskGasSyndicate
+        - id: ExtendedEmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: ADTFoodTinSmallPeaches
+        - id: SpaceMedipen
   - type: Sprite
     layers:
     - state: internals
@@ -152,25 +166,27 @@
 
 #Аварийный запас для КПБ
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxSurvivalSilicon
   name: survival silicon box
   description: It's a box with basic internals inside.
   suffix: IPC
   components:
-  - type: StorageFill
-    contents:
-    - id: Flare
-    - id: CableMVStack10
-    - id: WelderMini
-    - id: PowerCellMedium
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: Flare
+        - id: CableMVStack10
+        - id: WelderMini
+        - id: PowerCellMedium
   - type: Sprite
     layers:
     - state: internals
     - state: emergencytank
 
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxSiliconHug
   name: box of silicon hugs
   description: A special box for sensitive people.
@@ -182,84 +198,274 @@
     - state: heart
   - type: Item
     heldPrefix: hug
-  - type: StorageFill
-    contents:
-    - id: Flare
-    - id: CableMVStack10
-    - id: WelderMini
-    - id: PowerCellMedium
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: Flare
+        - id: CableMVStack10
+        - id: WelderMini
+        - id: PowerCellMedium
   - type: Tag
     tags:
     - BoxHug
 
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxSurvivalSiliconEngineering
   name: extended-capacity silicon survival box
   description: It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank.
   suffix: Extended, IPC
   components:
-  - type: StorageFill
-    contents:
-    - id: Flare
-    - id: CableMVStack10
-    - id: WelderMini
-    - id: PowerCellHigh
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: Flare
+        - id: CableMVStack10
+        - id: WelderMini
+        - id: PowerCellHigh
   - type: Sprite
     layers:
     - state: internals
     - state: extendedtank
 
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxSurvivalSiliconSecurity
   name: survival silicon box
   description: It's a box with basic internals inside.
   suffix: Security, IPC
   components:
-  - type: StorageFill
-    contents:
-    - id: Flare
-    - id: CableMVStack10
-    - id: WelderMini
-    - id: PowerCellHigh
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: Flare
+        - id: CableMVStack10
+        - id: WelderMini
+        - id: PowerCellHigh
   - type: Sprite
     layers:
     - state: internals
     - state: emergencytank
 
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxSurvivalSiliconMedical
   name: survival silicon box
   description: It's a box with basic internals inside.
   suffix: Medical, IPC
   components:
-  - type: StorageFill
-    contents:
-    - id: Flare
-    - id: CableMVStack10
-    - id: WelderMini
-    - id: PowerCellMedium
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: Flare
+        - id: CableMVStack10
+        - id: WelderMini
+        - id: PowerCellMedium
   - type: Sprite
     layers:
     - state: internals
     - state: emergencytank
 
 - type: entity
-  parent: BoxCardboard
+  parent: ADTBoxCardboardEmergencyBase
   id: ADTBoxSurvivalSiliconSyndicate
   name: extended-capacity survival silicon box
   description: It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank.
   suffix: Syndicate, IPC
   components:
-  - type: StorageFill
-    contents:
-    - id: Flare
-    - id: CableMVStack10
-    - id: WelderMini
-    - id: PowerCellHigh
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: Flare
+        - id: CableMVStack10
+        - id: WelderMini
+        - id: PowerCellHigh
   - type: Sprite
     layers:
     - state: internals
     - state: extendedtank
+
+- type: entity
+  parent: ADTBoxCardboardEmergencyBase
+  id: ADTBoxSurvivalSiliconMime
+  name: survival silicon box
+  description: It's a box with basic internals inside.
+  suffix: Mime, IPC
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: Flare
+        - id: CableMVStack10
+        - id: WelderMini
+        - id: PowerCellMedium
+  - type: Sprite
+    layers:
+    - state: internals
+    - state: emergencytank
+
+#Аварийный запас для новакидов
+- type: entity
+  parent: ADTBoxCardboardEmergencyBase
+  id: ADTBoxSurvivalNovakid
+  name: survival novakid box
+  description: It's a box with basic internals inside.
+  suffix: Standard
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreath
+        - id: EmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: FoodSnackNutribrick
+        - id: SpaceMedipen # ADT rework - add SpaceMedipen in all survival box
+  - type: Sprite
+    layers:
+    - state: internals
+    - state: emergencytank
+
+- type: entity
+  parent: ADTBoxCardboardEmergencyBase
+  id: ADTBoxNovakidHug
+  name: box of novakid hugs
+  description: A special box for sensitive people.
+  suffix: Emergency, Novakid
+  components:
+  - type: Sprite
+    layers:
+    - state: box_hug
+    - state: heart
+  - type: Item
+    heldPrefix: hug
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreath
+        - id: EmergencyFunnyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: FoodSnackNutribrick
+        - id: SpaceMedipen
+  - type: Tag
+    tags:
+    - BoxHug
+
+- type: entity
+  parent: ADTBoxCardboardEmergencyBase
+  id: ADTBoxSurvivalNovakidEngineering
+  name: extended-capacity novakid survival box
+  description: It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank.
+  suffix: Extended, Novakid
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreath
+        - id: ExtendedEmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: FoodSnackNutribrick
+        - id: SpaceMedipen
+  - type: Sprite
+    layers:
+    - state: internals
+    - state: extendedtank
+
+- type: entity
+  parent: ADTBoxCardboardEmergencyBase
+  id: ADTBoxSurvivalNovakidSecurity
+  name: survival novakid box
+  description: It's a box with basic internals inside.
+  suffix: Security, Novakid
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskGasSecurity
+        - id: EmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: FoodSnackNutribrick
+        - id: SpaceMedipen
+  - type: Sprite
+    layers:
+    - state: internals
+    - state: emergencytank
+
+- type: entity
+  parent: ADTBoxCardboardEmergencyBase
+  id: ADTBoxSurvivalNovakidMedical
+  name: survival novakid box
+  description: It's a box with basic internals inside.
+  suffix: Medical, Novakid
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreathMedical
+        - id: EmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: FoodSnackNutribrick
+        - id: SpaceMedipen
+  - type: Sprite
+    layers:
+    - state: internals
+    - state: emergencytank
+
+- type: entity
+  parent: ADTBoxCardboardEmergencyBase
+  id: ADTBoxSurvivalNovakidSyndicate
+  name: extended-capacity survival novakid box
+  description: It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank.
+  suffix: Syndicate, Novakid
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskGasSyndicate
+        - id: ExtendedEmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: FoodSnackNutribrick
+        - id: SpaceMedipen
+  - type: Sprite
+    layers:
+    - state: internals
+    - state: extendedtank
+
+- type: entity
+  parent: ADTBoxCardboardEmergencyBase
+  id: ADTBoxSurvivalNovakidMime
+  name: survival novakid box
+  description: It's a box with basic internals inside.
+  suffix: Mime, Novakid
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreath
+        - id: EmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: FoodBreadNutriBatard
+        - id: SpaceMedipen # ADT rework - add SpaceMedipen in all survival box
+  - type: Sprite
+    layers:
+    - state: internals
+    - state: emergencytank

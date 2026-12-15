@@ -1,16 +1,15 @@
-- type: entity
+﻿- type: entity
   parent: DrinkCanBaseFull
   id: ADTDrinkNoStopCan
   name: No Stop Can
   description: No Stop Can
   components:
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 30
-        reagents:
-        - ReagentId: EnergyDrink
-          Quantity: 30
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: EnergyDrink
+        Quantity: 30
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -60,10 +59,12 @@
       tags:
         - ADTBeerCan
     hideStackVisualsWhenClosed: false
-  - type: StorageFill
-    contents:
-      - id: DrinkBeerCan
-        amount: 6
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: DrinkBeerCan
+          amount: 6
   - type: ItemCounter
     count:
       tags: [ADTBeerCan]

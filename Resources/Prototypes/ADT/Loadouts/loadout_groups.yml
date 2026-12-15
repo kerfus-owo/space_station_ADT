@@ -203,6 +203,7 @@
   maxLimit: 1
   loadouts:
   - BlueShoes
+  - BootsLaceup
   - MedicalWinterBoots
 
 - type: loadoutGroup
@@ -400,6 +401,7 @@
   - ADTBlueshieldJumpskirt
   - ADTBlueshieldJumpsuitTurtleneck
   - ADTBlueshieldJumpskirtTurtleneck
+  - ADTBlueshieldJumpskirtTacticalMaid
 
 - type: loadoutGroup
   id: ADTBlueshieldHead
@@ -417,6 +419,7 @@
   maxLimit: 1
   loadouts:
   - ADTBlueshieldCloak
+  - ADTBlueshieldCloakSecond
 
 - type: loadoutGroup
   id: ADTBlueshieldBack
@@ -528,6 +531,7 @@
   - ADTUnderwearSocksBee
   - ADTUnderwearSocksBeeThigh
   - ADTUnderwearSocksCoder
+  - ADTUnderwearSocksStockingCow
   - ADTUnderwearStockingsLace
   - ADTUnderwearStockingsBlack
   - ADTUnderwearStockingsComfyBlue
@@ -599,6 +603,16 @@
   - ADTNeckSecBadgeSilver
   - ADTNeckSecBadgeGold
 
+- type: loadoutGroup
+  id: SecurityOfficerGlassesADT
+  name: loadout-security-officer-glasses-adt
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ADTClothingEyesGlassesSecurity
+  - ADTClothingEyesHudSecurity
+  - ADTClothingEyesHudAlt
+
 # CADET
 
 - type: loadoutGroup
@@ -633,6 +647,17 @@
   minLimit: 0
   loadouts:
   - ADTHatBeretAtmos
+
+- type: loadoutGroup
+  id: ADTAtmosphericTechnicianGlasses
+  name: loadout-group-engineering-glasses
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - ADTEyeWeldingOldStyle
+  - ADTEyeWelding
+  - ADTEyeMeson
+  - ADTAtmosGasTemperatureGlasses
 
 # ENGINEER
 
@@ -676,6 +701,8 @@
   loadouts:
   - ADTHeadHatBeretBrigmedic
   - ADTHeadHelmetSecurityMedic
+  - ADTClothingHeadHatBeretSecurityMedic
+  - ADTClothingHeadHatBeretMedic
 
   #neck
 - type: loadoutGroup
@@ -684,6 +711,7 @@
   minLimit: 0
   maxLimit: 1
   loadouts:
+  - ADTClothingNeckArmbandMed
   # - ADTNeckSecBadge
   - ADTNeckSecBadgeBronze
   - ADTNeckSecBadgeSilver
@@ -738,11 +766,19 @@
   minLimit: 0
   maxLimit: 1
   loadouts:
-  - ADTOuterCoatBrigmedicWB
-  - ADTOuterVestSecurityMedic
+  - ADTClothingOuterCoatAMG
+  - ADTClothingOuterVestArmorMedSec
   - ADTOuterCoatLabSecurityMedic
 
 ## повар
+
+- type: loadoutGroup
+  id: ADTChefPocket1
+  name: loadout-chef-pocket1-adt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - ADTChefManual
 
 - type: loadoutGroup
   id: ADTChefGloves
@@ -825,6 +861,14 @@
   loadouts:
   - ADTClothingUniformJumpsuitSalvageSpecialist
 
+- type: loadoutGroup
+  id: ADTSalvageSpecialistNeck
+  name: loadout-salvage-specialist-neck-adt
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ADTNeckSalvageSpecialistCape
+
 # ШАХТЁР
 - type: loadoutGroup
   id: ADTMinerJumpsuit
@@ -887,6 +931,7 @@
   loadouts:
   - SalvageBoots
   - CargoWinterBoots
+  - BootsLaceup
   - ADTFootWrapsW
   - ADTFootWrapsHighW
   - ADTFootWrapsBr
@@ -905,12 +950,111 @@
   - JackBoots
   - SecurityWinterBoots
   - ADTDetectiveBootsOld
+  - BootsLaceup
   - ADTFootWrapsW
   - ADTFootWrapsHighW
   - ADTFootWrapsBr
   - ADTFootWrapsHighBr
   - ADTFootWrapsBl
   - ADTFootWrapsHighBl
+
+- type: loadoutGroup
+  id: ADTHoPShoes
+  name: loadout-HoP-shoes
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - BrownShoes
+  - BootsLaceup
+
+- type: loadoutGroup
+  id: ADTBarberShoes
+  name: loadout-barber-shoes-adt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - BlackShoes
+  - BootsLaceup
+
+- type: loadoutGroup
+  id: ADTPsychologistShoes
+  name: loadout-group-psychologist-shoes-adt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - ADTBootsLeather
+  - BootsLaceup
+
+- type: loadoutGroup
+  id: ADTReporterShoes
+  name: loadout-group-reporter-shoes-adt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - WhiteShoes
+  - BootsLaceup
+
+- type: loadoutGroup
+  id: ADTBartenderShoes
+  name: loadout-group-bartender-shoes-adt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - BlackShoes
+  - BootsLaceup
+
+- type: loadoutGroup
+  id: ADTBotanistShoes
+  name: loadout-group-botanist-shoes-adt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - BrownShoes
+  - BootsLaceup
+
+- type: loadoutGroup
+  id: ADTChaplainShoes
+  name: loadout-group-chaplain-shoes-adt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - BlackShoes
+  - BootsLaceup
+
+- type: loadoutGroup
+  id: ADTChefShoes
+  name: loadout-group-chef-shoes-adt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - BlackShoes
+  - BootsLaceup
+
+- type: loadoutGroup
+  id: ADTMimeShoes
+  name: loadout-group-mime-shoes-adt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - WhiteShoes
+  - BootsLaceup
+
+- type: loadoutGroup
+  id: ADTMimeNeck
+  name: loadout-group-mime-neck-adt
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ADTMimeScarf
+
+- type: loadoutGroup
+  id: ADTServiceWorkerShoes
+  name: loadout-group-service-worker-shoes-adt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - BlackShoes
+  - BootsLaceup
 
 ## Парикмахер
 
@@ -1017,6 +1161,7 @@
   - BartenderJumpsuit
   - BartenderJumpskirt
   - ADTClothingUniformJumpsuitTuxedo
+  - ADTClothingUniformJumpsuitPizzaDelivery
 
 # Боксёр
 
@@ -1039,6 +1184,25 @@
   - ADTVisitorPDA
   - ADTTouristPDA
   - ADTStudentPDA
+
+# Ассистент, формальная одежда
+- type: loadoutGroup
+  id: ADTPassengerHead
+  name: loadout-group-passenger-head-adt
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ADTClothingHeadHatBowlerHat
+  - ADTClothingHeadHatTophat
+  - ADTClothingHeadHatFedoraGrey
+
+- type: loadoutGroup
+  id: ADTPassengerGlasses
+  name: loadout-group-passenger-glasses-adt
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ADTClothingEyesGlassesMonocle
 
 - type: loadoutGroup
   id: ADTBartenderPDA
@@ -1089,6 +1253,15 @@
   - AtmosPDA
   - ADTLifeSupportTechPDA
   - ADTPlasmaScientistPDA
+
+- type: loadoutGroup
+  id: ADTQuartermasterPDA
+  name: loadout-group-quartermaster-id-adt
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - QuartermasterPDA
+  - ADTIntendantPDA
 
 - type: loadoutGroup
   id: ADTCargoPDA
@@ -1273,6 +1446,132 @@
 
 # Alts PDA end
 
+# Security
+
+- type: loadoutGroup
+  id: ADTSecurityMasks
+  name: loadout-group-security-masks-adt
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ADTClothingMaskCoif
+
+# Miscellaneous
+
+- type: loadoutGroup
+  id: ADTPassengerJobTrinkets
+  name: loadout-group-jobtrinkets
+  minLimit: 0
+  maxLimit: 3
+  loadouts:
+  - ADTImprovisedGuitarInstrument
+
+- type: loadoutGroup
+  id: ADTSprayPaints
+  name: loadout-group-spray-paints
+  minLimit: 0
+  maxLimit: 2
+  loadouts:
+  - ADTSprayPaintRed
+  - ADTSprayPaintOrange
+  - ADTFunnyPaintYellow
+  - ADTSprayPaintGreen
+  - ADTSprayPaintBlue
+  - ADTSprayPaintPurple
+  - ADTFunnyPaint
+  - ADTSprayPaintWhite
+  - ADTSprayPaintBlack
+
+- type: loadoutGroup
+  id: ADTRacialItems
+  name: loadout-group-racial-items
+  minLimit: 0
+  maxLimit: 4
+  loadouts:
+  # Арахнид
+  - ADTArachnidJumpsuitWeb
+  - ADTArachnidJumpskirtWeb
+  - ADTArachnidWinterWeb
+  - ADTArachnidBootsWinterWeb
+  # Вокс
+  - ADTVoxGloves
+  - ADTVoxUniform
+  - ADTVoxUniformRed
+  - ADTVoxUniformGreen
+  - ADTVoxUniformBlue
+  - ADTVoxUniformTeal
+  - ADTVoxUniformPurple
+  - ADTVoxUniformYellow
+  - ADTVoxRobe
+  - ADTVoxSandals
+  # Урс
+  - ADTUrsusMicrophone
+  - ADTUrsusHatTophat
+  - ADTUrsusOuterCoatUrs
+  # КПБ
+  - ADTIPCBurgerRobot
+  - ADTIPCHatCardborg
+  - ADTIPCOuterCardborg
+  # Новакид
+  - ADTNovakidRevolverRussian
+  - ADTNovakidCartridgeCap
+  - ADTNovakidHatCowboyWhite
+  - ADTNovakidHatCowboyBrown
+  - ADTNovakidHatCowboyBlack
+  - ADTNovakidHatCowboyRed
+  - ADTNovakidHatCowboyGrey
+  - ADTNovakidHatCowboyBountyHunter
+  - ADTNovakidBootsCowboyWhite
+  - ADTNovakidBootsCowboyBrown
+  - ADTNovakidBootsCowboyBlack
+  - ADTNovakidBootsCowboyFancy
+  # При добавлении новых предметов сохраняйте порядок рас!!!
+
+- type: loadoutGroup
+  id: ADTSuperInstruments
+  name: loadout-group-musician-super-instruments
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - MusicianSuperSynthesizerAquamarine
+  - MusicianSuperSynthesizerWhite
+  - MusicianSuperSynthesizer
+  - MusicianSuperSynthesizerYellow
+  - MusicianSuperSynthesizerGreen
+  - MusicianSuperSynthesizerBrown
+  - MusicianSuperSynthesizerRed
+  - MusicianSuperSynthesizerOrange
+  - MusicianSuperSynthesizerPink
+  - MusicianSuperSynthesizerGrey
+  - MusicianSuperSynthesizerBlue
+  - MusicianSuperSynthesizerPurple
+  - MusicianSuperSynthesizerDarkBlue
+  - MusicianSuperSynthesizerBlack
+
+- type: loadoutGroup
+  id: ADTServiceWorkerHead
+  name: loadout-group-service-worker-head-adt
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ADTClothingHeadVisorPizza
+
+- type: loadoutGroup
+  id: ADTMusicianHead
+  name: loadout-group-musician-head-adt
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ADTClothingHeadHatCarpFedora
+
+- type: loadoutGroup
+  id: ADTMedicalDoctorNeck
+  name: loadout-group-medical-doctor-neck-adt
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ADTClothingNeckArmbandMed
+
 # ОЧЕНЬ ПРОШУ ДЕЛАТЬ НОВЫЕ ГРУППЫ НАД НИЖНИМ БЕЛЬЁМ А НЕ ПОД НИМ. ИНАЧЕ Я ЁЖИКОВ НА ВАС НАТРАВЛЮ И ВАМ КАПУТ.
 # Н А Д Е Ю С Ь  В Ы  М Е Н Я  У С Л Ы Ш А Л И ! ! !
 
@@ -1287,6 +1586,9 @@
   - ADTUnderwearBoxersWhite
   - ADTUnderwearBoxersAmerica
   - ADTUnderwearBoxersBoom
+  - ADTUnderwearBoxersBlack
+  - ADTUnderwearBoxersBlue
+  - ADTUnderwearBoxersRed
   - ADTUnderwearBriefsWhite
   - ADTUnderwearPantiesWhite
   - ADTUnderwearPantiesComfyWhite
@@ -1294,8 +1596,17 @@
   - ADTUnderwearPantiesLaceBlue
   - ADTUnderwearPantiesLaceRed
   - ADTUnderwearPantiesLaceBlack
+  - ADTUnderwearPantiesBlack
+  - ADTUnderwearPantiesBlue
+  - ADTUnderwearPantiesRed
   - ADTUnderwearMonokiniWhite
   - ADTUnderwearMonokiniBlack
+  - ADTUnderwearPantiesCow
+  - ADTUnderwearBoxersILoveArcan
+  - ADTUnderwearBoxersPink
+  - ADTUnderwearBoxersTSF
+  - ADTUnderwearPantiesAmerica
+  - ADTUnderwearPantiesPink
 
 - type: loadoutGroup
   id: ADTTop
@@ -1304,6 +1615,8 @@
   maxLimit: 1
   loadouts:
   - ADTUnderwearTShirt
+  - ADTUnderwearTShirtBlack
+  - ADTUnderwearTShirtTelnik
   - ADTUnderwearBraWhite
   - ADTUnderwearBraComfyWhite
   - ADTUnderwearBraSports
@@ -1314,8 +1627,15 @@
   - ADTUnderwearBraLaceBlue
   - ADTUnderwearBraLaceRed
   - ADTUnderwearBraLaceBlack
+  - ADTUnderwearBraBlack
+  - ADTUnderwearBraBlue
+  - ADTUnderwearBraRed
   - ADTUnderwearTopMonokiniWhite
   - ADTUnderwearTopMonokiniBlack
+  - ADTUnderwearBraCow
+  - ADTUnderwearTopBigbraCow
+  - ADTUnderwearTopBraAmerica
+  - ADTUnderwearTopBraPink
 
 - type: loadoutGroup
   id: ADTSocks
@@ -1332,10 +1652,13 @@
   - ADTUnderwearSocksComfyGrey
   - ADTUnderwearSocksComfyRed
   - ADTUnderwearSocksComfyViolet
+  - ADTUnderwearSocksHeart
   - ADTUnderwearSocksBee
   - ADTUnderwearSocksBeeThigh
   - ADTUnderwearSocksCoder
+  - ADTUnderwearSocksStockingCow
   - ADTUnderwearStockingsLace
+  - ADTUnderwearStockingsHeart
   - ADTUnderwearStockingsBlack
   - ADTUnderwearStockingsComfyBlue
   - ADTUnderwearStockingsComfyGrey
@@ -1381,6 +1704,7 @@
   - ADTUnderwearSocksYellow
   - ADTUnderwearSocksKneeYellow
   - ADTUnderwearSocksThighYellow
+  - ADTUnderwearSocksCow
 
 ## Бельё для клоуна и мима
 
@@ -1401,10 +1725,13 @@
   - ADTUnderwearSocksComfyGrey
   - ADTUnderwearSocksComfyRed
   - ADTUnderwearSocksComfyViolet
+  - ADTUnderwearSocksHeart
   - ADTUnderwearSocksBee
   - ADTUnderwearSocksBeeThigh
   - ADTUnderwearSocksCoder
+  - ADTUnderwearSocksStockingCow
   - ADTUnderwearStockingsLace
+  - ADTUnderwearStockingsHeart
   - ADTUnderwearStockingsBlack
   - ADTUnderwearStockingsComfyBlue
   - ADTUnderwearStockingsComfyGrey
@@ -1450,6 +1777,7 @@
   - ADTUnderwearSocksYellow
   - ADTUnderwearSocksKneeYellow
   - ADTUnderwearSocksThighYellow
+  - ADTUnderwearSocksCow
 
 - type: loadoutGroup
   id: ADTSocksMime
@@ -1467,10 +1795,13 @@
   - ADTUnderwearSocksComfyGrey
   - ADTUnderwearSocksComfyRed
   - ADTUnderwearSocksComfyViolet
+  - ADTUnderwearSocksHeart
   - ADTUnderwearSocksBee
   - ADTUnderwearSocksBeeThigh
   - ADTUnderwearSocksCoder
+  - ADTUnderwearSocksStockingCow
   - ADTUnderwearStockingsLace
+  - ADTUnderwearStockingsHeart
   - ADTUnderwearStockingsBlack
   - ADTUnderwearStockingsComfyBlue
   - ADTUnderwearStockingsComfyGrey
@@ -1516,6 +1847,7 @@
   - ADTUnderwearSocksYellow
   - ADTUnderwearSocksKneeYellow
   - ADTUnderwearSocksThighYellow
+  - ADTUnderwearSocksCow
 
 ## Бельё для глав
 
@@ -1532,6 +1864,9 @@
   - ADTUnderwearBoxersWhite
   - ADTUnderwearBoxersAmerica
   - ADTUnderwearBoxersBoom
+  - ADTUnderwearBoxersBlack
+  - ADTUnderwearBoxersBlue
+  - ADTUnderwearBoxersRed
   - ADTUnderwearBriefsWhite
   - ADTUnderwearPantiesWhite
   - ADTUnderwearPantiesComfyWhite
@@ -1539,6 +1874,17 @@
   - ADTUnderwearPantiesLaceBlue
   - ADTUnderwearPantiesLaceRed
   - ADTUnderwearPantiesLaceBlack
+  - ADTUnderwearPantiesBlack
+  - ADTUnderwearPantiesBlue
+  - ADTUnderwearPantiesRed
+  - ADTUnderwearMonokiniWhite
+  - ADTUnderwearMonokiniBlack
+  - ADTUnderwearPantiesCow
+  - ADTUnderwearBoxersILoveArcan
+  - ADTUnderwearBoxersPink
+  - ADTUnderwearBoxersTSF
+  - ADTUnderwearPantiesAmerica
+  - ADTUnderwearPantiesPink
 
 - type: loadoutGroup
   id: ADTBottomRD
@@ -1551,6 +1897,9 @@
   - ADTUnderwearBoxersWhite
   - ADTUnderwearBoxersAmerica
   - ADTUnderwearBoxersBoom
+  - ADTUnderwearBoxersBlack
+  - ADTUnderwearBoxersBlue
+  - ADTUnderwearBoxersRed
   - ADTUnderwearBriefsWhite
   - ADTUnderwearPantiesWhite
   - ADTUnderwearPantiesComfyWhite
@@ -1558,6 +1907,17 @@
   - ADTUnderwearPantiesLaceBlue
   - ADTUnderwearPantiesLaceRed
   - ADTUnderwearPantiesLaceBlack
+  - ADTUnderwearPantiesBlack
+  - ADTUnderwearPantiesBlue
+  - ADTUnderwearPantiesRed
+  - ADTUnderwearMonokiniWhite
+  - ADTUnderwearMonokiniBlack
+  - ADTUnderwearPantiesCow
+  - ADTUnderwearBoxersILoveArcan
+  - ADTUnderwearBoxersPink
+  - ADTUnderwearBoxersTSF
+  - ADTUnderwearPantiesAmerica
+  - ADTUnderwearPantiesPink
 
 - type: loadoutGroup
   id: ADTBottomCap
@@ -1570,6 +1930,9 @@
   - ADTUnderwearBoxersWhite
   - ADTUnderwearBoxersAmerica
   - ADTUnderwearBoxersBoom
+  - ADTUnderwearBoxersBlack
+  - ADTUnderwearBoxersBlue
+  - ADTUnderwearBoxersRed
   - ADTUnderwearBriefsWhite
   - ADTUnderwearPantiesWhite
   - ADTUnderwearPantiesComfyWhite
@@ -1577,6 +1940,17 @@
   - ADTUnderwearPantiesLaceBlue
   - ADTUnderwearPantiesLaceRed
   - ADTUnderwearPantiesLaceBlack
+  - ADTUnderwearPantiesBlack
+  - ADTUnderwearPantiesBlue
+  - ADTUnderwearPantiesRed
+  - ADTUnderwearMonokiniWhite
+  - ADTUnderwearMonokiniBlack
+  - ADTUnderwearPantiesCow
+  - ADTUnderwearBoxersILoveArcan
+  - ADTUnderwearBoxersPink
+  - ADTUnderwearBoxersTSF
+  - ADTUnderwearPantiesAmerica
+  - ADTUnderwearPantiesPink
 
 - type: loadoutGroup
   id: ADTBottomHOP
@@ -1589,6 +1963,9 @@
   - ADTUnderwearBoxersWhite
   - ADTUnderwearBoxersAmerica
   - ADTUnderwearBoxersBoom
+  - ADTUnderwearBoxersBlack
+  - ADTUnderwearBoxersBlue
+  - ADTUnderwearBoxersRed
   - ADTUnderwearBriefsWhite
   - ADTUnderwearPantiesWhite
   - ADTUnderwearPantiesComfyWhite
@@ -1596,6 +1973,17 @@
   - ADTUnderwearPantiesLaceBlue
   - ADTUnderwearPantiesLaceRed
   - ADTUnderwearPantiesLaceBlack
+  - ADTUnderwearPantiesBlack
+  - ADTUnderwearPantiesBlue
+  - ADTUnderwearPantiesRed
+  - ADTUnderwearMonokiniWhite
+  - ADTUnderwearMonokiniBlack
+  - ADTUnderwearPantiesCow
+  - ADTUnderwearBoxersILoveArcan
+  - ADTUnderwearBoxersPink
+  - ADTUnderwearBoxersTSF
+  - ADTUnderwearPantiesAmerica
+  - ADTUnderwearPantiesPink
 
 - type: loadoutGroup
   id: ADTBottomHOS
@@ -1608,6 +1996,9 @@
   - ADTUnderwearBoxersWhite
   - ADTUnderwearBoxersAmerica
   - ADTUnderwearBoxersBoom
+  - ADTUnderwearBoxersBlack
+  - ADTUnderwearBoxersBlue
+  - ADTUnderwearBoxersRed
   - ADTUnderwearBriefsWhite
   - ADTUnderwearPantiesWhite
   - ADTUnderwearPantiesComfyWhite
@@ -1615,6 +2006,17 @@
   - ADTUnderwearPantiesLaceBlue
   - ADTUnderwearPantiesLaceRed
   - ADTUnderwearPantiesLaceBlack
+  - ADTUnderwearPantiesBlack
+  - ADTUnderwearPantiesBlue
+  - ADTUnderwearPantiesRed
+  - ADTUnderwearMonokiniWhite
+  - ADTUnderwearMonokiniBlack
+  - ADTUnderwearPantiesCow
+  - ADTUnderwearBoxersILoveArcan
+  - ADTUnderwearBoxersPink
+  - ADTUnderwearBoxersTSF
+  - ADTUnderwearPantiesAmerica
+  - ADTUnderwearPantiesPink
 
 - type: loadoutGroup
   id: ADTBottomCMO
@@ -1627,6 +2029,9 @@
   - ADTUnderwearBoxersWhite
   - ADTUnderwearBoxersAmerica
   - ADTUnderwearBoxersBoom
+  - ADTUnderwearBoxersBlack
+  - ADTUnderwearBoxersBlue
+  - ADTUnderwearBoxersRed
   - ADTUnderwearBriefsWhite
   - ADTUnderwearPantiesWhite
   - ADTUnderwearPantiesComfyWhite
@@ -1634,6 +2039,17 @@
   - ADTUnderwearPantiesLaceBlue
   - ADTUnderwearPantiesLaceRed
   - ADTUnderwearPantiesLaceBlack
+  - ADTUnderwearPantiesBlack
+  - ADTUnderwearPantiesBlue
+  - ADTUnderwearPantiesRed
+  - ADTUnderwearMonokiniWhite
+  - ADTUnderwearMonokiniBlack
+  - ADTUnderwearPantiesCow
+  - ADTUnderwearBoxersILoveArcan
+  - ADTUnderwearBoxersPink
+  - ADTUnderwearBoxersTSF
+  - ADTUnderwearPantiesAmerica
+  - ADTUnderwearPantiesPink
 
 - type: loadoutGroup
   id: ADTBottomCE
@@ -1646,6 +2062,9 @@
   - ADTUnderwearBoxersWhite
   - ADTUnderwearBoxersAmerica
   - ADTUnderwearBoxersBoom
+  - ADTUnderwearBoxersBlack
+  - ADTUnderwearBoxersBlue
+  - ADTUnderwearBoxersRed
   - ADTUnderwearBriefsWhite
   - ADTUnderwearPantiesWhite
   - ADTUnderwearPantiesComfyWhite
@@ -1653,6 +2072,17 @@
   - ADTUnderwearPantiesLaceBlue
   - ADTUnderwearPantiesLaceRed
   - ADTUnderwearPantiesLaceBlack
+  - ADTUnderwearPantiesBlack
+  - ADTUnderwearPantiesBlue
+  - ADTUnderwearPantiesRed
+  - ADTUnderwearMonokiniWhite
+  - ADTUnderwearMonokiniBlack
+  - ADTUnderwearPantiesCow
+  - ADTUnderwearBoxersILoveArcan
+  - ADTUnderwearBoxersPink
+  - ADTUnderwearBoxersTSF
+  - ADTUnderwearPantiesAmerica
+  - ADTUnderwearPantiesPink
 
 - type: loadoutGroup
   id: ADTBottomBlueshield
@@ -1665,6 +2095,9 @@
   - ADTUnderwearBoxersWhite
   - ADTUnderwearBoxersAmerica
   - ADTUnderwearBoxersBoom
+  - ADTUnderwearBoxersBlack
+  - ADTUnderwearBoxersBlue
+  - ADTUnderwearBoxersRed
   - ADTUnderwearBriefsWhite
   - ADTUnderwearPantiesWhite
   - ADTUnderwearPantiesComfyWhite
@@ -1672,6 +2105,17 @@
   - ADTUnderwearPantiesLaceBlue
   - ADTUnderwearPantiesLaceRed
   - ADTUnderwearPantiesLaceBlack
+  - ADTUnderwearPantiesBlack
+  - ADTUnderwearPantiesBlue
+  - ADTUnderwearPantiesRed
+  - ADTUnderwearMonokiniWhite
+  - ADTUnderwearMonokiniBlack
+  - ADTUnderwearPantiesCow
+  - ADTUnderwearBoxersILoveArcan
+  - ADTUnderwearBoxersPink
+  - ADTUnderwearBoxersTSF
+  - ADTUnderwearPantiesAmerica
+  - ADTUnderwearPantiesPink
 
 ### Топ
 
@@ -1682,6 +2126,8 @@
   maxLimit: 1
   loadouts:
   - ADTUnderwearTShirt
+  - ADTUnderwearTShirtBlack
+  - ADTUnderwearTShirtTelnik
   - ADTUnderwearBraQM
   - ADTUnderwearBraWhite
   - ADTUnderwearBraComfyWhite
@@ -1693,6 +2139,15 @@
   - ADTUnderwearBraLaceBlue
   - ADTUnderwearBraLaceRed
   - ADTUnderwearBraLaceBlack
+  - ADTUnderwearBraBlack
+  - ADTUnderwearBraBlue
+  - ADTUnderwearBraRed
+  - ADTUnderwearTopMonokiniWhite
+  - ADTUnderwearTopMonokiniBlack
+  - ADTUnderwearBraCow
+  - ADTUnderwearTopBigbraCow
+  - ADTUnderwearTopBraAmerica
+  - ADTUnderwearTopBraPink
 
 - type: loadoutGroup
   id: ADTTopRD
@@ -1701,6 +2156,8 @@
   maxLimit: 1
   loadouts:
   - ADTUnderwearTShirt
+  - ADTUnderwearTShirtBlack
+  - ADTUnderwearTShirtTelnik
   - ADTUnderwearBraRD
   - ADTUnderwearBraWhite
   - ADTUnderwearBraComfyWhite
@@ -1712,6 +2169,15 @@
   - ADTUnderwearBraLaceBlue
   - ADTUnderwearBraLaceRed
   - ADTUnderwearBraLaceBlack
+  - ADTUnderwearBraBlack
+  - ADTUnderwearBraBlue
+  - ADTUnderwearBraRed
+  - ADTUnderwearTopMonokiniWhite
+  - ADTUnderwearTopMonokiniBlack
+  - ADTUnderwearBraCow
+  - ADTUnderwearTopBigbraCow
+  - ADTUnderwearTopBraAmerica
+  - ADTUnderwearTopBraPink
 
 - type: loadoutGroup
   id: ADTTopCap
@@ -1720,6 +2186,8 @@
   maxLimit: 1
   loadouts:
   - ADTUnderwearTShirt
+  - ADTUnderwearTShirtBlack
+  - ADTUnderwearTShirtTelnik
   - ADTUnderwearBraCap
   - ADTUnderwearBraWhite
   - ADTUnderwearBraComfyWhite
@@ -1731,6 +2199,15 @@
   - ADTUnderwearBraLaceBlue
   - ADTUnderwearBraLaceRed
   - ADTUnderwearBraLaceBlack
+  - ADTUnderwearBraBlack
+  - ADTUnderwearBraBlue
+  - ADTUnderwearBraRed
+  - ADTUnderwearTopMonokiniWhite
+  - ADTUnderwearTopMonokiniBlack
+  - ADTUnderwearBraCow
+  - ADTUnderwearTopBigbraCow
+  - ADTUnderwearTopBraAmerica
+  - ADTUnderwearTopBraPink
 
 - type: loadoutGroup
   id: ADTTopHOP
@@ -1739,6 +2216,8 @@
   maxLimit: 1
   loadouts:
   - ADTUnderwearTShirt
+  - ADTUnderwearTShirtBlack
+  - ADTUnderwearTShirtTelnik
   - ADTUnderwearBraHOP
   - ADTUnderwearBraWhite
   - ADTUnderwearBraComfyWhite
@@ -1750,6 +2229,15 @@
   - ADTUnderwearBraLaceBlue
   - ADTUnderwearBraLaceRed
   - ADTUnderwearBraLaceBlack
+  - ADTUnderwearBraBlack
+  - ADTUnderwearBraBlue
+  - ADTUnderwearBraRed
+  - ADTUnderwearTopMonokiniWhite
+  - ADTUnderwearTopMonokiniBlack
+  - ADTUnderwearBraCow
+  - ADTUnderwearTopBigbraCow
+  - ADTUnderwearTopBraAmerica
+  - ADTUnderwearTopBraPink
 
 - type: loadoutGroup
   id: ADTTopHOS
@@ -1768,6 +2256,15 @@
   - ADTUnderwearBraLaceBlue
   - ADTUnderwearBraLaceRed
   - ADTUnderwearBraLaceBlack
+  - ADTUnderwearBraBlack
+  - ADTUnderwearBraBlue
+  - ADTUnderwearBraRed
+  - ADTUnderwearTopMonokiniWhite
+  - ADTUnderwearTopMonokiniBlack
+  - ADTUnderwearBraCow
+  - ADTUnderwearTopBigbraCow
+  - ADTUnderwearTopBraAmerica
+  - ADTUnderwearTopBraPink
 
 - type: loadoutGroup
   id: ADTTopCMO
@@ -1776,6 +2273,8 @@
   maxLimit: 1
   loadouts:
   - ADTUnderwearTShirt
+  - ADTUnderwearTShirtBlack
+  - ADTUnderwearTShirtTelnik
   - ADTUnderwearBraCMO
   - ADTUnderwearBraWhite
   - ADTUnderwearBraComfyWhite
@@ -1787,6 +2286,15 @@
   - ADTUnderwearBraLaceBlue
   - ADTUnderwearBraLaceRed
   - ADTUnderwearBraLaceBlack
+  - ADTUnderwearBraBlack
+  - ADTUnderwearBraBlue
+  - ADTUnderwearBraRed
+  - ADTUnderwearTopMonokiniWhite
+  - ADTUnderwearTopMonokiniBlack
+  - ADTUnderwearBraCow
+  - ADTUnderwearTopBigbraCow
+  - ADTUnderwearTopBraAmerica
+  - ADTUnderwearTopBraPink
 
 - type: loadoutGroup
   id: ADTTopCE
@@ -1795,6 +2303,8 @@
   maxLimit: 1
   loadouts:
   - ADTUnderwearTShirt
+  - ADTUnderwearTShirtBlack
+  - ADTUnderwearTShirtTelnik
   - ADTUnderwearBraCE
   - ADTUnderwearBraWhite
   - ADTUnderwearBraComfyWhite
@@ -1806,6 +2316,15 @@
   - ADTUnderwearBraLaceBlue
   - ADTUnderwearBraLaceRed
   - ADTUnderwearBraLaceBlack
+  - ADTUnderwearBraBlack
+  - ADTUnderwearBraBlue
+  - ADTUnderwearBraRed
+  - ADTUnderwearTopMonokiniWhite
+  - ADTUnderwearTopMonokiniBlack
+  - ADTUnderwearBraCow
+  - ADTUnderwearTopBigbraCow
+  - ADTUnderwearTopBraAmerica
+  - ADTUnderwearTopBraPink
 
 - type: loadoutGroup
   id: ADTTopBlueshield
@@ -1814,6 +2333,8 @@
   maxLimit: 1
   loadouts:
   - ADTUnderwearTShirt
+  - ADTUnderwearTShirtBlack
+  - ADTUnderwearTShirtTelnik
   - ADTUnderwearBraBlueshield
   - ADTUnderwearBraWhite
   - ADTUnderwearBraComfyWhite
@@ -1825,6 +2346,15 @@
   - ADTUnderwearBraLaceBlue
   - ADTUnderwearBraLaceRed
   - ADTUnderwearBraLaceBlack
+  - ADTUnderwearBraBlack
+  - ADTUnderwearBraBlue
+  - ADTUnderwearBraRed
+  - ADTUnderwearTopMonokiniWhite
+  - ADTUnderwearTopMonokiniBlack
+  - ADTUnderwearBraCow
+  - ADTUnderwearTopBigbraCow
+  - ADTUnderwearTopBraAmerica
+  - ADTUnderwearTopBraPink
 
 ### Носки, гольфы и чулки
 
@@ -1845,10 +2375,13 @@
   - ADTUnderwearSocksComfyGrey
   - ADTUnderwearSocksComfyRed
   - ADTUnderwearSocksComfyViolet
+  - ADTUnderwearSocksHeart
   - ADTUnderwearSocksBee
   - ADTUnderwearSocksBeeThigh
   - ADTUnderwearSocksCoder
+  - ADTUnderwearSocksStockingCow
   - ADTUnderwearStockingsLace
+  - ADTUnderwearStockingsHeart
   - ADTUnderwearStockingsBlack
   - ADTUnderwearStockingsComfyBlue
   - ADTUnderwearStockingsComfyGrey
@@ -1894,6 +2427,7 @@
   - ADTUnderwearSocksYellow
   - ADTUnderwearSocksKneeYellow
   - ADTUnderwearSocksThighYellow
+  - ADTUnderwearSocksCow
 
 
 - type: loadoutGroup
@@ -1914,10 +2448,13 @@
   - ADTUnderwearSocksComfyGrey
   - ADTUnderwearSocksComfyRed
   - ADTUnderwearSocksComfyViolet
+  - ADTUnderwearSocksHeart
   - ADTUnderwearSocksBee
   - ADTUnderwearSocksBeeThigh
   - ADTUnderwearSocksCoder
+  - ADTUnderwearSocksStockingCow
   - ADTUnderwearStockingsLace
+  - ADTUnderwearStockingsHeart
   - ADTUnderwearStockingsBlack
   - ADTUnderwearStockingsComfyBlue
   - ADTUnderwearStockingsComfyGrey
@@ -1963,6 +2500,7 @@
   - ADTUnderwearSocksYellow
   - ADTUnderwearSocksKneeYellow
   - ADTUnderwearSocksThighYellow
+  - ADTUnderwearSocksCow
 
 - type: loadoutGroup
   id: ADTSocksHOS
@@ -1982,10 +2520,13 @@
   - ADTUnderwearSocksComfyGrey
   - ADTUnderwearSocksComfyRed
   - ADTUnderwearSocksComfyViolet
+  - ADTUnderwearSocksHeart
   - ADTUnderwearSocksBee
   - ADTUnderwearSocksBeeThigh
   - ADTUnderwearSocksCoder
+  - ADTUnderwearSocksStockingCow
   - ADTUnderwearStockingsLace
+  - ADTUnderwearStockingsHeart
   - ADTUnderwearStockingsBlack
   - ADTUnderwearStockingsComfyBlue
   - ADTUnderwearStockingsComfyGrey
@@ -2031,6 +2572,7 @@
   - ADTUnderwearSocksYellow
   - ADTUnderwearSocksKneeYellow
   - ADTUnderwearSocksThighYellow
+  - ADTUnderwearSocksCow
 
 - type: loadoutGroup
   id: ADTSocksCaptain
@@ -2050,10 +2592,13 @@
   - ADTUnderwearSocksComfyGrey
   - ADTUnderwearSocksComfyRed
   - ADTUnderwearSocksComfyViolet
+  - ADTUnderwearSocksHeart
   - ADTUnderwearSocksBee
   - ADTUnderwearSocksBeeThigh
   - ADTUnderwearSocksCoder
+  - ADTUnderwearSocksStockingCow
   - ADTUnderwearStockingsLace
+  - ADTUnderwearStockingsHeart
   - ADTUnderwearStockingsBlack
   - ADTUnderwearStockingsComfyBlue
   - ADTUnderwearStockingsComfyGrey
@@ -2099,6 +2644,35 @@
   - ADTUnderwearSocksYellow
   - ADTUnderwearSocksKneeYellow
   - ADTUnderwearSocksThighYellow
+  - ADTUnderwearSocksCow
 
 # ОЧЕНЬ ПРОШУ ДЕЛАТЬ НОВЫЕ ГРУППЫ НАД НИЖНИМ БЕЛЬЁМ А НЕ ПОД НИМ. ИНАЧЕ Я ЁЖИКОВ НА ВАС НАТРАВЛЮ И ВАМ КАПУТ.
 # Н А Д Е Ю С Ь  В Ы  М Е Н Я  У С Л Ы Ш А Л И ! ! !
+
+- type: loadoutGroup
+  id: ADTVirologistJumpsuit
+  name: loadout-group-adt-virologist-jumpsuit
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - ADTVirologistJumpsuit
+  - ADTVirologistJumpskirt
+
+- type: loadoutGroup
+  id: ADTVirologistOuterClothing
+  name: loadout-group-adt-virologist-outerclothing
+  minLimit: 0
+  loadouts:
+  - ADTVirologistLabCoat
+  - ADTVirologistWintercoat
+
+- type: loadoutGroup
+  id: ADTVirologistBackpack
+  name: loadout-group-adt-virologist-backpack
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - ADTVirologistBackpack
+  - ADTVirologistSatchel
+  - ADTVirologistDuffel
+

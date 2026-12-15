@@ -1,13 +1,21 @@
+using System;
+using Content.Shared.Armor;
+using Content.Shared.Damage;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
-using Content.Shared.PowerCell;
 using Robust.Shared.Containers;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
+using Content.Shared.Actions;
+using Content.Shared.Clothing.Components;
+using Content.Shared.Wires;
 
 namespace Content.Shared.ADT.ModSuits;
 
 public sealed partial class ModSuitSystem
 {
-    [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
+    [Dependency] private SharedContainerSystem _containerSystem = default!;
+    [Dependency] private SharedArmorSystem _armor = default!;
 
     private void InitializeModules()
     {
@@ -20,10 +28,25 @@ public sealed partial class ModSuitSystem
         SubscribeLocalEvent<ModSuitComponent, ModModuleDeactivateMessage>(OnDeactivate);
     }
 
+    private void AddComponentsSafe(EntityUid uid, ComponentRegistry components, string entityName)
+    {
+        try
+        {
+            EntityManager.AddComponents(uid, components, removeExisting: false);
+        }
+        catch (Exception ex)
+        {
+            Log.Debug($"Failed to add components to {entityName} (may already exist): {ex.Message}");
+        }
+    }
+
     private void OnEject(Entity<ModSuitComponent> ent, ref ModModuleRemoveMessage args)
     {
         var module = GetEntity(args.Module);
         if (!TryComp<ModSuitModComponent>(module, out var mod))
+            return;
+
+        if (TryComp<WiresPanelComponent>(ent, out var panel) && !panel.Open)
             return;
 
         if (ent.Comp.UserName != null && (!_id.TryFindIdCard(args.Actor, out var id) || ent.Comp.UserName != id.Comp.FullName))
@@ -73,6 +96,18 @@ public sealed partial class ModSuitSystem
         if (!TryComp<ModSuitComponent>(args.Target, out var modsuit))
             return;
 
+        if (!TryComp<WiresPanelComponent>(args.Target, out var panel) || !panel.Open)
+            return;
+
+        if (GetIncompatibleModule(ent, modsuit) is { } conflict)
+        {
+            _popupSystem.PopupPredicted(
+                Loc.GetString("modsuit-module-incompatible", ("module", conflict)),
+                args.Target.Value,
+                args.User);
+            return;
+        }
+
         if (modsuit.CurrentComplexity + ent.Comp.Complexity > modsuit.MaxComplexity)
             return;
 
@@ -93,36 +128,41 @@ public sealed partial class ModSuitSystem
         args.States.Add(GetNetEntity(uid), null);
     }
 
+    private EntityUid? GetIncompatibleModule(Entity<ModSuitModComponent> ent, ModSuitComponent modsuit)
+    {
+        if (MetaData(ent.Owner).EntityPrototype?.ID is not { } newProto)
+            return null;
+
+        foreach (var installed in modsuit.ModuleContainer.ContainedEntities)
+        {
+            if (MetaData(installed).EntityPrototype?.ID is not { } installedProto)
+                continue;
+
+            if (ent.Comp.IncompatibleModules.Contains(installedProto))
+                return installed;
+
+            if (TryComp<ModSuitModComponent>(installed, out var installedComp)
+                && installedComp.IncompatibleModules.Contains(newProto))
+            {
+                return installed;
+            }
+        }
+
+        return null;
+    }
+
     public void ActivateModule(Entity<ModSuitComponent> suit, Entity<ModSuitModComponent> module)
     {
         module.Comp.Active = true;
         Dirty(module);
 
-        if (_netMan.IsServer)
-        {
-            if (module.Comp.Components.TryGetValue("MODcore", out var defaultComps))
-                EntityManager.AddComponents(suit, defaultComps);
+        if (!module.Comp.RequiresFullEquip || IsFullyCovered(suit.Owner, suit.Comp))
+            ApplyModuleComponents(suit, module);
 
-            module.Comp.Active = true;
+        if (_netMan.IsServer)
             UpdateUserInterface(suit, suit.Comp);
 
-            foreach (var attached in suit.Comp.ClothingUids)
-            {
-                var part = GetEntity(attached.Key);
-                if (module.Comp.Components.TryGetValue(attached.Value, out var comps))
-                    EntityManager.AddComponents(part, comps);
-
-                if (module.Comp.RemoveComponents != null && module.Comp.RemoveComponents.TryGetValue(attached.Value, out var remComps))
-                    EntityManager.RemoveComponents(part, remComps);
-            }
-        }
-
-        if (TryComp<PowerCellDrawComponent>(suit, out var celldraw))
-        {
-            var energy = (float)Math.Round(suit.Comp.ModEnergyBaseUsing + module.Comp.EnergyUsing, 3);
-            var attachedCount = GetAttachedToggleCount(suit);
-            celldraw.DrawRate = energy * attachedCount;
-        }
+        UpdateCellDraw(suit);
     }
 
     public void DeactivateModule(Entity<ModSuitComponent> suit, Entity<ModSuitModComponent> module)
@@ -130,30 +170,174 @@ public sealed partial class ModSuitSystem
         module.Comp.Active = false;
         Dirty(module);
 
-        if (_netMan.IsServer)
-        {
-            if (module.Comp.Components.TryGetValue("MODcore", out var defaultComps))
-                EntityManager.RemoveComponents(suit, defaultComps);
+        RemoveModuleComponents(suit, module);
 
-            module.Comp.Active = false;
+        if (_netMan.IsServer)
             UpdateUserInterface(suit, suit.Comp);
 
-            foreach (var attached in suit.Comp.ClothingUids)
-            {
-                var part = GetEntity(attached.Key);
-                if (module.Comp.Components.TryGetValue(attached.Value, out var comps))
-                    EntityManager.RemoveComponents(part, comps);
+        UpdateCellDraw(suit);
+    }
 
-                if (module.Comp.RemoveComponents != null && module.Comp.RemoveComponents.TryGetValue(attached.Value, out var remComps))
-                    EntityManager.AddComponents(part, remComps);
+    private void ApplyModuleComponents(Entity<ModSuitComponent> suit, Entity<ModSuitModComponent> module)
+    {
+        if (!_netMan.IsServer || module.Comp.ComponentsApplied)
+            return;
+
+        module.Comp.ComponentsApplied = true;
+
+        if (module.Comp.Components.TryGetValue("MODcore", out var defaultComps))
+        {
+            AddComponentsSafe(suit, defaultComps, ToPrettyString(suit));
+            if (suit.Comp.TempUser != null)
+                UpdateActions(suit, suit.Comp.TempUser.Value);
+        }
+
+        foreach (var attached in suit.Comp.ClothingUids)
+        {
+            var part = GetEntity(attached.Key);
+
+            if (!Exists(part))
+                continue;
+
+            if (module.Comp.Components.TryGetValue(attached.Value, out var comps))
+                AddComponentsSafe(part, comps, ToPrettyString(part));
+
+            if (module.Comp.RemoveComponents != null && module.Comp.RemoveComponents.TryGetValue(attached.Value, out var remComps))
+            {
+                try
+                {
+                    EntityManager.RemoveComponents(part, remComps);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning($"Failed to remove components from part {ToPrettyString(part)}: {ex.Message}");
+                }
+            }
+
+            if (module.Comp.ArmorReplacement is { } armorReplace && armorReplace.TryGetValue(attached.Value, out var armorModifiers))
+                ApplyArmorReplacement(part, armorModifiers);
+
+            if (suit.Comp.TempUser != null)
+                UpdateActions(part, suit.Comp.TempUser.Value);
+        }
+
+        RefreshWearerCaches(suit);
+    }
+
+    private void RefreshWearerCaches(Entity<ModSuitComponent> suit)
+    {
+        if (suit.Comp.TempUser is not { } wearer || !Exists(wearer))
+            return;
+
+        _gravity.RefreshWeightless(wearer);
+        _movementSpeed.RefreshMovementSpeedModifiers(wearer);
+    }
+
+    private void RemoveModuleComponents(Entity<ModSuitComponent> suit, Entity<ModSuitModComponent> module)
+    {
+        if (!_netMan.IsServer || !module.Comp.ComponentsApplied)
+            return;
+
+        module.Comp.ComponentsApplied = false;
+
+        if (module.Comp.Components.TryGetValue("MODcore", out var defaultComps))
+        {
+            try
+            {
+                EntityManager.RemoveComponents(suit, defaultComps);
+                if (suit.Comp.TempUser != null)
+                    UpdateActions(suit, suit.Comp.TempUser.Value);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning($"Failed to remove MODcore components from suit {ToPrettyString(suit)}: {ex.Message}");
             }
         }
 
-        if (TryComp<PowerCellDrawComponent>(suit, out var celldraw))
+        foreach (var attached in suit.Comp.ClothingUids)
         {
-            suit.Comp.ModEnergyBaseUsing = (float)Math.Round(suit.Comp.ModEnergyBaseUsing - module.Comp.EnergyUsing, 3);
-            var attachedCount = GetAttachedToggleCount(suit);
-            celldraw.DrawRate = suit.Comp.ModEnergyBaseUsing * attachedCount;
+            var part = GetEntity(attached.Key);
+
+            if (!Exists(part))
+                continue;
+
+            if (module.Comp.Components.TryGetValue(attached.Value, out var comps))
+            {
+                try
+                {
+                    EntityManager.RemoveComponents(part, comps);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning($"Failed to remove components from part {ToPrettyString(part)}: {ex.Message}");
+                }
+            }
+
+            if (module.Comp.RemoveComponents != null && module.Comp.RemoveComponents.TryGetValue(attached.Value, out var remComps))
+                AddComponentsSafe(part, remComps, ToPrettyString(part));
+
+            if (module.Comp.ArmorReplacement != null && module.Comp.ArmorReplacement.ContainsKey(attached.Value))
+                RemoveArmorReplacement(part);
+
+            if (suit.Comp.TempUser != null)
+                UpdateActions(part, suit.Comp.TempUser.Value);
+        }
+
+        RefreshWearerCaches(suit);
+    }
+
+    private void ApplyArmorReplacement(EntityUid part, DamageModifierSet modifiers)
+    {
+        var replacement = EnsureComp<ModSuitArmorReplacementComponent>(part);
+
+        if (replacement.OriginalModifiers == null && TryComp<ArmorComponent>(part, out var existingArmor))
+            replacement.OriginalModifiers = existingArmor.Modifiers;
+
+        var armorComp = EnsureComp<ArmorComponent>(part);
+        _armor.SetArmorModifiers(part, modifiers, armorComp);
+    }
+
+    private void RemoveArmorReplacement(EntityUid part)
+    {
+        if (!TryComp<ModSuitArmorReplacementComponent>(part, out var replacement))
+            return;
+
+        if (replacement.OriginalModifiers != null)
+        {
+            if (TryComp<ArmorComponent>(part, out var armor))
+                _armor.SetArmorModifiers(part, replacement.OriginalModifiers, armor);
+        }
+        else if (HasComp<ArmorComponent>(part))
+        {
+            RemComp<ArmorComponent>(part);
+        }
+
+        RemComp<ModSuitArmorReplacementComponent>(part);
+    }
+
+    /// <summary>
+    ///     Applies or removes a full-equip module's components so they are present only while it is toggled on
+    ///     (<see cref="ModSuitModComponent.Active"/>) and the suit is fully equipped.
+    /// </summary>
+    private void ReconcileFullEquip(Entity<ModSuitComponent> suit, Entity<ModSuitModComponent> module)
+    {
+        var shouldApply = module.Comp.Active && IsFullyCovered(suit.Owner, suit.Comp);
+
+        if (shouldApply)
+            ApplyModuleComponents(suit, module);
+        else
+            RemoveModuleComponents(suit, module);
+    }
+
+    /// <summary>
+    ///     Re-reconciles every full-equip module. Call whenever the deployed-part set changes.
+    /// </summary>
+    private void RefreshFullEquipModules(Entity<ModSuitComponent> suit)
+    {
+        foreach (var moduleUid in suit.Comp.ModuleContainer.ContainedEntities)
+        {
+            if (TryComp<ModSuitModComponent>(moduleUid, out var mod) && mod.RequiresFullEquip)
+                ReconcileFullEquip(suit, (moduleUid, mod));
         }
     }
 
@@ -189,6 +373,25 @@ public sealed partial class ModSuitSystem
             ("complexity", GetColor(complexityColor, mod.Complexity.ToString("0")))));
 
         args.PushMarkup(Loc.GetString("modsuit-mod-description-energy",
-            ("energy", GetColor(energyColor, mod.EnergyUsing.ToString("0.0")))));
+            ("energy", GetColor(energyColor, mod.EnergyUsing.ToString("0.0#")))));
+    }
+
+    private void UpdateActions(EntityUid part, EntityUid user)
+    {
+        if (!TryComp<ClothingComponent>(part, out var clothing) || clothing.InSlotFlag == null)
+            return;
+
+        _actionsSystem.RemoveProvidedActions(user, part);
+
+        var ev = new GetItemActionsEvent(
+            _actionContainer,
+            user,
+            part,
+            clothing.InSlotFlag.Value);
+
+        RaiseLocalEvent(part, ev);
+
+        if (ev.Actions.Count > 0)
+            _actionsSystem.GrantActions(user, ev.Actions, part);
     }
 }

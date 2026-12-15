@@ -5,6 +5,7 @@
   recipes:
   - AppraisalTool
   - Pickaxe
+  - UtilityKnife
   - Flare  # ADT Tweak
 
 - type: latheRecipePack
@@ -23,6 +24,10 @@
   - MineralScannerEmpty
   - AdvancedMineralScannerEmpty
   - OreBagOfHolding
+  # ADT tweak start
+  - ADTResonator
+  - ADTResonatorUpgraded
+  # ADT tweak end
 
 - type: latheRecipePack
   id: CargoBoards

@@ -261,6 +261,18 @@ binds:
   type: State
   key: E
   mod1: Shift
+- function: SmartEquipPocket1
+  type: State
+  key: F
+  mod1: Shift
+- function: SmartEquipPocket2
+  type: State
+  key: G
+  mod1: Shift
+- function: SmartEquipSuitStorage
+  type: State
+  key: H
+  mod1: Shift
 - function: OpenBackpack
   type: State
   key: V
@@ -274,6 +286,14 @@ binds:
 - function: InspectEntity
   type: State
   key: v
+  mod1: Alt
+- function: InspectServerComponent
+  type: State
+  key: b
+  mod1: Alt
+- function: InspectClientComponent
+  type: State
+  key: c
   mod1: Alt
 - function: MouseMiddle
   type: State
@@ -476,7 +496,7 @@ binds:
   type: State
   key: F8
 - function: ToggleRoundEndSummaryWindow
-  type: Toggle
+  type: State
   key: F9
 - function: OpenSandboxWindow
   type: State
@@ -640,10 +660,26 @@ binds:
 # ADT-Tweak-start
 - function: OfferItem
   type: State
+  key: N
+- function: DrawBackItem
+  type: State
   key: F
-- function: PickupHumans
+- function: CMUniqueAction
   type: State
   key: Space
+- function: Resist
+  type: State
+  key: B
+- function: Unbuckle
+  type: State
+  key: Q
+  priority: 1
+- function: ADTDoorEmergencyAccess # Нужно для ИИ и боргов.
+  type: State
+  key: MouseLeft
+  mod1: Space
+  canFocus: true
+  allowSubCombs: true
 - function: TogglePosing
   type: State
   key: R
@@ -666,4 +702,8 @@ binds:
 - function: PosingRotatePositive
   type: State
   key: E
+- function: SmartEquipNeck
+  type: State
+  key: Q
+  mod1: Shift
 # ADT-Tweak-end

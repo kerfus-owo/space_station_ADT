@@ -18,20 +18,20 @@
       tags:
         - NoPaint
       components:
-        - HumanoidAppearance
+        - HumanoidProfile
         - SubFloorHide
         - RandomSprite
         - Painted
   - type: Item
     sprite: ADT/Objects/Fun/spraycans.rsi
     heldPrefix: spray
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 50
-        reagents:
-        - ReagentId: SpaceGlue
-          Quantity: 50
+  - type: Solution
+    id: drink
+    solution:
+      maxVol: 50
+      reagents:
+      - ReagentId: SpaceGlue
+        Quantity: 50
   - type: TrashOnSolutionEmpty
     solution: drink
   - type: Sealable
@@ -74,7 +74,7 @@
     consumptionUnit: 10
     blacklist:
       components:
-        - BecomeStation #костыль
+        - BecomesStation #костыль
   - type: Item
     sprite: ADT/Objects/Fun/spraycans.rsi
     heldPrefix: clown

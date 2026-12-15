@@ -1,4 +1,5 @@
-﻿using Content.Shared.Interaction.Components;
+﻿using Content.Shared.ADT.TTS;
+using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Radio;
 using Content.Shared.Silicons.Borgs.Components;
@@ -151,4 +152,12 @@ public sealed partial class BorgTypePrototype : IPrototype
     /// </summary>
     [DataField]
     public SoundSpecifier FootstepCollection { get; set; } = new SoundCollectionSpecifier(DefaultFootsteps);
+
+    // ADT-Tweak-Start
+    /// <summary>
+    /// TTS voice.
+    /// </summary>
+    [DataField]
+    public ProtoId<TTSVoicePrototype>? VoicePrototypeId { get; set; }
+    // ADT-Tweak-End
 }

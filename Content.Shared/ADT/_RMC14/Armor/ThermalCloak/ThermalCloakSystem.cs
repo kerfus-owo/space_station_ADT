@@ -2,7 +2,7 @@ using Content.Shared._RMC14.Stealth;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Actions.Events;
-using Content.Shared.Explosion.Components.OnTrigger;
+using Content.Shared.Explosion.Components;
 using Content.Shared.Humanoid;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
@@ -20,6 +20,8 @@ using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Ninja.Systems;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Trigger.Components.Effects;
+
 
 namespace Content.Shared._RMC14.Armor.ThermalCloak;
 
@@ -28,16 +30,16 @@ namespace Content.Shared._RMC14.Armor.ThermalCloak;
 /// </summary>
 public sealed class ThermalCloakSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedHumanoidAppearanceSystem _humanoidSystem = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedSpaceNinjaSystem _ninja = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedHideableHumanoidLayersSystem _humanoidLayers = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedSpaceNinjaSystem _ninja = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
 
     public override void Initialize()
     {
@@ -60,7 +62,7 @@ public sealed class ThermalCloakSystem : EntitySystem
     {
         var comp = ent.Comp;
 
-        if (comp.HandsBlock && _hands.IsHolding(ent.Owner, comp.Owner))
+        if (comp.HandsBlock && _hands.IsHolding(ent.Owner, ent.Owner))
             return;
 
         if (comp.NinjaSuit && _ninja.IsNinja(ent))
@@ -89,10 +91,10 @@ public sealed class ThermalCloakSystem : EntitySystem
         // if (!_inventory.InSlotWithFlags((ent, null, null), SlotFlags.All))
         //     return;
 
-        var comp = EnsureComp<EntityTurnInvisibleComponent>(args.Equipee);
+        var comp = EnsureComp<EntityTurnInvisibleComponent>(args.EquipTarget);
         comp.RestrictWeapons = ent.Comp.RestrictWeapons;
         comp.UncloakWeaponLock = ent.Comp.UncloakWeaponLock;
-        Dirty(args.Equipee, comp);
+        Dirty(args.EquipTarget, comp);
     }
 
     private void OnUnequipped(Entity<ThermalCloakComponent> ent, ref GotUnequippedEvent args)
@@ -103,8 +105,8 @@ public sealed class ThermalCloakSystem : EntitySystem
         // if (_inventory.InSlotWithFlags((ent, null, null), SlotFlags.All))
         //     return;
 
-        SetInvisibility(ent, args.Equipee, false, false);
-        RemCompDeferred<EntityTurnInvisibleComponent>(args.Equipee);
+        SetInvisibility(ent, args.EquipTarget, false, false);
+        RemCompDeferred<EntityTurnInvisibleComponent>(args.EquipTarget);
     }
 
     public void SetInvisibility(Entity<ThermalCloakComponent> ent, EntityUid user, bool enabling, bool forced)
@@ -250,11 +252,11 @@ public sealed class ThermalCloakSystem : EntitySystem
         return null;
     }
 
-    private void ToggleLayers(EntityUid equipee, HashSet<HumanoidVisualLayers> layers, bool showLayers)
+    private void ToggleLayers(EntityUid uid, HashSet<HumanoidVisualLayers> layers, bool showLayers)
     {
         foreach (HumanoidVisualLayers layer in layers)
         {
-            _humanoidSystem.SetLayerVisibility(equipee, layer, showLayers);
+            _humanoidLayers.SetLayerOcclusion((uid, null), layer, !showLayers, SlotFlags.INNERCLOTHING | SlotFlags.OUTERCLOTHING);
         }
     }
 

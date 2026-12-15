@@ -14,71 +14,89 @@
       Alive:
         Base: legion
       Dead:
-        Base: legion_dead
+        Base: legion
   - type: MovementSpeedModifier
-    baseWalkSpeed : 3.5
-    baseSprintSpeed : 4.0
+    baseWalkSpeed : 2.5
+    baseSprintSpeed : 3.0
   - type: MobThresholds
     thresholds:
       0: Alive
-      100: Dead # Tweak 75 > 100
+      75: Dead
   - type: MeleeWeapon
     damage:
       types:
-        Blunt: 0
-  - type: Gun
-    fireRate: 0.3
-    selectedMode: SemiAuto
-    showExamineText: false
-    availableModes:
-    - SemiAuto
-    soundGunshot: null
-  - type: RechargeBasicEntityAmmo
-    showExamineText: false
-    rechargeCooldown: 0
-    rechargeSound: null
-  - type: BasicEntityAmmoProvider
-    proto: ADTMobLegionSkull
-    capacity: 1
-    count: 1
+        Blunt: 15
+  - type: ADTLegion
+    corpseProto: ADTLegionCorpseSpawner
+  - type: ADTFlee
+    distance: 6
   - type: NpcFactionMember
     factions:
     - SimpleHostile
   - type: HTN
     rootTask:
-      task: SimpleRangedHostileCompound
+      task: ADTLegionCompound
     blackboard:
       VisionRadius: !type:Single
-        4
+        5
       AggroVisionRadius: !type:Single
-        9
-  - type: Butcherable
-    spawned:
-    - id: FoodHivelordRemains
+        5
+      ADTFleeRange: !type:Single
+        3
+  - type: Fauna
+  - type: AshStormImmune
+  - type: ADTMobLoot
+    loots:
+      ADTKineticTrophyLegionSkull: 0.1
+
+- type: entity
+  id: ADTMobLegionTendril
+  parent: ADTMobLegion
+  suffix: Tendril
+  components:
+  - type: ADTLegion
+    corpseProto: ADTLegionCharredRemains
+
+- type: entity
+  id: ADTLegionCharredRemains
+  name: charred skeletal remains
+  description: A skeleton burnt black. Whoever it was, the necropolis took them a long time ago.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: ADT/Mobs/Aliens/Lavaland/charred_remains.rsi
+    state: charred
+    drawdepth: FloorObjects
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.2,0.4,0.2"
+        density: 50
+        mask:
+        - ItemMask
+  - type: Pullable
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 75
+        damage: 30
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          RandomCargoCorpseSpawner:
-            min: 1
-            max: 1
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          ADTLegionCore:
-            min: 1
-            max: 1
-  - type: Fauna
-  - type: AshStormImmune
 
 - type: entity
   id: ADTMobLegionSkull
-  parent: BaseMobAsteroid
+  parent: [ BaseMobAsteroid, FlyingMobBase ]
   name: legion skull
   description: A fragment of the original hivelord, rallying behind its original. One isn't much of a threat, but...
   components:
@@ -86,13 +104,24 @@
     sprite: ADT/Mobs/Aliens/Lavaland/legion.rsi
     layers:
     - state: legion_skull
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.30
+        density: 40
+        mask:
+        - FlyingMobMask
+        layer:
+        - FlyingMobLayer
   - type: MovementSpeedModifier
-    baseWalkSpeed : 3.5
-    baseSprintSpeed : 4.0
+    baseWalkSpeed : 4.5
+    baseSprintSpeed : 5.0
   - type: MobThresholds
     thresholds:
       0: Alive
-      10: Dead #Tweak 5 > 10
+      5: Dead
   - type: MeleeWeapon
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
@@ -102,9 +131,8 @@
     animation: WeaponArcPunch
     damage:
       types:
-        Slash: 7
-  - type: Ammo
-    muzzleFlash: null
+        Slash: 12
+  - type: ADTLegionSkull
   - type: Destructible
     thresholds:
     - trigger:
@@ -118,14 +146,14 @@
     - SimpleHostile
   - type: HTN
     rootTask:
-      task: SimpleHostileCompound
+      task: ADTLegionSkullCompound
     blackboard:
       VisionRadius: !type:Single
-        15
+        10
       AggroVisionRadius: !type:Single
-        15
+        10
   - type: TimedDespawn
-    lifetime: 30
+    lifetime: 10
   - type: AshStormImmune
 
 - type: entity
@@ -166,7 +194,7 @@
     actions: AncientGoliathActions
     delay: 3
   - type: Destructible
-    thresholds:
+    thresholdsOverride:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
@@ -188,156 +216,15 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MeatLaserImpact
+  - type: ADTMobLoot
+    loots:
+      ADTKineticTrophyAncientGoliathTentacle: 0.1
 
 - type: weightedRandomEntity
   id: AncientGoliathActions
   weights:
     ActionAncientGoliathTentacle: 0.5
     ActionGoliathTentacle: 0.5
-
-# SPIDERS
-
-- type: entity
-  name: Nightmare Spider
-  parent: ADTMobBaseSpider
-  id: ADTMobNightmareSpider
-  components:
-  - type: Sprite
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
-      state: nightmare_spider
-      sprite: ADT/Mobs/Animals/spiders.rsi
-  - type: SpriteMovement
-    movementLayers:
-      movement:
-        state: nightmare_spider
-    noMovementLayers:
-      movement:
-        state: nightmare_spider
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: nightmare_spider
-      Dead:
-        Base: nightmare_spider_dead
-  - type: NpcFactionMember
-    factions:
-    - SimpleHostile
-  - type: HTN
-    rootTask:
-      task: SimpleHostileCompound
-    blackboard:
-      VisionRadius: !type:Single
-        15
-      AggroVisionRadius: !type:Single
-        15
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      215: Dead
-  - type: MovementSpeedModifier
-    baseWalkSpeed : 2.0
-    baseSprintSpeed : 1.3
-  - type: SlowOnDamage
-    speedModifierThresholds:
-      70: 0.8
-      125: 0.65
-      180: 0.5
-  - type: MeleeWeapon
-    damage:
-      types:
-        Piercing: 5
-        Poison: 15
-  - type: SolutionContainerManager
-    solutions:
-      melee:
-        reagents:
-        - ReagentId: NorepinephricAcid
-          Quantity: 100
-  - type: SolutionRegeneration
-    solution: melee
-    generated:
-      reagents:
-      - ReagentId: NorepinephricAcid
-        Quantity: 2
-  - type: MeleeChemicalInjector
-    transferAmount: 12
-    solution: melee
-  - type: TimedDespawn
-    lifetime: 35
-  - type: AshStormImmune
-  - type: Fauna
-
-
-- type: entity
-  name: Shock Spider
-  parent: ADTMobBaseSpider
-  id: ADTMobShockSpider
-  components:
-  - type: Sprite
-    layers:
-    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
-      state: ice_spider
-      sprite: ADT/Mobs/Animals/spiders.rsi
-  - type: SpriteMovement
-    movementLayers:
-      movement:
-        state: ice_spider
-    noMovementLayers:
-      movement:
-        state: ice_spider
-  - type: DamageStateVisuals
-    states:
-      Alive:
-        Base: ice_spider
-      Dead:
-        Base: ice_spider_dead
-  - type: NpcFactionMember
-    factions:
-    - SimpleHostile
-  - type: HTN
-    rootTask:
-      task: SimpleHostileCompound
-    blackboard:
-      VisionRadius: !type:Single
-        15
-      AggroVisionRadius: !type:Single
-        15
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      215: Dead
-  - type: MovementSpeedModifier
-    baseWalkSpeed : 2.0
-    baseSprintSpeed : 1.3
-  - type: SlowOnDamage
-    speedModifierThresholds:
-      70: 0.8
-      125: 0.65
-      180: 0.5
-  - type: MeleeWeapon
-    damage:
-      types:
-        Piercing: 20
-  - type: SolutionContainerManager
-    solutions:
-      melee:
-        reagents:
-        - ReagentId: Licoxide
-          Quantity: 35
-  - type: SolutionRegeneration
-    solution: melee
-    generated:
-      reagents:
-      - ReagentId: Licoxide
-        Quantity: 2
-  - type: MeleeChemicalInjector
-    transferAmount: 7
-    solution: melee
-  - type: TimedDespawn
-    lifetime: 35
-  - type: AshStormImmune
-  - type: Fauna
 
 #Crab
 - type: entity
@@ -415,26 +302,13 @@
   suffix: AI
   abstract: true
   components:
-  - type: GrabProtection
-  - type: Thirst
-    thresholds:
-      OverHydrated: 200
-      Okay: 150
-      Thirsty: 100
-      Parched: 50
-      Dead: 0
-    baseDecayRate: 0.04
+  - type: Satiation
+    satiations:
+      Thirst:
+        prototype: SimpleMobBaseThirst
   - type: Temperature
-    heatDamageThreshold: 325
-    coldDamageThreshold: 0
-    currentTemperature: 310.15
-    coldDamage:
-      types:
-        Cold : 0
+    temperature: 310.15
     specificHeat: 42
-    heatDamage:
-      types:
-        Heat : 0
   - type: StatusEffects
     allowed:
     - KnockedDown
@@ -442,15 +316,25 @@
     - Stutter
     - Weakness
     - Electrocution
-    - ForcedSleep
-    - TemporaryBlindness
+    - ForcedSleep 
     - Pacified
     - StaminaModifier
-    - RadiationProtection
     - Drowsiness
     - Adrenaline #ADT-Medicine
   - type: MobPrice
     price: 150
   - type: FloatingVisuals
   - type: Fauna
+  - type: ADTCleanRemains
   - type: AshStormImmune
+  - type: Grabbable
+    escapeChanceMultiplier: 2.5
+    escapeAttemptCooldown: 1
+  - type: Flammable
+    fireSpread: false
+    canResistFire: false
+    alwaysCombustible: false
+    maximumFireStacks: 0
+    damage:
+      types:
+        Heat: 0

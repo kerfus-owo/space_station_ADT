@@ -15,6 +15,7 @@
     - id: SurvivalKnife
     - id: HandheldGPSBasic
     - id: RadioHandheld
+    - id: ADTScrapBag # ADT-Tweak
     - id: AppraisalTool
     - id: FireExtinguisher
     - id: Flare
@@ -27,6 +28,7 @@
     - id: OreBag
       prob: 0.5
 #ADT-Tweak End - частичный откат нерфа утилей
+    - id: PlushieLizardJobSalvagespecialist
 
 - type: entity
   id: LockerSalvageSpecialistFilledHardsuit

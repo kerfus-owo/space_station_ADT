@@ -1,16 +1,13 @@
-﻿using System.Numerics;
+using System.Numerics;
+using Content.Client.ADT.SpawnMenu;
 using Content.Client.Administration.Managers;
 using Content.Client.Gameplay;
-using Content.Client.Markers;
 using Content.Client.Sandbox;
-using Content.Client.SubFloor;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.DecalPlacer;
 using Content.Client.UserInterface.Systems.Sandbox.Windows;
 using Content.Shared.Input;
 using JetBrains.Annotations;
-using Robust.Client.Debugging;
-using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
@@ -27,17 +24,13 @@ namespace Content.Client.UserInterface.Systems.Sandbox;
 
 // TODO hud refactor should part of this be in engine?
 [UsedImplicitly]
-public sealed class SandboxUIController : UIController, IOnStateChanged<GameplayState>, IOnSystemChanged<SandboxSystem>
+public sealed partial class SandboxUIController : UIController, IOnStateChanged<GameplayState>, IOnSystemChanged<SandboxSystem>
 {
-    [Dependency] private readonly IConsoleHost _console = default!;
-    [Dependency] private readonly IEyeManager _eye = default!;
-    [Dependency] private readonly IInputManager _input = default!;
-    [Dependency] private readonly ILightManager _light = default!;
-    [Dependency] private readonly IClientAdminManager _admin = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private IConsoleHost _console = default!;
+    [Dependency] private IInputManager _input = default!;
+    [Dependency] private IClientAdminManager _admin = default!;
+    [Dependency] private IPlayerManager _player = default!;
 
-    [UISystemDependency] private readonly DebugPhysicsSystem _debugPhysics = default!;
-    [UISystemDependency] private readonly MarkerSystem _marker = default!;
     [UISystemDependency] private readonly SandboxSystem _sandbox = default!;
 
     private SandboxWindow? _window;
@@ -46,6 +39,11 @@ public sealed class SandboxUIController : UIController, IOnStateChanged<Gameplay
     private EntitySpawningUIController EntitySpawningController => UIManager.GetUIController<EntitySpawningUIController>();
     private TileSpawningUIController TileSpawningController => UIManager.GetUIController<TileSpawningUIController>();
     private DecalPlacerUIController DecalPlacerController => UIManager.GetUIController<DecalPlacerUIController>();
+    // ADT-Tweak-Start
+    private ADTEntitySpawningUIController ADTEntitySpawningController => UIManager.GetUIController<ADTEntitySpawningUIController>();
+    private ADTTileSpawningUIController ADTTileSpawningController => UIManager.GetUIController<ADTTileSpawningUIController>();
+    private ADTDecalSpawningUIController ADTDecalSpawningController => UIManager.GetUIController<ADTDecalSpawningUIController>();
+    // ADT-Tweak-End
 
     private MenuButton? SandboxButton => UIManager.GetActiveUIWidgetOrNull<MenuBar.Widgets.GameTopMenuBar>()?.SandboxButton;
 
@@ -61,7 +59,7 @@ public sealed class SandboxUIController : UIController, IOnStateChanged<Gameplay
             {
                 if (!_admin.CanAdminPlace())
                     return;
-                EntitySpawningController.ToggleWindow();
+                ADTEntitySpawningController.ToggleWindow(); // ADT-Tweak
             }));
         _input.SetInputCommand(ContentKeyFunctions.OpenSandboxWindow,
             InputCmdHandler.FromDelegate(_ => ToggleWindow()));
@@ -70,14 +68,14 @@ public sealed class SandboxUIController : UIController, IOnStateChanged<Gameplay
             {
                 if (!_admin.CanAdminPlace())
                     return;
-                TileSpawningController.ToggleWindow();
+                ADTTileSpawningController.ToggleWindow(); // ADT-Tweak
             }));
         _input.SetInputCommand(ContentKeyFunctions.OpenDecalSpawnWindow,
             InputCmdHandler.FromDelegate(_ =>
             {
                 if (!_admin.CanAdminPlace())
                     return;
-                DecalPlacerController.ToggleWindow();
+                ADTDecalSpawningController.ToggleWindow(); // ADT-Tweak
             }));
 
         CommandBinds.Builder
@@ -117,13 +115,6 @@ public sealed class SandboxUIController : UIController, IOnStateChanged<Gameplay
         _window.OnOpen += () => { SandboxButton!.Pressed = true; };
         _window.OnClose += () => { SandboxButton!.Pressed = false; };
 
-        // TODO: These need moving to opened so at least if they're not synced properly on open they work.
-        _window.ToggleLightButton.Pressed = !_light.Enabled;
-        _window.ToggleFovButton.Pressed = !_eye.CurrentEye.DrawFov;
-        _window.ToggleShadowsButton.Pressed = !_light.DrawShadows;
-        _window.ShowMarkersButton.Pressed = _marker.MarkersVisible;
-        _window.ShowBbButton.Pressed = (_debugPhysics.Flags & PhysicsDebugFlags.Shapes) != 0x0;
-
         _window.AiOverlayButton.OnPressed += args =>
         {
             var player = _player.LocalEntity;
@@ -140,9 +131,9 @@ public sealed class SandboxUIController : UIController, IOnStateChanged<Gameplay
                 _console.ExecuteCommand($"rmcomp {pnent.Id} StationAiOverlay");
         };
         _window.RespawnButton.OnPressed += _ => _sandbox.Respawn();
-        _window.SpawnTilesButton.OnPressed += _ => TileSpawningController.ToggleWindow();
-        _window.SpawnEntitiesButton.OnPressed += _ => EntitySpawningController.ToggleWindow();
-        _window.SpawnDecalsButton.OnPressed += _ => DecalPlacerController.ToggleWindow();
+        _window.SpawnTilesButton.OnPressed += _ => ADTTileSpawningController.ToggleWindow(); // ADT-Tweak
+        _window.SpawnEntitiesButton.OnPressed += _ => ADTEntitySpawningController.ToggleWindow(); // ADT-Tweak
+        _window.SpawnDecalsButton.OnPressed += _ => ADTDecalSpawningController.ToggleWindow(); // ADT-Tweak
         _window.GiveFullAccessButton.OnPressed += _ => _sandbox.GiveAdminAccess();
         _window.GiveAghostButton.OnPressed += _ => _sandbox.GiveAGhost();
         _window.ToggleLightButton.OnToggled += _ => _sandbox.ToggleLight();
@@ -152,6 +143,7 @@ public sealed class SandboxUIController : UIController, IOnStateChanged<Gameplay
         _window.ToggleSubfloorButton.OnPressed += _ => _sandbox.ToggleSubFloor();
         _window.ShowMarkersButton.OnPressed += _ => _sandbox.ShowMarkers();
         _window.ShowBbButton.OnPressed += _ => _sandbox.ShowBb();
+        _window.ToggleThermalVisionButton.OnToggled += _ => _sandbox.ToggleThermalVision();
     }
 
     private void CheckSandboxVisibility()
@@ -196,6 +188,11 @@ public sealed class SandboxUIController : UIController, IOnStateChanged<Gameplay
     {
         _window?.Close();
         EntitySpawningController.CloseWindow();
+        // ADT-Tweak-Start
+        ADTEntitySpawningController.CloseWindow();
+        ADTTileSpawningController.CloseWindow();
+        ADTDecalSpawningController.CloseWindow();
+        // ADT-Tweak-End
         TileSpawningController.CloseWindow();
     }
 

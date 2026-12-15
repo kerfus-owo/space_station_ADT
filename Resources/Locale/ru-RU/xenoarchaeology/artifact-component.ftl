@@ -1,10 +1,3 @@
-### Commands
-
-cmd-unlocknode-desc = Разблокировать узел указаного артефакта
-cmd-unlocknode-help = unlocknode <artifact uid> <node uid>
-cmd-parse-failure-unlocknode-arg-num = Неправильное количество аргументов
-cmd-parse-failure-unlocknode-invalid-entity = Указаное netEntity не является валидным узлом
-
 ### Verbs
 
 artifact-verb-make-always-active = Сделать артефакт постоянно активным
@@ -30,3 +23,4 @@ artifact-node-class-3 = [color=#a9ff38]Пневматический[/color]
 artifact-node-class-4 = [color=#2bfff8]Архон[/color]
 artifact-node-class-5 = [color=#7883ff]Луминарный[/color]
 artifact-node-class-6 = [color=#be78ff]Демиург[/color]
+artifact-unlock-state-continue = Сдвиги продолжаются и усиливаются...

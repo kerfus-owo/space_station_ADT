@@ -1,41 +1,42 @@
 using Content.Server.Administration.Logs;
-using Content.Server.AlertLevel;
-using Content.Server.Station.Systems;
-using Content.Server.Kitchen.Components;
+using Content.Server.Radiation.Systems;
+using Content.Server.ADT.Hallucinations.Systems;
+using Content.Shared.AlertLevel;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Atmos.Piping.Components;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.DoAfter;
-using Content.Server.RoundEnd;
 using Content.Server.Examine;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.Lightning;
 using Content.Server.Popups;
 using Content.Server.Radio.EntitySystems;
+using Content.Server.RoundEnd;
 using Content.Server.Singularity.Components;
 using Content.Server.Singularity.EntitySystems;
+using Content.Server.Station.Systems;
 using Content.Server.Traits.Assorted;
-using Content.Server.ADT.Hallucinations;
 using Content.Shared.ADT.CCVar;
 using Content.Shared.ADT.Supermatter.Components;
 using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Content.Shared.Audio;
 using Content.Shared.Damage.Components;
 using Content.Shared.Database;
 using Content.Shared.DeviceLinking;
-using Content.Shared.GameTicking;
-using Content.Shared.GameTicking.Components;
+using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Ghost;
-using Content.Shared.DoAfter;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
+using Content.Shared.Kitchen.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
-using Content.Shared.ADT.Supermatter;
 using Content.Shared.Radiation.Components;
+using Content.Shared.Tag;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -47,42 +48,47 @@ using Robust.Shared.Physics.Events;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
-using Content.Shared.Tag;
+using Content.Shared.Tools;
+using Content.Shared.Tools.Systems;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.ADT.Supermatter.Systems;
 
 public sealed partial class SupermatterSystem : EntitySystem
 {
-    [Dependency] private readonly AppearanceSystem _appearance = default!;
-    [Dependency] private readonly AlertLevelSystem _alert = default!;
-    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly DoAfterSystem _doAfter = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly ExamineSystem _examine = default!;
-    [Dependency] private readonly ExplosionSystem _explosion = default!;
-    [Dependency] private readonly GravityWellSystem _gravityWell = default!;
-    [Dependency] private readonly LightningSystem _lightning = default!;
-    [Dependency] private readonly ParacusiaSystem _paracusia = default!;
-    [Dependency] private readonly PointLightSystem _light = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly RadioSystem _radio = default!;
-    [Dependency] private readonly SharedAmbientSoundSystem _ambient = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedDeviceLinkSystem _link = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly IAdminLogManager _adminLog = default!;
-    [Dependency] private readonly IChatManager _chatManager = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly RoundEndSystem _roundEnd = default!;
-    [Dependency] private readonly HallucinationsSystem _hallucinations = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private AppearanceSystem _appearance = default!;
+    [Dependency] private SharedToolSystem _tool = default!;
+    [Dependency] private AlertLevelSystem _alert = default!;
+    [Dependency] private RadiationSystem _radiation = default!;
+    [Dependency] private AtmosphereSystem _atmosphere = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private DoAfterSystem _doAfter = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private ExamineSystem _examine = default!;
+    [Dependency] private ExplosionSystem _explosion = default!;
+    [Dependency] private GravityWellSystem _gravityWell = default!;
+    [Dependency] private LightningSystem _lightning = default!;
+    [Dependency] private ParacusiaSystem _paracusia = default!;
+    [Dependency] private PointLightSystem _light = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private RadioSystem _radio = default!;
+    [Dependency] private SharedAmbientSoundSystem _ambient = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedDeviceLinkSystem _link = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private RoundEndSystem _roundEnd = default!;
+    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private SchizophreniaSystem _schizophrenia = default!;
+
+    private static readonly ProtoId<ToolQualityPrototype> SlicingQuality = "Slicing";
 
     public override void Initialize()
     {
@@ -206,7 +212,7 @@ public sealed partial class SupermatterSystem : EntitySystem
         if (sm.SliverRemoved)
             return;
 
-        if (HasComp<SharpComponent>(args.Used))
+        if (_tool.HasQuality(args.Used, SlicingQuality))
         {
             var doAfterArgs = new DoAfterArgs(EntityManager, args.User, 30f, new SupermatterTamperDoAfterEvent(), args.Target)
             {
@@ -333,8 +339,7 @@ public sealed partial class SupermatterSystem : EntitySystem
 
         sm.HasBeenPowered = false;
 
-        if (TryComp<RadiationSourceComponent>(uid, out var rad))
-            rad.Intensity = 1;
+        _radiation.SetIntensity(uid, 1);
 
         _popup.PopupClient(Loc.GetString("supermatter-inert-end"), uid, args.User);
     }

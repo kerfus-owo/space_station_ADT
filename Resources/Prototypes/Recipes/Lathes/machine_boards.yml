@@ -120,10 +120,12 @@
   id: ThermomachineFreezerMachineCircuitBoard
   result: ThermomachineFreezerMachineCircuitBoard
 
-- type: latheRecipe
-  parent: [ BaseSilverCircuitboardRecipe, BaseEngineeringMachineRecipeCategory ]
-  id: HellfireFreezerMachineCircuitBoard
-  result: HellfireFreezerMachineCircuitBoard
+# ADT-Tweak-Start
+# - type: latheRecipe
+#   parent: [ BaseSilverCircuitboardRecipe, BaseEngineeringMachineRecipeCategory ]
+#   id: HellfireFreezerMachineCircuitBoard
+#   result: HellfireFreezerMachineCircuitBoard
+# ADT-Tweak-End
 
 - type: latheRecipe
   parent: [ BaseGoldCircuitboardRecipe, BaseEngineeringMachineRecipeCategory ]
@@ -225,16 +227,24 @@
   id: ArtifactCrusherMachineCircuitboard
   result: ArtifactCrusherMachineCircuitboard
 
+# Teleportation
+- type: latheRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
+  id: StationTeleporterMachineCircuitboard
+  result: StationTeleporterMachineCircuitboard
+
 # Anomaly
 - type: latheRecipe
-  parent: [ BaseCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
+  parent: [ BaseGoldCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
   id: AnomalyVesselCircuitboard
   result: AnomalyVesselCircuitboard
 
-- type: latheRecipe
-  parent: [ BaseGoldCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
-  id: AnomalyVesselExperimentalCircuitboard
-  result: AnomalyVesselExperimentalCircuitboard
+# ADT-Tweak-Start
+# - type: latheRecipe
+#   parent: [ BaseGoldCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
+#   id: AnomalyVesselExperimentalCircuitboard
+#   result: AnomalyVesselExperimentalCircuitboard
+# ADT-Tweak-End
 
 - type: latheRecipe
   parent: [ BaseSilverCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
@@ -253,6 +263,11 @@
   id: DawInstrumentMachineCircuitboard
   result: DawInstrumentMachineCircuitboard
 
+- type: latheRecipe
+  parent: [BaseCircuitboardRecipe]
+  id: SmartFridgeCircuitboard
+  result: SmartFridgeCircuitboard
+  
 # Bar
 - type: latheRecipe
   parent: [ BaseCircuitboardRecipe, BaseServiceMachineRecipeCategory ]
@@ -261,13 +276,13 @@
 
 - type: latheRecipe
   parent: [ BaseCircuitboardRecipe, BaseServiceMachineRecipeCategory ]
-  id: BoozeDispenserMachineCircuitboard
-  result: BoozeDispenserMachineCircuitboard
+  id: ADTEnergyBoozeDispenserMachineCircuitboard #ADT-Tweak
+  result: ADTEnergyBoozeDispenserMachineCircuitboard #ADT-Tweak
 
 - type: latheRecipe
   parent: [ BaseCircuitboardRecipe, BaseServiceMachineRecipeCategory ]
-  id: SodaDispenserMachineCircuitboard
-  result: SodaDispenserMachineCircuitboard
+  id: ADTEnergySodaDispenserMachineCircuitboard #ADT-Tweak
+  result: ADTEnergySodaDispenserMachineCircuitboard #ADT-Tweak
 
 # Hydroponics
 - type: latheRecipe
@@ -358,20 +373,24 @@
   id: ProtolatheMachineCircuitboard
   result: ProtolatheMachineCircuitboard
 
-- type: latheRecipe
-  parent: [ BaseGoldCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
-  id: ProtolatheHyperConvectionMachineCircuitboard
-  result: ProtolatheHyperConvectionMachineCircuitboard
+# ADT-Tweak-Start
+# - type: latheRecipe
+#   parent: [ BaseGoldCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
+#   id: ProtolatheHyperConvectionMachineCircuitboard
+#   result: ProtolatheHyperConvectionMachineCircuitboard
+# ADT-Tweak-End
 
 - type: latheRecipe
   parent: [ BaseCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
   id: CircuitImprinterMachineCircuitboard
   result: CircuitImprinterMachineCircuitboard
 
-- type: latheRecipe
-  parent: [ BaseGoldCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
-  id: CircuitImprinterHyperConvectionMachineCircuitboard
-  result: CircuitImprinterHyperConvectionMachineCircuitboard
+# ADT-Tweak-Start
+# - type: latheRecipe
+#   parent: [ BaseGoldCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
+#   id: CircuitImprinterHyperConvectionMachineCircuitboard
+#   result: CircuitImprinterHyperConvectionMachineCircuitboard
+# ADT-Tweak-End
 
 - type: latheRecipe
   parent: [ BaseCircuitboardRecipe, BaseResearchMachineRecipeCategory ]
@@ -403,10 +422,12 @@
   id: AutolatheMachineCircuitboard
   result: AutolatheMachineCircuitboard
 
-- type: latheRecipe
-  parent: [ BaseGoldCircuitboardRecipe, BaseGeneralMachineRecipeCategory ]
-  id: AutolatheHyperConvectionMachineCircuitboard
-  result: AutolatheHyperConvectionMachineCircuitboard
+# ADT-Tweak-Start
+# - type: latheRecipe
+#   parent: [ BaseGoldCircuitboardRecipe, BaseGeneralMachineRecipeCategory ]
+#   id: AutolatheHyperConvectionMachineCircuitboard
+#   result: AutolatheHyperConvectionMachineCircuitboard
+# ADT-Tweak-End
 
 - type: latheRecipe
   parent: [ BaseCircuitboardRecipe, BaseGeneralMachineRecipeCategory ]

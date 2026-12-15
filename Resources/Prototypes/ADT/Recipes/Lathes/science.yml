@@ -1,0 +1,39 @@
+- type: latheRecipePack
+  id: ADTScienceTrigger
+  recipes:
+  - TimerTrigger
+  - SignalTrigger
+  - VoiceTrigger
+
+- type: latheRecipePack
+  id: ADTScienceExplosives
+  recipes:
+  - ChemicalPayload
+  - FlashPayload
+
+- type: latheRecipePack
+  id: ADTChemicalPayload
+  recipes:
+  - ChemicalPayload
+
+- type: latheRecipePack
+  id: XenobioPack
+  recipes:
+  - ClothingBackpackXenoBioTank
+
+- type: latheRecipePack
+  id: XenobagHoldingPack
+  recipes:
+  - ClothingBeltChemBagXenobiologyHolding
+
+# Adventure Space MIT
+- type: latheRecipePack
+  id: BluespaceArtilleryBoards
+  recipes:
+  - ArtilleryComputerCircuitboard
+
+- type: latheRecipe
+  parent: BasePlSiGoCircuitboardRecipe
+  id: ArtilleryComputerCircuitboard
+  result: ArtilleryComputerCircuitboard
+# Adventure Space MIT

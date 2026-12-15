@@ -20,7 +20,7 @@ job-name-atmostech = атмосферный техник
 job-name-hop = глава персонала
 job-name-captain = капитан
 job-name-serviceworker = сервисный работник
-job-name-centcomoff = представитель Центком
+job-name-centcommoff = представитель Центком
 job-name-cburn = агент карантинной службы Центком
 job-name-deathsquad = агент Центком
 job-name-reporter = репортёр
@@ -49,7 +49,7 @@ job-name-ertjanitor = уборщик ОБР
 job-name-boxer = боксёр
 job-name-zookeeper = зоотехник
 job-name-visitor = посетитель
-job-name-cluwne = Cluwne
+job-name-cluwne = клувень
 # unused jobs
 # these are required for the agent ID job icon tooltips
 # I am keeping them for roleplaying opportunities
@@ -115,3 +115,12 @@ JobTechnicalAssistant = технический ассистент
 JobVisitor = посетитель
 JobWarden = смотритель
 JobZookeeper = зоотехник
+job-name-tram-driver = Водитель трамвая
+job-name-sus = Сас
+job-name-ninja = Ниндзя
+job-name-syndicate-commander = Командир Синдиката
+job-name-syndicate-corpsman = Медик Синдиката
+job-name-syndicate-operative = Оперативник Синдиката
+job-name-pirate = Пират
+job-name-wizard = Волшебник
+job-name-ADTVirologist = вирусолог

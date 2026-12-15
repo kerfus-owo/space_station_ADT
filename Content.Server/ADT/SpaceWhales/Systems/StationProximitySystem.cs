@@ -15,17 +15,18 @@ using System.Linq;
 using Robust.Shared.Spawners;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Station.Components;
 
 namespace Content.Server.ADT.SpaceWhale.StationProximity;
 
 public sealed class StationProximitySystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _moveSpeed = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private MovementSpeedModifierSystem _moveSpeed = default!;
 
     private const float CheckInterval = 60;
     private TimeSpan _nextCheck = TimeSpan.Zero;
@@ -119,7 +120,7 @@ public sealed class StationProximitySystem : EntitySystem
         if (stations.Count == 0)
             return;
 
-        var humanoidQuery = EntityQueryEnumerator<HumanoidAppearanceComponent, MobStateComponent, TransformComponent>();
+        var humanoidQuery = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent, TransformComponent>();
         while (humanoidQuery.MoveNext(out var uid, out _, out var mobState, out var humanoidXform))
         {
             if (mobState.CurrentState != MobState.Alive)
@@ -183,6 +184,9 @@ public sealed class StationProximitySystem : EntitySystem
         if (_spawned)
             return;
 
+        if (_mobCaller.HasValue)
+            return;
+
         _popup.PopupEntity(
             Loc.GetString("station-proximity-far-from-station"),
             entity,
@@ -193,20 +197,19 @@ public sealed class StationProximitySystem : EntitySystem
             entity,
             AudioParams.Default.WithVolume(1f));
 
-        if (_mobCaller.HasValue)
-            return;
-
         // Spawn a dummy entity at the player's location and lock it onto the player
         _mobCaller = Spawn(null, Transform(entity).Coordinates);
         _transform.SetParent(_mobCaller.Value, entity);
         var mobCaller = new MobCallerComponent()
         {
-
             SpawnProto = "ADTSpaceLeviathan",
             MaxAlive = 1,
             NeedAnchored = false,
             NeedPower = false,
             MinDistance = 100f,
+            MaxDistance = 200f,
+            OcclusionDistance = 200f,
+            GridOcclusionDistance = 200f,
             SpawnSpacing = TimeSpan.FromSeconds(30),
         };
 

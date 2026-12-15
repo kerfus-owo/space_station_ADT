@@ -37,6 +37,7 @@
       - ADTStationGoalTransitArtifact
       - ADTStationGoalTransitMedicine
       # - ADTStationGoalTransitContraband
+      - BluespaceArtillery # Adventure Space MIT
       - ADTStationGoalMultiple1
       - ADTStationGoalMultiple2
       - ADTStationGoalMultiple3

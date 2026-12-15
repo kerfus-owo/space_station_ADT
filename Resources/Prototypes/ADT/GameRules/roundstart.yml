@@ -15,45 +15,66 @@
   id: BaseHereticRule
   components:
   - type: HereticRule
+  - type: AntagObjectives
+    objectives:
+    - HereticKnowledgeObjective
+    - HereticSacrificeObjective
+    - HereticSacrificeHeadObjective
   - type: AntagSelection
-  - type: AntagRandomObjectives
-    sets:
-    - groups: HereticObjectiveGroup
-    maxDifficulty: 7
+    agentName: heretic-roundend-name
 
 - type: entity
   parent: BaseHereticRule
   id: Heretic
   components:
-  - type: HereticRule
   - type: GameRule
-    minPlayers: 25
+    minPlayers: 15
   - type: AntagSelection
     agentName: heretic-roundend-name
-    definitions:
-    - prefRoles: [ Heretic ]
-      max: 4
-      playerRatio: 15
-      lateJoinAdditional: true
-      mindComponents:
-      - type: HereticRole
+    lateJoinAdditional: true
+    antags:
+    - !type:LinearAntagCount
+      proto: Heretic
+      playerRatio: 14
+      range:
+        min: 1
+        max: 5
+  - type: Tag
+    tags:
+      - RoundstartAntag
+
+- type: entity
+  parent: BaseHereticRule
+  id: CalmHeretic
+  components:
+  - type: GameRule
+    minPlayers: 15
+  - type: AntagSelection
+    agentName: heretic-roundend-name
+    lateJoinAdditional: true
+    antags:
+    - !type:LinearAntagCount
+      proto: Heretic
+      playerRatio: 20
+      range:
+        min: 1
+        max: 2
+  - type: Tag
+    tags:
+      - CalmAntag
 
 - type: entity
   parent: BaseHereticRule
   id: HereticSoloGameRule
   components:
-  - type: HereticRule
   - type: GameRule
     minPlayers: 25
   - type: AntagSelection
     agentName: heretic-roundend-name
-    definitions:
-    - prefRoles: [ Heretic ]
-      max: 1
-      playerRatio: 15
-      lateJoinAdditional: true
-      mindComponents:
-      - type: HereticRole
+    lateJoinAdditional: true
+    antags:
+    - !type:FixedAntagCount
+      proto: Heretic
 
 - type: entityTable
   id: ExtendedGameRulesTable
@@ -76,40 +97,9 @@
     scheduledGameRules: !type:NestedSelector
       tableId: ExtendedGameRulesTable
 
-- type: entity
-  parent: BaseGameRule
-  id: ChangelingGameRule
-  components:
-  - type: ChangelingRule
-  - type: GameRule
-    minPlayers: 25
-    delay:
-      min: 30
-      max: 60
-  - type: AntagSelection
-    definitions:
-    - prefRoles: [ Changeling ]
-      max: 5
-      playerRatio: 15
-      blacklist:
-        components:
-        - AntagImmune
-        tags:
-        - ChangelingBlacklist
-      lateJoinAdditional: true
-      mindRoles:
-      - MindRoleChangeling
-      components:
-      - type: Changeling
-    agentName: ling-round-end-name
-  - type: AntagRandomObjectives
-    sets:
-    - groups: ChangelingObjectiveGroups
-    maxDifficulty: 8
-
 #Облегченное число агентов
 - type: entity
-  parent: BaseTraitorRule
+  parent: [ BaseTraitorRule, BaseRoundstartAntagRule ]
   id: TraitorLightGameRule
   components:
   - type: GameRule
@@ -118,21 +108,26 @@
       min: 240
       max: 420
   - type: AntagSelection
-    selectionTime: IntraPlayerSpawn
-    definitions:
-    - prefRoles: [ Traitor ]
-      max: 4          
-      playerRatio: 15 
-      blacklist:
-        components:
-        - AntagImmune
-      lateJoinAdditional: true
-      mindRoles:
-      - MindRoleTraitor
+    lateJoinAdditional: true
+    antags:
+    - !type:LinearAntagCount
+      proto: Traitor
+      playerRatio: 20
+      range:
+        min: 1
+        max: 3
+  - type: AntagRandomObjectives
+    sets:
+    - groups: TraitorLightObjectiveGroups
+      maxPicks: 2
+    maxDifficulty: 8
+  - type: AntagDelayedObjectives
+    sets: []
+    maxDifficulty: 0
 
 #Пары из антагов
 - type: entity
-  parent: BaseTraitorRule
+  parent: [ BaseTraitorRule, BaseRoundstartAntagRule ]
   id: TraitorDuoGameRule
   components:
   - type: GameRule
@@ -141,237 +136,108 @@
       min: 240
       max: 420
   - type: AntagSelection
-    selectionTime: IntraPlayerSpawn
-    definitions:
-    - prefRoles: [ Traitor ]
-      max: 2       
-      playerRatio: 10
-      blacklist:
-        components:
-        - AntagImmune
-      lateJoinAdditional: true
-      mindRoles:
-      - MindRoleTraitor
+    lateJoinAdditional: true
+    antags:
+    - !type:LinearAntagCount
+      proto: Traitor
+      range:
+        min: 1
+        max: 2
 
 - type: entity
-  parent: BaseGameRule
-  id: ChangelingDuoGameRule
+  parent: [ BaseTraitorRule, BaseRoundstartAntagRule ]
+  id: TraitorTripleGameRule
   components:
-  - type: ChangelingRule
   - type: GameRule
-    minPlayers: 20
+    minPlayers: 25
     delay:
-      min: 30
-      max: 60
+      min: 240
+      max: 420
   - type: AntagSelection
-    definitions:
-    - prefRoles: [ Changeling ]
-      max: 2
-      playerRatio: 15
-      blacklist:
-        components:
-        - AntagImmune
-        tags:
-        - ChangelingBlacklist
-      lateJoinAdditional: true
-      mindRoles:
-      - MindRoleChangeling
-      components:
-      - type: Changeling
-    agentName: ling-round-end-name
-  - type: AntagRandomObjectives
-    sets:
-    - groups: ChangelingObjectiveGroups
-    maxDifficulty: 8
+    lateJoinAdditional: true
+    antags:
+    - !type:LinearAntagCount
+      proto: Traitor
+      playerRatio: 25
+      range:
+        min: 1
+        max: 2
 
 - type: entity
   parent: BaseHereticRule
   id: HereticDuoGameRule
   components:
-  - type: HereticRule
   - type: GameRule
     minPlayers: 20
   - type: AntagSelection
     agentName: heretic-roundend-name
-    definitions:
-    - prefRoles: [ Heretic ]
-      max: 2
+    lateJoinAdditional: true
+    antags:
+    - !type:LinearAntagCount
+      proto: Heretic
       playerRatio: 15
-      lateJoinAdditional: true
-      mindComponents:
-      - type: HereticRole
+      range:
+        min: 1
+        max: 2
 
 - type: entity
-  id: DynamicHardGamerule
-  parent: BaseGameRule
-  components:
-  - type: DynamicRule
-    maxEventsBeforeAntag: 8
-    maxChaos: 120
-    minChaos: 80
-    scheduledGameRules: !type:NestedSelector
-      tableId: RampingGameRulesTable
-    roundstartRules:
-      - id: Thief
-        cost: 10
-      - id: HereticDuoGameRule
-        cost: 20
-        rerollChance: 0.5
-      - id: HereticSoloGameRule
-        cost: 10
-        rerollChance: 0.5
-      - id: ChangelingDuoGameRule
-        cost: 10
-      - id: TraitorDuoGameRule
-        cost: 10
-      - id: TraitorLightGameRule
-        cost: 15
-      - id: ChangelingGameRule
-        cost: 25
-      - id: Heretic
-        cost: 30
-        rerollChance: 0.5
-      - id: BloodBrother
-        cost: 20
-      - id: Revolutionary
-        cost: 45
-      # - id: Zombie вернуть после баффов
-      #   cost: 60
-    midroundAntags:
-      - id: DragonSpawn
-        cost: 100
-      - id: Pirates
-        cost: 120
-      - id: MorphSpawn
-        cost: 130
-      - id: NinjaSpawn
-        cost: 140
-      - id: ParadoxCloneSpawn
-        cost: 90
-      - id: SleeperAgents
-        cost: 100
-
-- type: entity
-  id: DynamicMediumGamerule
-  parent: BaseGameRule
-  components:
-  - type: DynamicRule
-    maxEventsBeforeAntag: 9
-    maxChaos: 60
-    minChaos: 50
-    scheduledGameRules: !type:NestedSelector
-      tableId: RampingGameRulesTable
-    roundstartRules:
-      - id: Thief
-        cost: 10
-      - id: HereticDuoGameRule
-        cost: 20
-        rerollChance: 0.5
-      - id: HereticSoloGameRule
-        cost: 15
-        rerollChance: 0.5
-      - id: ChangelingDuoGameRule
-        cost: 15
-      - id: TraitorDuoGameRule
-        cost: 15
-      - id: TraitorLightGameRule
-        cost: 15
-      - id: ChangelingGameRule
-        cost: 25
-      - id: BloodBrother
-        cost: 25
-      - id: Heretic
-        cost: 30
-        rerollChance: 0.5
-      - id: Nukeops
-        cost: 50
-      - id: Revolutionary
-        cost: 35
-    midroundAntags:
-      - id: DragonSpawn
-        cost: 110
-      - id: Pirates
-        cost: 130
-      - id: MorphSpawn
-        cost: 140
-      - id: NinjaSpawn
-        cost: 150
-      - id: ParadoxCloneSpawn
-        cost: 90
-      - id: SleeperAgents
-        cost: 110
-
-- type: entity
-  id: DynamicLightGamerule
-  parent: BaseGameRule
-  components:
-  - type: DynamicRule
-    maxEventsBeforeAntag: 10
-    maxChaos: 60
-    minChaos: 30
-    scheduledGameRules: !type:NestedSelector
-      tableId: ExtendedGameRulesTable
-    roundstartRules:
-      - id: Thief
-        cost: 10
-      - id: ChangelingDuoGameRule
-        cost: 10
-      - id: TraitorDuoGameRule
-        cost: 10
-      - id: BloodBrother
-        cost: 25
-      - id: TraitorLightGameRule
-        cost: 15
-      - id: ChangelingGameRule
-        cost: 25
-    midroundAntags:
-      - id: DragonSpawn
-        cost: 110
-      - id: Pirates
-        cost: 130
-      - id: MorphSpawn
-        cost: 140
-      - id: NinjaSpawn
-        cost: 150
-      - id: ParadoxCloneSpawn
-        cost: 90
-      - id: SleeperAgents
-        cost: 110
-
-- type: entity
-  id: DynamicRandomGamerule
-  parent: BaseGameRule
+  parent: BaseHereticRule
+  id: HereticTripleGameRule
   components:
   - type: GameRule
-  - type: DynamicRandomRule
-
-- type: entity
-  parent: BaseTraitorRule
-  id: BloodBrother
-  components:
-  - type: GameRule
-    minPlayers: 20
-    delay:
-      min: 240
-      max: 420
+    minPlayers: 25
   - type: AntagSelection
-    selectionTime: IntraPlayerSpawn
-    definitions:
-    - prefRoles: [ BloodBrotherLeader ]
-      max: 4
-      playerRatio: 20
-      blacklist:
-        components:
-        - AntagImmune
-      lateJoinAdditional: true
-      mindRoles:
-      - MindRoleTraitor
-  - type: TraitorRule
-    bloodBrotherChance: 1
+    agentName: heretic-roundend-name
+    lateJoinAdditional: true
+    antags:
+    - !type:LinearAntagCount
+      proto: Heretic
+      playerRatio: 40
+      range:
+        min: 1
+        max: 2
+
+- type: entity
+  parent: Changeling
+  id: ChangelingTripleGameRule
+  components:
+  - type: GameRule
+    minPlayers: 25
+  - type: AntagSelection
+    agentName: changeling-round-end-agent-name
+    antags:
+    - !type:LinearAntagCount
+      proto: Changeling
+      playerRatio: 30
+      range:
+        min: 1
+        max: 2
+
+- type: entity
+  parent: BaseGameRule
+  id: ThiefSecretGameRule
+  components:
+  - type: ThiefRule
+  - type: AntagObjectives
+    objectives:
+    - EscapeThiefShuttleObjective
   - type: AntagRandomObjectives
     sets:
-    - groups: BloodBrothersObjectiveGroups
-    maxDifficulty: 12
+    - groups: ThiefBigObjectiveGroups
+      prob: 0.7
+      maxPicks: 1
+    - groups: ThiefObjectiveGroups
+      maxPicks: 10
+    maxDifficulty: 2.5
+  - type: GameRule
+    minPlayers: 25
+  - type: AntagSelection
+    agentName: thief-round-end-agent-name
+    lateJoinAdditional: true
+    antags:
+    - !type:FixedAntagCount
+      proto: Thief
+
 
 #этот геймрул сделан только для выдачи трейтора
 - type: entity
@@ -381,16 +247,137 @@
   - type: GameRule
     minPlayers: 5
   - type: AntagSelection
-    selectionTime: IntraPlayerSpawn
-    definitions:
-    - prefRoles: [ Traitor ]
-      max: 1
-      playerRatio: 10
-      blacklist:
-        components:
-        - AntagImmune
-      lateJoinAdditional: true
-      mindRoles:
-      - MindRoleTraitor
+    lateJoinAdditional: true
+    antags:
+    - !type:FixedAntagCount
+      proto: Traitor
   - type: TraitorRule
-    bloodBrotherChance: 0
+
+- type: entity
+  parent: SleeperAgents
+  id: SleeperAgentsLight
+  components:
+  - type: AntagRandomObjectives
+    sets:
+    - groups: TraitorLightObjectiveGroups
+    maxDifficulty: 8
+
+# Blob
+- type: entity
+  id: BlobRule
+  parent: BaseGameRule
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BlobRule
+  - type: GameRule
+
+- type: entity
+  id: BlobGameMode
+  parent: BaseGameRule
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BlobRule
+  - type: GameRule
+    minPlayers: 20
+  - type: AntagSelection
+    antags:
+    - !type:FixedAntagCount
+      proto: ADTBlob
+
+- type: entity
+  id: BlobSpawn
+  parent: BaseGameRule
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: StationEvent
+    weight: 6
+    duration: 1
+    earliestStart: 50
+    minimumPlayers: 20
+    maxOccurrences: 2
+  - type: GameRule
+  - type: BlobSpawnRule
+    carrierBlobProtos:
+    - ADTSpawnPointGhostBlobRat
+    playersPerCarrierBlob: 30
+    maxCarrierBlob: 1
+
+# Выживание
+- type: entityTable
+  id: ADTSurvivalCalmGameRulesTable
+  table: !type:AllSelector
+    children:
+      - !type:NestedSelector
+        tableId: BasicCalmEventsTable
+      - !type:NestedSelector
+        tableId: CalmPestEventsTable
+      - !type:NestedSelector
+        tableId: CargoGiftsTable
+
+- type: entityTable
+  id: ADTSurvivalSpicyGameRulesTable
+  table: !type:AllSelector
+    children:
+      - !type:NestedSelector
+        tableId: SpicyPestEventsTable
+      - !type:NestedSelector
+        tableId: BasicAntagEventsTable
+
+- type: entity
+  id: ADTSurvivalCalmScheduler
+  parent: BaseGameRule
+  components:
+  - type: RampingStationEventScheduler
+    scheduledGameRules: !type:NestedSelector
+      tableId: ADTSurvivalCalmGameRulesTable
+
+- type: entity
+  id: ADTSurvivalSpicyScheduler
+  parent: BaseGameRule
+  components:
+  - type: GameRule
+    delay:
+      min: 1500
+      max: 2100
+  - type: BasicStationEventScheduler
+    minimumTimeUntilFirstEvent: 30
+    maximumSpanUntilFirstEvent: 120
+    minMaxEventTiming:
+      min: 300
+      max: 600
+    scheduledGameRules: !type:NestedSelector
+      tableId: ADTSurvivalSpicyGameRulesTable
+
+- type: entity
+  id: ADTSurvivalDeadlyScheduler
+  parent: BaseGameRule
+  components:
+  - type: GameRule
+    delay:
+      min: 3000
+      max: 3600
+  - type: BasicStationEventScheduler
+    minimumTimeUntilFirstEvent: 30
+    maximumSpanUntilFirstEvent: 120
+    minMaxEventTiming:
+      min: 420
+      max: 780
+    scheduledGameRules: !type:NestedSelector
+      tableId: ModerateAntagEventsTable
+
+- type: entity
+  id: ADTSurvivalMeteorScheduler
+  parent: BaseGameRule
+  components:
+  - type: GameRule
+    delay:
+      min: 3000
+      max: 3600
+  - type: BasicStationEventScheduler
+    minimumTimeUntilFirstEvent: 120
+    maximumSpanUntilFirstEvent: 300
+    minMaxEventTiming:
+      min: 600
+      max: 1200
+    scheduledGameRules: !type:NestedSelector
+      tableId: BasicMeteorSwarmEventsTable

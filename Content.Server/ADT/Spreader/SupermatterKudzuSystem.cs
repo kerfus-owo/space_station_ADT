@@ -1,5 +1,6 @@
-using Content.Shared.Damage;
 using Content.Shared.ADT.Spreader;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -8,13 +9,12 @@ namespace Content.Server.ADT.Spreader;
 
 public sealed class SupermatterKudzuSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IRobustRandom _robustRandom = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _robustRandom = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
 
-    [ValidatePrototypeId<EdgeSupermatterSpreaderPrototype>]
     private const string KudzuGroup = "SupermatterKudzu";
 
     /// <inheritdoc/>

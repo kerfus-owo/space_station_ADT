@@ -1,25 +1,73 @@
 ent-ADTClothingVoucherJumpsuitTurtleneck = автопокрасчик водолазки
     .desc = Устройство, любезно окрашивающее вашу одежду в любимые цвета. К сожалению одноразовое.
-
 ent-ADTClothingVoucherJumpskirtTurtleneck = автопокрасчик водолазки с юбкой
     .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
-
 ent-ADTClothingVoucherHatsoft = автопокрасчик кепки
     .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
-
 ent-ADTClothingVoucherScarfStriped = автопокрасчик шарфа
     .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
-
 ent-ADTClothingVoucherFacescarf = автопокрасчик лицевого шарфа
     .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
-
 ent-ADTClothingVoucherWinterCoatLight = автопокрасчик лёгкой куртки
     .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
-
 ent-ADTClothingVoucherScarfLong = автопокрасчик длинного шарфа
     .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
-
 ent-ADTClothingVoucherTie = автопокрасчик галстука
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+ent-ADTClothingVoucherUnderwearBoxers = автопокрасчик трусов
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+ent-ADTClothingVoucherUnderwearBriefs = автопокрасчик брифов
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+ent-ADTClothingVoucherUnderwearPanties = автопокрасчик трусиков
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+ent-ADTClothingVoucherUnderwearMonokiniBottom = автопокрасчик низа монокини
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+ent-ADTClothingVoucherUnderwearBra = автопокрасчик лифчика
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+ent-ADTClothingVoucherUnderwearMonokiniTop = автопокрасчик верха монокини
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+ent-ADTClothingVoucherUnderwearTShirt = автопокрасчик майки
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+ent-ADTClothingVoucherAdidas = автопокрасчик спортивки агидас
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherCasualShirt = автопокрасчик рубашки
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherKeikogi = автопокрасчик кэйкоги
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherHeels = автопокрасчик туфель на каблуках
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherSandals = автопокрасчик сандалий
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherBowtie = автопокрасчик галстука-бабочки
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherShawl = автопокрасчик шейного платка
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherBeanie = автопокрасчик шапки-бини
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherDownjacket = автопокрасчик пуховика
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherHoody = автопокрасчик худи
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherSweatercut = автопокрасчик свитера с вырезом
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherKilt = автопокрасчик килта
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherNightDress = автопокрасчик ночного платья
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+
+ent-ADTClothingVoucherArmbands = автопокрасчик нарукавной повязки
     .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
 
 clothing-voucher-jumpsuit-turtleneck-white = { ent-ADTClothingUniformJumpsuitTurtleneckWhite }
@@ -36,7 +84,6 @@ clothing-voucher-jumpsuit-turtleneck-blue = { ent-ADTClothingUniformJumpsuitTurt
 clothing-voucher-jumpsuit-turtleneck-purple = { ent-ADTClothingUniformJumpsuitTurtleneckPurple }
 clothing-voucher-jumpsuit-turtleneck-black = { ent-ADTClothingUniformJumpsuitTurtleneckBlack }
 clothing-voucher-jumpsuit-turtleneck-darkblue = { ent-ADTClothingUniformJumpsuitTurtleneckDarkBlue }
-
 clothing-voucher-jumpskirt-turtleneck-white = { ent-ADTClothingUniformJumpskirtTurtleneckWhite }
 clothing-voucher-jumpskirt-turtleneck-aquamarine = { ent-ADTClothingUniformJumpskirtTurtleneckAquamarine }
 clothing-voucher-jumpskirt-turtleneck-azure = { ent-ADTClothingUniformJumpskirtTurtleneckAzure }
@@ -51,7 +98,6 @@ clothing-voucher-jumpskirt-turtleneck-blue = { ent-ADTClothingUniformJumpskirtTu
 clothing-voucher-jumpskirt-turtleneck-purple = { ent-ADTClothingUniformJumpskirtTurtleneckPurple }
 clothing-voucher-jumpskirt-turtleneck-black = { ent-ADTClothingUniformJumpskirtTurtleneckBlack }
 clothing-voucher-jumpskirt-turtleneck-darkblue = { ent-ADTClothingUniformJumpskirtTurtleneckDarkBlue }
-
 clothing-voucher-hatsoft-white = { ent-ClothingHeadHatMimesoft }
 clothing-voucher-hatsoft-blue = { ent-ClothingHeadHatBluesoft }
 clothing-voucher-hatsoft-green = { ent-ClothingHeadHatGreensoft }
@@ -61,7 +107,6 @@ clothing-voucher-hatsoft-orange = { ent-ClothingHeadHatOrangesoft }
 clothing-voucher-hatsoft-purple = { ent-ClothingHeadHatPurplesoft }
 clothing-voucher-hatsoft-red = { ent-ClothingHeadHatRedsoft }
 clothing-voucher-hatsoft-yellow = { ent-ClothingHeadHatYellowsoft }
-
 clothing-voucher-scarf-striped-white = { ent-ADTClothingNeckScarfStripedWhite }
 clothing-voucher-scarf-striped-green = { ent-ClothingNeckScarfStripedGreen }
 clothing-voucher-scarf-striped-brown = { ent-ClothingNeckScarfStripedBrown }
@@ -71,7 +116,6 @@ clothing-voucher-scarf-striped-purple = { ent-ClothingNeckScarfStripedPurple }
 clothing-voucher-scarf-striped-blue = { ent-ClothingNeckScarfStripedBlue }
 clothing-voucher-scarf-striped-lightblue = { ent-ClothingNeckScarfStripedLightBlue }
 clothing-voucher-scarf-striped-black = { ent-ClothingNeckScarfStripedBlack }
-
 clothing-voucher-facescarf-white = { ent-ADTClothingNeckFacescarfWhite }
 clothing-voucher-facescarf-green = { ent-ADTClothingNeckFacescarfGreen }
 clothing-voucher-facescarf-red = { ent-ADTClothingNeckFacescarfRed }
@@ -80,7 +124,6 @@ clothing-voucher-facescarf-grey = { ent-ADTClothingNeckFacescarfGrey }
 clothing-voucher-facescarf-blue = { ent-ADTClothingNeckFacescarfBlue }
 clothing-voucher-facescarf-purple = { ent-ADTClothingNeckFacescarfPurple }
 clothing-voucher-facescarf-black = { ent-ADTClothingNeckFacescarfBlack }
-
 clothing-voucher-winter-coat-light-white = { ent-ADTClothingOuterWinterCoatLightColorWhite }
 clothing-voucher-winter-coat-light-aquamarine = { ent-ADTClothingOuterWinterCoatLightColorAquamarine }
 clothing-voucher-winter-coat-light-azure = { ent-ADTClothingOuterWinterCoatLightColorAzure }
@@ -95,7 +138,6 @@ clothing-voucher-winter-coat-light-blue = { ent-ADTClothingOuterWinterCoatLightC
 clothing-voucher-winter-coat-light-darkblue = { ent-ADTClothingOuterWinterCoatLightColorDarkBlue }
 clothing-voucher-winter-coat-light-purple = { ent-ADTClothingOuterWinterCoatLightColorPurple }
 clothing-voucher-winter-coat-light-black = { ent-ADTClothingOuterWinterCoatLightColorBlack }
-
 clothing-voucher-scarf-long-white = { ent-ADTClothingNeckScarfLongWhite }
 clothing-voucher-scarf-long-yellow = { ent-ADTClothingNeckScarfLongYellow }
 clothing-voucher-scarf-long-green = { ent-ADTClothingNeckScarfLongGreen }
@@ -105,7 +147,6 @@ clothing-voucher-scarf-long-purple = { ent-ADTClothingNeckScarfLongPurple }
 clothing-voucher-scarf-long-pink = { ent-ADTClothingNeckScarfLongPink }
 clothing-voucher-scarf-long-blue = { ent-ADTClothingNeckScarfLongBlue }
 clothing-voucher-scarf-long-black = { ent-ADTClothingNeckScarfLongBlack }
-
 clothing-voucher-tie-white = { ent-ADTClothingNeckWhiteTie }
 clothing-voucher-tie-blue = { ent-ADTClothingNeckBlueTie }
 clothing-voucher-tie-aquamarine = { ent-ADTClothingNeckAquamarineTie }
@@ -120,3 +161,265 @@ clothing-voucher-tie-pink = { ent-ADTClothingNeckPinkTie }
 clothing-voucher-tie-purple = { ent-ADTClothingNeckPurpleTie }
 clothing-voucher-tie-red = { ent-ADTClothingNeckRedTie }
 clothing-voucher-tie-yellow = { ent-ADTClothingNeckYellowTie }
+clothing-voucher-underwear-boxers-white = { ent-ADTClothingUnderwearBottomBoxersWhite }
+clothing-voucher-underwear-boxers-black = { ent-ADTClothingUnderwearBottomBoxersBlack }
+clothing-voucher-underwear-boxers-blue = { ent-ADTClothingUnderwearBottomBoxersBlue }
+clothing-voucher-underwear-boxers-red = { ent-ADTClothingUnderwearBottomBoxersRed }
+clothing-voucher-underwear-panties-white = { ent-ADTClothingUnderwearBottomPantiesWhite }
+clothing-voucher-underwear-panties-black = { ent-ADTClothingUnderwearBottomPantiesBlack }
+clothing-voucher-underwear-panties-blue = { ent-ADTClothingUnderwearBottomPantiesBlue }
+clothing-voucher-underwear-panties-red = { ent-ADTClothingUnderwearBottomPantiesRed }
+clothing-voucher-underwear-bra-white = { ent-ADTClothingUnderwearTopBraWhite }
+clothing-voucher-underwear-bra-black = { ent-ADTClothingUnderwearTopBraBlack }
+clothing-voucher-underwear-bra-blue = { ent-ADTClothingUnderwearTopBraBlue }
+clothing-voucher-underwear-bra-red = { ent-ADTClothingUnderwearTopBraRed }
+clothing-voucher-underwear-tshirt-white = { ent-ADTClothingUnderwearTopTShirt }
+clothing-voucher-underwear-tshirt-black = { ent-ADTClothingUnderwearTopTShirtBlack }
+clothing-voucher-underwear-tshirt-telnik = { ent-ADTClothingUnderwearTopTShirtTelnik }
+ent-ADTClothingVoucherUnderwearSocks = автопокрасчик носков
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+ent-ADTClothingVoucherUnderwearSocksKnee = автопокрасчик гольфов
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+ent-ADTClothingVoucherUnderwearStockings = автопокрасчик чулок
+    .desc = { ent-ADTClothingVoucherJumpsuitTurtleneck.desc }
+clothing-voucher-sock-high = { ent-ADTClothingUnderwearSocksHigh }
+clothing-voucher-sock-normal = { ent-ADTClothingUnderwearSocksNormal }
+clothing-voucher-sock-short = { ent-ADTClothingUnderwearSocksShort }
+clothing-voucher-sock-thigh = { ent-ADTClothingUnderwearSocksThigh }
+clothing-voucher-sock-bee = { ent-ADTClothingUnderwearSocksBee }
+clothing-voucher-sock-lace-thigh = { ent-ADTClothingUnderwearSocksLaceThigh }
+clothing-voucher-sock-stockings-red = { ent-ADTClothingUnderwearSocksStockingsRed }
+clothing-voucher-sock-stockings-black = { ent-ADTClothingUnderwearSocksStockingsBlack }
+clothing-voucher-sock-stockings-white = { ent-ADTClothingUnderwearSocksStockingsWhite }
+clothing-voucher-sock-stockings-blueshield = { ent-ADTClothingUnderwearSocksStockingsBlueshield }
+clothing-voucher-sock-blueshield = { ent-ADTClothingUnderwearSocksBlueshield }
+clothing-voucher-sock-rabbit = { ent-ADTClothingUnderwearSocksRabbit }
+clothing-voucher-sock-comfy-blue = { ent-ADTClothingUnderwearSocksComfyBlue }
+clothing-voucher-sock-comfy-grey = { ent-ADTClothingUnderwearSocksComfyGrey }
+clothing-voucher-sock-comfy-red = { ent-ADTClothingUnderwearSocksComfyRed }
+clothing-voucher-sock-comfy-violet = { ent-ADTClothingUnderwearSocksComfyViolet }
+clothing-voucher-sock-azure = { ent-ADTClothingUnderwearSocksAzure }
+clothing-voucher-sock-black = { ent-ADTClothingUnderwearSocksBlack }
+clothing-voucher-sock-captain = { ent-ADTClothingUnderwearSocksCaptain }
+clothing-voucher-sock-centcom = { ent-ADTClothingUnderwearSocksCentcom }
+clothing-voucher-sock-cyan = { ent-ADTClothingUnderwearSocksCyan }
+clothing-voucher-sock-furr = { ent-ADTClothingUnderwearSocksFurr }
+clothing-voucher-sock-green = { ent-ADTClothingUnderwearSocksGreen }
+clothing-voucher-sock-homelander = { ent-ADTClothingUnderwearSocksHomelander }
+clothing-voucher-sock-hop = { ent-ADTClothingUnderwearSocksHop }
+clothing-voucher-sock-hos = { ent-ADTClothingUnderwearSocksHos }
+clothing-voucher-sock-hotpink = { ent-ADTClothingUnderwearSocksHotpink }
+clothing-voucher-sock-orange = { ent-ADTClothingUnderwearSocksOrange }
+clothing-voucher-sock-syndie-green = { ent-ADTClothingUnderwearSocksSyndieGreen }
+clothing-voucher-sock-syndie-red = { ent-ADTClothingUnderwearSocksSyndieRed }
+clothing-voucher-sock-yellow = { ent-ADTClothingUnderwearSocksYellow }
+clothing-voucher-sock-pink = { ent-ADTClothingUnderwearSocksPink }
+clothing-voucher-sock-knee-comfy-blue = { ent-ADTClothingUnderwearSocksKneeComfyBlue }
+clothing-voucher-sock-knee-comfy-grey = { ent-ADTClothingUnderwearSocksKneeComfyGrey }
+clothing-voucher-sock-knee-comfy-red = { ent-ADTClothingUnderwearSocksKneeComfyRed }
+clothing-voucher-sock-knee-comfy-violet = { ent-ADTClothingUnderwearSocksKneeComfyViolet }
+clothing-voucher-sock-knee-azure = { ent-ADTClothingUnderwearSocksKneeAzure }
+clothing-voucher-sock-knee-black = { ent-ADTClothingUnderwearSocksKneeBlack }
+clothing-voucher-sock-knee-captain = { ent-ADTClothingUnderwearSocksKneeCaptain }
+clothing-voucher-sock-knee-centcom = { ent-ADTClothingUnderwearSocksKneeCentcom }
+clothing-voucher-sock-knee-cyan = { ent-ADTClothingUnderwearSocksKneeCyan }
+clothing-voucher-sock-knee-fishnet = { ent-ADTClothingUnderwearSocksKneeFishnet }
+clothing-voucher-sock-knee-furr = { ent-ADTClothingUnderwearSocksKneeFurr }
+clothing-voucher-sock-knee-green = { ent-ADTClothingUnderwearSocksKneeGreen }
+clothing-voucher-sock-knee-holyday = { ent-ADTClothingUnderwearSocksKneeHolyday }
+clothing-voucher-sock-knee-homelander = { ent-ADTClothingUnderwearSocksKneeHomelander }
+clothing-voucher-sock-knee-hop = { ent-ADTClothingUnderwearSocksKneeHop }
+clothing-voucher-sock-knee-hos = { ent-ADTClothingUnderwearSocksKneeHos }
+clothing-voucher-sock-knee-hotpink = { ent-ADTClothingUnderwearSocksKneeHotpink }
+clothing-voucher-sock-knee-orange = { ent-ADTClothingUnderwearSocksKneeOrange }
+clothing-voucher-sock-knee-pink = { ent-ADTClothingUnderwearSocksKneePink }
+clothing-voucher-sock-knee-rainbow = { ent-ADTClothingUnderwearSocksKneeRainbow }
+clothing-voucher-sock-knee-syndie-green = { ent-ADTClothingUnderwearSocksKneeSyndieGreen }
+clothing-voucher-sock-knee-syndie-red = { ent-ADTClothingUnderwearSocksKneeSyndieRed }
+clothing-voucher-sock-knee-thin = { ent-ADTClothingUnderwearSocksKneeThin }
+clothing-voucher-sock-knee-yellow = { ent-ADTClothingUnderwearSocksKneeYellow }
+clothing-voucher-sock-thigh-azure = { ent-ADTClothingUnderwearSocksThighAzure }
+clothing-voucher-sock-thigh-black = { ent-ADTClothingUnderwearSocksThighBlack }
+clothing-voucher-sock-thigh-blue = { ent-ADTClothingUnderwearSocksThighBlue }
+clothing-voucher-sock-thigh-captain = { ent-ADTClothingUnderwearSocksThighCaptain }
+clothing-voucher-sock-thigh-centcom = { ent-ADTClothingUnderwearSocksThighCentcom }
+clothing-voucher-sock-thigh-creepy = { ent-ADTClothingUnderwearSocksThighCreepy }
+clothing-voucher-sock-thigh-cyan = { ent-ADTClothingUnderwearSocksThighCyan }
+clothing-voucher-sock-full-fishnet = { ent-ADTClothingUnderwearSocksFullFishnet }
+clothing-voucher-sock-thigh-fishnet = { ent-ADTClothingUnderwearSocksThighFishnet }
+clothing-voucher-sock-thigh-furr = { ent-ADTClothingUnderwearSocksThighFurr }
+clothing-voucher-sock-thigh-green = { ent-ADTClothingUnderwearSocksThighGreen }
+clothing-voucher-sock-thigh-grey = { ent-ADTClothingUnderwearSocksThighGrey }
+clothing-voucher-sock-thigh-holyday = { ent-ADTClothingUnderwearSocksThighHolyday }
+clothing-voucher-sock-thigh-homelander = { ent-ADTClothingUnderwearSocksThighHomelander }
+clothing-voucher-sock-thigh-hop = { ent-ADTClothingUnderwearSocksThighHop }
+clothing-voucher-sock-thigh-hos = { ent-ADTClothingUnderwearSocksThighHos }
+clothing-voucher-sock-thigh-hotpink = { ent-ADTClothingUnderwearSocksThighHotpink }
+clothing-voucher-sock-thigh-monochrome = { ent-ADTClothingUnderwearSocksThighMonochrome }
+clothing-voucher-sock-thigh-orange = { ent-ADTClothingUnderwearSocksThighOrange }
+clothing-voucher-sock-thigh-pantyhose = { ent-ADTClothingUnderwearSocksThighPantyhose }
+clothing-voucher-sock-thigh-purple = { ent-ADTClothingUnderwearSocksThighPurple }
+clothing-voucher-sock-thigh-rainbow = { ent-ADTClothingUnderwearSocksThighRainbow }
+clothing-voucher-sock-thigh-red = { ent-ADTClothingUnderwearSocksThighRed }
+clothing-voucher-sock-thigh-syndie-green = { ent-ADTClothingUnderwearSocksThighSyndieGreen }
+clothing-voucher-sock-thigh-syndie-red = { ent-ADTClothingUnderwearSocksThighSyndieRed }
+clothing-voucher-sock-thigh-thin = { ent-ADTClothingUnderwearSocksThighThin }
+clothing-voucher-sock-thigh-yellow = { ent-ADTClothingUnderwearSocksThighYellow }
+clothing-voucher-sock-cow = { ent-ADTClothingUnderwearSocksCow }
+clothing-voucher-underwear-boxers-america = { ent-ADTClothingUnderwearBottomBoxersAmerica }
+clothing-voucher-underwear-boxers-boom = { ent-ADTClothingUnderwearBottomBoxersBoom }
+clothing-voucher-underwear-boxers-blueshield = { ent-ADTClothingUnderwearBottomBoxersBlueshield }
+clothing-voucher-underwear-briefs-white = { ent-ADTClothingUnderwearBottomBriefsWhite }
+clothing-voucher-underwear-briefs-moth = { ent-ADTClothingUnderwearBottomBriefsMoth }
+clothing-voucher-underwear-panties-comfy-white = { ent-ADTClothingUnderwearBottomPantiesComfyWhite }
+clothing-voucher-underwear-panties-lace = { ent-ADTClothingUnderwearBottomPantiesLace }
+clothing-voucher-underwear-panties-lace-red = { ent-ADTClothingUnderwearBottomPantiesLaceRed }
+clothing-voucher-underwear-panties-lace-black = { ent-ADTClothingUnderwearBottomPantiesLaceBlack }
+clothing-voucher-underwear-panties-silk-blue = { ent-ADTClothingUnderwearBottomPantiesLaceBlueAlternative }
+clothing-voucher-underwear-panties-silk-red = { ent-ADTClothingUnderwearBottomPantiesLaceRedAlternative }
+clothing-voucher-underwear-panties-christmas = { ent-ADTClothingUnderwearBottomPantiesChristmas }
+clothing-voucher-underwear-panties-cow = { ent-ADTClothingUnderwearBottomPantiesCow }
+clothing-voucher-underwear-panties-blueshield = { ent-ADTClothingUnderwearBottomPantiesBlueshield }
+clothing-voucher-underwear-monokini-bottom-white = { ent-ADTClothingUnderwearBottomMonokiniWhite }
+clothing-voucher-underwear-monokini-bottom-black = { ent-ADTClothingUnderwearBottomMonokiniBlack }
+clothing-voucher-underwear-bra-comfy-white = { ent-ADTClothingUnderwearTopBraComfyWhite }
+clothing-voucher-underwear-bra-sports = { ent-ADTClothingUnderwearTopBraSports }
+clothing-voucher-underwear-bra-sports-alternative = { ent-ADTClothingUnderwearTopBraSportsAlternative }
+clothing-voucher-underwear-bra-sports-black = { ent-ADTClothingUnderwearTopBraSportsBlack }
+clothing-voucher-underwear-bra-pea = { ent-ADTClothingUnderwearTopBraPea }
+clothing-voucher-underwear-bra-lace = { ent-ADTClothingUnderwearTopBraLace }
+clothing-voucher-underwear-bra-lace-red = { ent-ADTClothingUnderwearTopBraLaceRed }
+clothing-voucher-underwear-bra-lace-black = { ent-ADTClothingUnderwearTopBraLaceBlack }
+clothing-voucher-underwear-bra-silk-blue = { ent-ADTClothingUnderwearTopBraLaceBlueAlternative }
+clothing-voucher-underwear-bra-silk-red = { ent-ADTClothingUnderwearTopBraLaceRedAlternative }
+clothing-voucher-underwear-bra-cow = { ent-ADTClothingUnderwearTopBraCow }
+clothing-voucher-underwear-bra-blueshield = { ent-ADTClothingUnderwearTopBraBlueshield }
+clothing-voucher-underwear-monokini-top-white = { ent-ADTClothingUnderwearTopMonokiniWhite }
+clothing-voucher-underwear-monokini-top-black = { ent-ADTClothingUnderwearTopMonokiniBlack }
+
+clothing-voucher-jumpsuit-turtleneck-beige = { ent-ADTClothingUniformJumpsuitTurtleneckBeige }
+
+clothing-voucher-adidas-black = { ent-ADTClothingUniformJumpsuitAdidasBlack }
+clothing-voucher-adidas-blue = { ent-ADTClothingUniformJumpsuitAdidasBlue }
+clothing-voucher-adidas-red = { ent-ADTClothingUniformJumpsuitAdidasRed }
+clothing-voucher-adidas-white = { ent-ADTClothingUniformJumpsuitAdidasWhite }
+
+clothing-voucher-casualshirt-beige = { ent-ADTClothingUniformJumpsuitShirtBeige }
+clothing-voucher-casualshirt-darkblue = { ent-ADTClothingUniformJumpsuitShirtDarkBlue }
+clothing-voucher-casualshirt-green = { ent-ADTClothingUniformJumpsuitShirtGreen }
+clothing-voucher-casualshirt-teal = { ent-ADTClothingUniformJumpsuitShirtTeal }
+clothing-voucher-casualshirt-yellow = { ent-ADTClothingUniformJumpsuitShirtYellow }
+clothing-voucher-casualshirt-black = { ent-ADTClothingUniformJumpsuitBlackShirt }
+clothing-voucher-casualshirt-blue = { ent-ADTClothingUniformJumpsuitBlueShirt }
+clothing-voucher-casualshirt-purple = { ent-ADTClothingUniformJumpsuitPurpleShirt }
+clothing-voucher-casualshirt-red = { ent-ADTClothingUniformJumpsuitRedShirt }
+clothing-voucher-casualshirt-white = { ent-ADTClothingUniformJumpsuitWhiteShirt }
+clothing-voucher-casualshirt-fancy = { ent-ADTClothingUniformJumpsuitFancyShirt }
+clothing-voucher-casualshirt-redplaid = { ent-ADTClothingUniformJumpsuitRedPlaidShirt }
+clothing-voucher-casualshirt-hawaii = { ent-ADTClothingUniformJumpsuitHawaiiShirt }
+clothing-voucher-casualshirt-tonny = { ent-ADTClothingUniformJumpsuitTonnyShirt }
+clothing-voucher-casualshirt-navy = { ent-ADTClothingUniformJumpsuitNavyShirt }
+clothing-voucher-casualshirt-limbusco = { ent-ADTClothingUniformJumpsuitLimbuscoShirt }
+
+clothing-voucher-keikogi-white = { ent-ADTClothingUniformJumpsuitKeikogiWhite }
+clothing-voucher-keikogi-orange = { ent-ADTClothingUniformJumpsuitKeikogiOrange }
+clothing-voucher-keikogi-blue = { ent-ADTClothingUniformJumpsuitKeikogiBlue }
+clothing-voucher-keikogi-yellow = { ent-ADTClothingUniformJumpsuitKeikogiYellow }
+clothing-voucher-keikogi-green = { ent-ADTClothingUniformJumpsuitKeikogiGreen }
+clothing-voucher-keikogi-brown = { ent-ADTClothingUniformJumpsuitKeikogiBrown }
+clothing-voucher-keikogi-black = { ent-ADTClothingUniformJumpsuitKeikogiBlack }
+
+clothing-voucher-heels-black = { ent-ADTClothingFootHeelsBlack }
+clothing-voucher-heels-gold = { ent-ADTClothingFootHeelsGold }
+clothing-voucher-heels-red = { ent-ADTClothingFootHeelsRed }
+clothing-voucher-heels-white = { ent-ADTClothingFootHeelsWhite }
+
+clothing-voucher-sandals-black = { ent-ADTClothingFootSandalsBlack }
+clothing-voucher-sandals-blue = { ent-ADTClothingFootSandalsBlue }
+clothing-voucher-sandals-brown = { ent-ADTClothingFootSandalsBrown }
+clothing-voucher-sandals-green = { ent-ADTClothingFootSandalsGreen }
+clothing-voucher-sandals-pink = { ent-ADTClothingFootSandalsPink }
+clothing-voucher-sandals-red = { ent-ADTClothingFootSandalsRed }
+clothing-voucher-sandals-white = { ent-ADTClothingFootSandalsWhite }
+clothing-voucher-sandals-yellow = { ent-ADTClothingFootSandalsYellow }
+
+clothing-voucher-bowtie-black = { ent-ADTClothingNeckBowtieBlack }
+clothing-voucher-bowtie-blue = { ent-ADTClothingNeckBowtieBlue }
+clothing-voucher-bowtie-red = { ent-ADTClothingNeckBowtieRed }
+clothing-voucher-bowtie-white = { ent-ADTClothingNeckBowtieWhite }
+
+clothing-voucher-shawl-black = { ent-ADTClothingNeckShawlBlack }
+clothing-voucher-shawl-blue = { ent-ADTClothingNeckShawlBlue }
+clothing-voucher-shawl-pink = { ent-ADTClothingNeckShawlPink }
+clothing-voucher-shawl-red = { ent-ADTClothingNeckShawlRed }
+clothing-voucher-shawl-white = { ent-ADTClothingNeckShawlWhite }
+
+clothing-voucher-beanie-beige = { ent-ADTClothingHeadHatBeanieBeige }
+clothing-voucher-beanie-black = { ent-ADTClothingHeadHatBeanieBlack }
+clothing-voucher-beanie-blue = { ent-ADTClothingHeadHatBeanieBlue }
+clothing-voucher-beanie-brown = { ent-ADTClothingHeadHatBeanieBrown }
+clothing-voucher-beanie-cyan = { ent-ADTClothingHeadHatBeanieCyan }
+clothing-voucher-beanie-darkblue = { ent-ADTClothingHeadHatBeanieDarkBlue }
+clothing-voucher-beanie-darkgreen = { ent-ADTClothingHeadHatBeanieDarkGreen }
+clothing-voucher-beanie-gray = { ent-ADTClothingHeadHatBeanieGray }
+clothing-voucher-beanie-green = { ent-ADTClothingHeadHatBeanieGreen }
+clothing-voucher-beanie-merc = { ent-ADTClothingHeadHatBeanieMerc }
+clothing-voucher-beanie-orange = { ent-ADTClothingHeadHatBeanieOrange }
+clothing-voucher-beanie-purple = { ent-ADTClothingHeadHatBeaniePurple }
+clothing-voucher-beanie-red = { ent-ADTClothingHeadHatBeanieRed }
+clothing-voucher-beanie-white = { ent-ADTClothingHeadHatBeanieWhite }
+clothing-voucher-beanie-yellow = { ent-ADTClothingHeadHatBeanieYellow }
+
+clothing-voucher-downjacket-black = { ent-ADTClothingOuterDownjacketBlack }
+clothing-voucher-downjacket-blue = { ent-ADTClothingOuterDownjacketBlue }
+clothing-voucher-downjacket-brown = { ent-ADTClothingOuterDownjacketBrown }
+clothing-voucher-downjacket-green = { ent-ADTClothingOuterDownjacketGreen }
+clothing-voucher-downjacket-merc = { ent-ADTClothingOuterDownjacketMerc }
+clothing-voucher-downjacket-red = { ent-ADTClothingOuterDownjacketRed }
+clothing-voucher-downjacket-white = { ent-ADTClothingOuterDownjacketWhite }
+
+clothing-voucher-hoody-beige = { ent-ADTClothingOuterHoodyBeige }
+clothing-voucher-hoody-black = { ent-ADTClothingOuterHoodyBlack }
+clothing-voucher-hoody-blue = { ent-ADTClothingOuterHoodyBlue }
+clothing-voucher-hoody-brown = { ent-ADTClothingOuterHoodyBrown }
+clothing-voucher-hoody-darkblue = { ent-ADTClothingOuterHoodyDarkBlue }
+clothing-voucher-hoody-gray = { ent-ADTClothingOuterHoodyGray }
+clothing-voucher-hoody-green = { ent-ADTClothingOuterHoodyGreen }
+clothing-voucher-hoody-purple = { ent-ADTClothingOuterHoodyPurple }
+clothing-voucher-hoody-red = { ent-ADTClothingOuterHoodyRed }
+clothing-voucher-hoody-white = { ent-ADTClothingOuterHoodyWhite }
+
+clothing-voucher-sweatercut-beige = { ent-ADTClothingUniformSweatercutBeige }
+clothing-voucher-sweatercut-black = { ent-ADTClothingUniformSweatercutBlack }
+clothing-voucher-sweatercut-blue = { ent-ADTClothingUniformSweatercutBlue }
+clothing-voucher-sweatercut-red = { ent-ADTClothingUniformSweatercutRed }
+clothing-voucher-sweatercut-white = { ent-ADTClothingUniformSweatercutWhite }
+
+clothing-voucher-kilt-blue = { ent-ADTClothingUniformKiltBlue }
+clothing-voucher-kilt-green = { ent-ADTClothingUniformKiltGreen }
+clothing-voucher-kilt-red = { ent-ADTClothingUniformKiltRed }
+
+clothing-voucher-nightdress-black = { ent-ADTClothingUniformDressNightBlack }
+clothing-voucher-nightdress-red = { ent-ADTClothingUniformDressNightRed }
+clothing-voucher-nightdress-white = { ent-ADTClothingUniformDressNightWhite }
+
+
+clothing-voucher-underwear-boxers-i-love-arcan = { ent-ADTClothingUnderwearBottomBoxersILoveArcan }
+clothing-voucher-underwear-boxers-pink = { ent-ADTClothingUnderwearBottomBoxersPink }
+clothing-voucher-underwear-boxers-tsf = { ent-ADTClothingUnderwearBottomBoxersTSF }
+clothing-voucher-underwear-panties-america = { ent-ADTClothingUnderwearBottomPantiesAmerica }
+clothing-voucher-underwear-panties-pink = { ent-ADTClothingUnderwearBottomPantiesPink }
+clothing-voucher-underwear-bra-america = { ent-ADTClothingUnderwearTopBraAmerica }
+clothing-voucher-underwear-bra-pink = { ent-ADTClothingUnderwearTopBraPink }
+clothing-voucher-underwear-bigbra-cow = { ent-ADTClothingUnderwearTopBigbraCow }
+clothing-voucher-sock-stocking-cow = { ent-ADTClothingUnderwearSocksStockingCow }
+
+clothing-voucher-armband-white = { ent-ADTClothingNeckArmbandWhite }
+clothing-voucher-armband-black = { ent-ADTClothingNeckArmbandWhite }
+clothing-voucher-armband-blue = { ent-ADTClothingNeckArmbandWhite }
+clothing-voucher-armband-lazure = { ent-ADTClothingNeckArmbandWhite }
+clothing-voucher-armband-green = { ent-ADTClothingNeckArmbandWhite }
+clothing-voucher-armband-orange = { ent-ADTClothingNeckArmbandWhite }
+clothing-voucher-armband-purple = { ent-ADTClothingNeckArmbandWhite }
+clothing-voucher-armband-red = { ent-ADTClothingNeckArmbandWhite }
+clothing-voucher-armband-yellow = { ent-ADTClothingNeckArmbandWhite }

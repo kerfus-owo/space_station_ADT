@@ -16,7 +16,6 @@
     - BaseStationJobsSpawning
     - BaseStationRecords
     - BaseStationArrivals
-    - BaseStationGateway
     - BaseStationShuttles
     - BaseStationCentcomm
     - BaseStationEvacuation
@@ -28,6 +27,7 @@
     - BaseStationAllEventsEligible
     - BaseStationNanotrasen
     - BaseStationDeliveries
+    - BaseDropPodTarget # ADT
     - BaseStationLavaland # ADT
   categories: [ HideSpawnMenu ]
   components:

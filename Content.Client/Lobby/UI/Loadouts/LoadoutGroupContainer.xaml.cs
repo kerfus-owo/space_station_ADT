@@ -7,7 +7,6 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
-using System.Linq;
 
 namespace Content.Client.Lobby.UI.Loadouts;
 
@@ -43,7 +42,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
     {
         var protoMan = collection.Resolve<IPrototypeManager>();
         var loadoutSystem = collection.Resolve<IEntityManager>().System<LoadoutSystem>();
-        RestrictionsContainer.DisposeAllChildren();
+        RestrictionsContainer.RemoveAllChildren();
 
         if (_groupProto.MinLimit > 0)
         {
@@ -63,7 +62,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
             });
         }
 
-        if (protoMan.TryIndex(loadout.Role, out var roleProto) && roleProto.Points != null && loadout.Points != null)
+        if (protoMan.Resolve(loadout.Role, out var roleProto) && roleProto.Points != null && loadout.Points != null)
         {
             RestrictionsContainer.AddChild(new Label()
             {
@@ -72,18 +71,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
             });
         }
 
-        LoadoutsContainer.DisposeAllChildren();
-
-        // // Corvax-Loadouts-Start
-        // var groupLoadouts = _groupProto.Loadouts;
-        // if (collection.TryResolveType<ISharedLoadoutsManager>(out var loadoutsManager) && _groupProto.ID == "Inventory")
-        // {
-        //     groupLoadouts = loadoutsManager.GetClientPrototypes().Select(id => (ProtoId<LoadoutPrototype>)id).ToList();
-        // }
-        // // Corvax-Loadouts-End
-
-        // Get all loadout prototypes for this group.
-        // var validProtos = groupLoadouts.Select(id => protoMan.Index(id)); // Corvax-Loadouts-Edit
+        LoadoutsContainer.RemoveAllChildren();
 
         // Get all loadout prototypes for this group.
         var validProtos = _groupProto.Loadouts.Select(id => protoMan.Index(id));
@@ -102,6 +90,17 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
                          ? p.ID
                          : p.GroupBy)
         .ToDictionary(g => g.Key, g => g.ToList());
+
+        // ADT-Tweak-Start
+        var sponsorGroups = groups
+            .Where(g => g.Value.All(p => p.SponsorOnly))
+            .ToList();
+
+        foreach (var group in sponsorGroups)
+        {
+            groups.Remove(group.Key);
+        }
+        // ADT-Tweak-End
 
         foreach (var kvp in groups)
         {
@@ -166,6 +165,28 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
                 );
             }
         }
+
+        // ADT-Tweak-Start
+        if (sponsorGroups.Count > 0)
+        {
+            LoadoutsContainer.AddChild(new Label
+            {
+                Text = Loc.GetString("adt-sponsor-loadout-category"),
+                StyleClasses = { "LabelHeading" },
+                Margin = new Thickness(5, 8, 5, 2),
+            });
+
+            foreach (var kvp in sponsorGroups)
+            {
+                foreach (var proto in kvp.Value)
+                {
+                    LoadoutsContainer.AddChild(
+                        CreateLoadoutUI(proto, profile, loadout, session, collection, loadoutSystem)
+                    );
+                }
+            }
+        }
+        // ADT-Tweak-End
     }
 
     private ToggleLoadoutButton CreateToggleButton(KeyValuePair<string, List<LoadoutPrototype>> kvp, LoadoutContainer firstElement, SubLoadoutContainer subContainer)

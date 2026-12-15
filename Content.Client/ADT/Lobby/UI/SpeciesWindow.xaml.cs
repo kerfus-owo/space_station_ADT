@@ -14,6 +14,7 @@ using Robust.Client.UserInterface.XAML;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Prototypes;
 using Content.Client.Corvax.Sponsors;
+using Robust.Shared.Random;
 
 namespace Content.Client.ADT.Lobby.UI;
 
@@ -28,7 +29,11 @@ public sealed partial class SpeciesWindow : FancyWindow
     private readonly IPrototypeManager _proto;
     private readonly LobbyUIController _uIController;
     private readonly IResourceManager _resMan;
-    [Dependency] private readonly DocumentParsingManager _parsingMan = default!;
+    [Dependency] private DocumentParsingManager _parsingMan = default!;
+    [Dependency] private Content.Client.ADT.Sponsors.SponsorManager _adtSponsors = default!;
+    [Dependency] private Robust.Client.Player.IPlayerManager _players = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ILocalizationManager _loc = default!;
 
     public SpeciesWindow(HumanoidCharacterProfile profile,
                         IPrototypeManager proto,
@@ -48,8 +53,36 @@ public sealed partial class SpeciesWindow : FancyWindow
         _uIController = uIController;
         _resMan = resManager;
 
+        CurrentSpecies = Profile.Species;
+
+        BuildSpeciesList();
+        SelectSpecies(Profile.Species);
+
+        _adtSponsors.Updated += OnSponsorsUpdated;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+
+        if (disposing)
+            _adtSponsors.Updated -= OnSponsorsUpdated;
+    }
+
+    private void OnSponsorsUpdated()
+    {
+        if (Disposed)
+            return;
+
+        BuildSpeciesList();
+    }
+
+    private void BuildSpeciesList()
+    {
+        SpeciesContainer.RemoveAllChildren();
+
         var protoList = _proto.EnumeratePrototypes<SpeciesPrototype>().Where(x => x.RoundStart).ToList();
-        protoList.Sort((x, y) => Loc.GetString(x.Name)[0].CompareTo(Loc.GetString(y.Name)[0]));
+        protoList.Sort((x, y) => LocOrLiteral(x.Name)[0].CompareTo(LocOrLiteral(y.Name)[0]));
 
         AddLabel("Классические");
         foreach (var item in protoList.Where(x => x.Category == SpeciesCategory.Classic))
@@ -58,8 +91,8 @@ public sealed partial class SpeciesWindow : FancyWindow
             {
                 HorizontalExpand = true,
                 ToggleMode = true,
-                Pressed = Profile.Species == item.ID,
-                Text = Loc.GetString(item.Name),
+                Pressed = CurrentSpecies == item.ID,
+                Text = LocOrLiteral(item.Name),
                 Margin = new Thickness(5f, 5f),
             };
             button.OnToggled += args => SelectSpecies(item.ID);
@@ -73,8 +106,8 @@ public sealed partial class SpeciesWindow : FancyWindow
             {
                 HorizontalExpand = true,
                 ToggleMode = true,
-                Pressed = Profile.Species == item.ID,
-                Text = Loc.GetString(item.Name),
+                Pressed = CurrentSpecies == item.ID,
+                Text = LocOrLiteral(item.Name),
                 Margin = new Thickness(5f, 5f),
             };
             button.OnToggled += args => SelectSpecies(item.ID);
@@ -88,35 +121,41 @@ public sealed partial class SpeciesWindow : FancyWindow
             {
                 HorizontalExpand = true,
                 ToggleMode = true,
-                Pressed = Profile.Species == item.ID,
-                Text = Loc.GetString(item.Name),
+                Pressed = CurrentSpecies == item.ID,
+                Text = LocOrLiteral(item.Name),
                 Margin = new Thickness(5f, 5f),
             };
             button.OnToggled += args => SelectSpecies(item.ID);
             SpeciesContainer.AddChild(button);
         }
 
-        if (IoCManager.Resolve<SponsorsManager>().TryGetInfo(out var sponsor))
+        var localSession = _players.LocalSession;
+
+        if (IoCManager.Resolve<SponsorsManager>().TryGetInfo(out var sponsor) || _adtSponsors.Data.HasAnyBenefit)
         {
             AddLabel("Спонсорские");
             foreach (var item in protoList.Where(x => x.Category == SpeciesCategory.Sponsor))
             {
+                if (item.SponsorOnly && !_adtSponsors.IsSpeciesAllowed(localSession, item.ID) && sponsor == null)
+                    continue;
+
                 var button = new SpeciesButton(item)
                 {
                     HorizontalExpand = true,
                     ToggleMode = true,
-                    Pressed = Profile.Species == item.ID,
-                    Text = Loc.GetString(item.Name),
+                    Pressed = CurrentSpecies == item.ID,
+                    Text = LocOrLiteral(item.Name),
                     Margin = new Thickness(5f, 5f),
                 };
                 button.OnToggled += args => SelectSpecies(item.ID);
                 SpeciesContainer.AddChild(button);
             }
         }
-
-        CurrentSpecies = Profile.Species;
-        SelectSpecies(Profile.Species);
     }
+
+    private string LocOrLiteral(string id)
+        => _loc.TryGetString(id, out var value) ? value : id;
+
     private void AddLabel(string text)
     {
         var container = new BoxContainer()
@@ -127,7 +166,7 @@ public sealed partial class SpeciesWindow : FancyWindow
         var label = new Label()
         {
             Text = text,
-            StyleClasses = { StyleBase.ClassLowDivider },
+            StyleClasses = { "LowDivider" },
             Margin = new(2f, 2f),
         };
         var separator = new HSeparator()
@@ -152,47 +191,30 @@ public sealed partial class SpeciesWindow : FancyWindow
         }
 
         var proto = _proto.Index(protoId);
-        var job = Profile.JobPriorities.Where(x => x.Value == JobPriority.High).First().Key;
+        var job = _uIController.GetPreferredJob(Profile);
         CurrentSpecies = protoId;
 
         var previewProfile = Profile;
         previewProfile = previewProfile.WithSpecies(protoId);
 
+        previewProfile = previewProfile.WithCharacterAppearance(
+            HumanoidCharacterAppearance.EnsureValid(previewProfile.Appearance, protoId, previewProfile.Sex));
+
         var skin = proto.SkinColoration;
-        switch (skin)
+        var skinType = _proto.Index(protoId).SkinColoration;
+        var strategy = _proto.Index(skinType).Strategy;
+
+        var newSkinColor = strategy.InputType switch
         {
-            case HumanoidSkinColor.HumanToned:
-                {
-                    var tone = SkinColor.HumanSkinToneFromColor(Profile.Appearance.SkinColor);
-                    var color = SkinColor.HumanSkinTone((int)tone);
+            SkinColorationStrategyInput.Unary => strategy.FromUnary(_random.NextFloat(0f, 100f)),
+            SkinColorationStrategyInput.Color => strategy.ClosestSkinColor(new Color(_random.NextFloat(1), _random.NextFloat(1), _random.NextFloat(1), 1)),
+            _ => strategy.ClosestSkinColor(new Color(_random.NextFloat(1), _random.NextFloat(1), _random.NextFloat(1), 1)),
+        };
 
-                    previewProfile = previewProfile.WithCharacterAppearance(previewProfile.Appearance.WithSkinColor(color));//
-                    break;
-                }
-            case HumanoidSkinColor.Hues:
-                {
-                    break;
-                }
-            case HumanoidSkinColor.TintedHues:
-                {
-                    var color = SkinColor.TintedHues(Profile.Appearance.SkinColor);
-
-                    previewProfile = previewProfile.WithCharacterAppearance(previewProfile.Appearance.WithSkinColor(color));
-                    break;
-                }
-            case HumanoidSkinColor.VoxFeathers:
-                {
-                    var color = SkinColor.ClosestVoxColor(Profile.Appearance.SkinColor);
-
-                    previewProfile = previewProfile.WithCharacterAppearance(previewProfile.Appearance.WithSkinColor(color));
-                    break;
-                }
-        }
-
-        var mob = _uIController.LoadProfileEntity(previewProfile, _proto.Index(job), false);  // Раздетый моб
+        var mob = _uIController.LoadProfileEntity(previewProfile, job, false);  // Раздетый моб
         Mob.SetEntity(mob);
 
-        var loadoutMob = _uIController.LoadProfileEntity(previewProfile, _proto.Index(job), true);    // Моб в одежде должности
+        var loadoutMob = _uIController.LoadProfileEntity(previewProfile, job, true);    // Моб в одежде должности
         JobLoadout.SetEntity(loadoutMob);
 
         Select.Disabled = Profile.Species == protoId;
@@ -208,7 +230,7 @@ public sealed partial class SpeciesWindow : FancyWindow
         var prosConsLabel = new RichTextLabel()
         {
             Text = Loc.GetString("ui-species-pros-cons"),
-            StyleClasses = { StyleBase.ClassLowDivider },
+            StyleClasses = { "LowDivider" },
             Margin = new(2f, 2f),
         };
         var separator = new HSeparator()
@@ -236,8 +258,8 @@ public sealed partial class SpeciesWindow : FancyWindow
                 {
                     var label = new RichTextLabel()
                     {
-                        Text = "[color=#13f244]- " + Loc.GetString(item) + "[/color]",
-                        StyleClasses = { StyleBase.ClassLowDivider },
+                        Text = "[color=#13f244]- " + LocOrLiteral(item) + "[/color]",
+                        StyleClasses = { "LowDivider" },
                         Margin = new(4f, 2f),
                     };
                     prosConsContainer.AddChild(label);
@@ -251,8 +273,8 @@ public sealed partial class SpeciesWindow : FancyWindow
                 {
                     var label = new RichTextLabel()
                     {
-                        Text = "- " + Loc.GetString(item),
-                        StyleClasses = { StyleBase.ClassLowDivider },
+                        Text = "- " + LocOrLiteral(item),
+                        StyleClasses = { "LowDivider" },
                         Margin = new(4f, 2f),
                     };
                     prosConsContainer.AddChild(label);
@@ -266,8 +288,8 @@ public sealed partial class SpeciesWindow : FancyWindow
                 {
                     var label = new RichTextLabel()
                     {
-                        Text = "[color=#d63636]- " + Loc.GetString(item) + "[/color]",
-                        StyleClasses = { StyleBase.ClassLowDivider },
+                        Text = "[color=#d63636]- " + LocOrLiteral(item) + "[/color]",
+                        StyleClasses = { "LowDivider" },
                         Margin = new(4f, 2f),
                     };
                     prosConsContainer.AddChild(label);

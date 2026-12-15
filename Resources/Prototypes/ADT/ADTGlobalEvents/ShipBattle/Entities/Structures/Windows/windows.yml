@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   id: ADTWindowKMT
   name: plastitanium window
   suffix: Space Battleships, KMT
@@ -48,8 +48,9 @@
     fuelCost: 15
     doAfterDelay: 3
   - type: Damageable
-    damageContainer: StructuralInorganic
     damageModifierSet: RGlass
+  - type: Injurable
+    damageContainer: StructuralInorganic
   - type: RCDDeconstructable
     cost: 6
     delay: 8
@@ -81,13 +82,7 @@
     sprite: ADT/ADTGlobalEvents/ShipBattle/Structures/Windows/kmt_heavywindow.rsi
     state: full
   - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 1600
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
+    thresholdsOverride:
     - trigger:
         !type:DamageTrigger
         damage: 800
@@ -159,8 +154,9 @@
         layer:
         - GlassLayer
   - type: Damageable
-    damageContainer: StructuralInorganic
     damageModifierSet: Glass
+  - type: Injurable
+    damageContainer: StructuralInorganic
   - type: ExaminableDamage
     messages: WindowMessages
   - type: Repairable
@@ -259,8 +255,9 @@
         - GlassLayer
   - type: Repairable
   - type: Damageable
-    damageContainer: StructuralInorganic
     damageModifierSet: Glass
+  - type: Injurable
+    damageContainer: StructuralInorganic
   - type: ExaminableDamage
     messages: WindowMessages
   - type: RCDDeconstructable

@@ -1,4 +1,4 @@
-ent-BaseTraitorObjective = { ent-BaseObjective }
+﻿ent-BaseTraitorObjective = { ent-BaseObjective }
     .desc = { ent-BaseObjective.desc }
 ent-BaseTraitorSocialObjective = { ent-BaseTraitorObjective }
     .desc = { ent-BaseTraitorObjective.desc }
@@ -28,7 +28,7 @@ ent-RDHardsuitStealObjective = { ent-BaseRDStealObjective }
     .desc = { ent-BaseRDStealObjective.desc }
 ent-HandTeleporterStealObjective = { ent-BaseRDStealObjective }
     .desc = { ent-BaseRDStealObjective.desc }
-ent-EnergyShotgunStealObjective = { ent-BaseTraitorStealObjective }
+ent-EnergyMagnumStealObjective = { ent-BaseTraitorStealObjective }
     .desc = { ent-BaseTraitorStealObjective.desc }
 ent-MagbootsStealObjective = { ent-BaseTraitorStealObjective }
     .desc = { ent-BaseTraitorStealObjective.desc }
@@ -50,3 +50,5 @@ ent-CaptainGunStealObjective = { ent-BaseCaptainObjective }
 # ent-NukeDiskStealObjective = { ent-BaseCaptainObjective }
 #     .desc = { ent-BaseCaptainObjective.desc }
 
+ent-HijackTradeStationObjective = Захватите автоматизированную торговую станцию.
+    .desc = Ваш аплинк получил разрешение на один маяк захвата. Установите его на автоматизированной торговой станции и защищайте, пока идёт захват.

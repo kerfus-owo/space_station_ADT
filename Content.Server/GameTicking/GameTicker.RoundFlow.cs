@@ -3,15 +3,18 @@ using System.Numerics;
 using Content.Server.Announcements;
 using Content.Server.Discord;
 using Content.Server.GameTicking.Events;
-using Content.Server.Ghost;
 using Content.Server.Maps;
 using Content.Server.Roles;
+using Content.Shared.ADT.CCVar; // ADT-Tweak
 using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
+using Content.Shared.Maps;
 using Content.Shared.Mind;
+using Content.Shared.Damage.Components;
 using Content.Shared.Players;
 using Content.Shared.Preferences;
+using Content.Shared.Roles.Components;
 using JetBrains.Annotations;
 using Prometheus;
 using Robust.Shared.Asynchronous;
@@ -19,7 +22,6 @@ using Robust.Shared.Audio;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
@@ -35,15 +37,17 @@ using Content.Server.Voting.Managers;
 using Content.Shared.Voting;
 using Content.Shared.FixedPoint;
 using Content.Shared.ADT.LastWords;
+using Content.Shared.Damage.Prototypes;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.GameTicking
 {
     public sealed partial class GameTicker
     {
-        [Dependency] private readonly DiscordWebhook _discord = default!;
-        [Dependency] private readonly RoleSystem _role = default!;
-        [Dependency] private readonly ITaskManager _taskManager = default!;
-        [Dependency] private readonly IVoteManager _voteManager = default!;
+        [Dependency] private DiscordWebhook _discord = default!;
+        [Dependency] private RoleSystem _role = default!;
+        [Dependency] private ITaskManager _taskManager = default!;
+        [Dependency] private IVoteManager _voteManager = default!;
 
         private static readonly Counter RoundNumberMetric = Metrics.CreateCounter(
             "ss14_round_number",
@@ -131,7 +135,7 @@ namespace Content.Server.GameTicking
             }
 
             if (CurrentPreset?.MapPool != null &&
-                _prototypeManager.TryIndex<GameMapPoolPrototype>(CurrentPreset.MapPool, out var pool) &&
+                ProtoMan.TryIndex<GameMapPoolPrototype>(CurrentPreset.MapPool, out var pool) &&
                 !pool.Maps.Contains(mainStationMap.ID))
             {
                 var msg = Loc.GetString("game-ticker-start-round-invalid-map",
@@ -414,7 +418,9 @@ namespace Content.Server.GameTicking
                 }
                 else
                 {
-                    profile = HumanoidCharacterProfile.Random();
+                    var speciesToBlacklist =
+                        new HashSet<string>(_cfg.GetCVar(CCVars.ICNewAccountSpeciesBlacklist).Split(","));
+                    profile = HumanoidCharacterProfile.Random(speciesToBlacklist);
                 }
                 readyPlayerProfiles.Add(userId, profile);
             }
@@ -445,9 +451,9 @@ namespace Content.Server.GameTicking
 
             // MapInitialize *before* spawning players, our codebase is too shit to do it afterwards...
             _map.InitializeMap(DefaultMap);
-            // ADT-Tweak-start: ReWork Vote Map
+            // ADT-Tweak-Start
             if (_gameMapManager.GetSelectedMap() is { } selectedMap)
-                _gameMapManager.RegisterPlayedMap(selectedMap.ID);
+                _mapRotation.RoundStarted(selectedMap.ID);
             // ADT-Tweak-End
             // ADT-Tweak-start: Register Played Preset
             foreach (var key in PlayedPresets.Keys.ToList())
@@ -606,7 +612,7 @@ namespace Content.Server.GameTicking
 
                 var lastWords = "";
                 var mobState = MobState.Invalid;
-                var damagePerGroup = new Dictionary<string, FixedPoint2>();
+                var damagePerGroup = new Dictionary<ProtoId<DamageGroupPrototype>, FixedPoint2>();
                 var lastMob = mind.LastMob;
                 if (TryComp<LastWordsComponent>(mindId, out var lastWordsComponent)
                     && !TerminatingOrDeleted(lastMob))
@@ -616,8 +622,12 @@ namespace Content.Server.GameTicking
                     if (TryComp<MobStateComponent>(lastMob, out var mobStateComp))
                         mobState = mobStateComp.CurrentState;
 
-                    if (TryComp<DamageableComponent>(lastMob, out var damageableComp))
-                        damagePerGroup = damageableComp.DamagePerGroup;
+                    if (lastMob.HasValue && TryComp<DamageableComponent>(lastMob.Value, out var damageableComp))
+                    {
+                        var readOnlyDict = _damageable.GetDamagePerGroup(new(lastMob.Value, damageableComp));
+                        foreach (var kvp in readOnlyDict)
+                            damagePerGroup[kvp.Key] = kvp.Value;
+                    }
                 }
 
                 // ADT-tweak-end
@@ -661,6 +671,14 @@ namespace Content.Server.GameTicking
                 listOfPlayerInfoFinal,
                 sound
             );
+
+            // ADT-Tweak-start
+            var statsEv = new Content.Shared.ADT.RoundEnd.RoundEndStatsCollectEvent();
+            RaiseLocalEvent(ref statsEv);
+            roundEndMessageEvent.RoundReport = statsEv.Entries;
+            roundEndMessageEvent.SpeciesCensus = statsEv.SpeciesCensus;
+            // ADT-Tweak-end
+
             RaiseNetworkEvent(roundEndMessageEvent);
             RaiseLocalEvent(roundEndMessageEvent);
             RaiseLocalEvent(new RoundEndedEvent(RoundId, roundDuration)); // Corvax
@@ -855,9 +873,7 @@ namespace Content.Server.GameTicking
                 UpdateInfoText();
 
                 ReqWindowAttentionAll();
-                // Запуск голосования за Мапу и Режим в лобби
-                _voteManager.CreateStandardVote(initiator: null, voteType: StandardVoteType.Map);     // ADT-Tweak
-                _voteManager.CreateStandardVote(initiator: null, voteType: StandardVoteType.Preset);  // ADT-Tweak
+                BeginLobby(_playerManager.PlayerCount == 0); // ADT-Tweak
             }
         }
 
@@ -900,8 +916,6 @@ namespace Content.Server.GameTicking
             RaiseNetworkEvent(ev);
 
             EntityManager.FlushEntities();
-
-            _mapManager.Restart();
 
             _banManager.Restart();
 
@@ -968,7 +982,7 @@ namespace Content.Server.GameTicking
         {
             if (CurrentPreset == null) return;
 
-            var options = _prototypeManager.EnumeratePrototypes<RoundAnnouncementPrototype>().ToList();
+            var options = ProtoMan.EnumeratePrototypes<RoundAnnouncementPrototype>().ToList();
 
             if (options.Count == 0)
                 return;

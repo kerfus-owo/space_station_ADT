@@ -14,7 +14,7 @@ namespace Content.Client.ADT.Bark;
 [GenerateTypedNameReferences]
 public sealed partial class BarkTab : Control
 {
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
     private readonly SpeechBarksSystem _barkSystem;
     
     private List<BarkPrototype> _allBarks = new();
@@ -84,7 +84,7 @@ public sealed partial class BarkTab : Control
         {
             Text = "Все барки",
             ToggleMode = true,
-            StyleClasses = { StyleBase.ButtonOpenRight },
+            StyleClasses = { StyleNano.ButtonOpenRight },
             HorizontalExpand = true,
             HorizontalAlignment = HAlignment.Left,
             MinWidth = 180,
@@ -104,7 +104,7 @@ public sealed partial class BarkTab : Control
             {
                 Text = localizedCategory,
                 ToggleMode = true,
-                StyleClasses = { StyleBase.ButtonOpenRight },
+                StyleClasses = { StyleNano.ButtonOpenRight },
                 HorizontalExpand = true,
                 HorizontalAlignment = HAlignment.Left,
                 MinWidth = 180,

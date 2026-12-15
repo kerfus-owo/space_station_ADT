@@ -1,0 +1,3 @@
+componental-actions-invisibility-on = Ваша кожа переливается прозрачной оболочкой...
+componental-actions-invisibility-off = Ваша кожа возвращается к нормальному виду.
+componental-actions-vanish-emote = щёлкает пальцами

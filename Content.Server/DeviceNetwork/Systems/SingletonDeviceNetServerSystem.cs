@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Content.Server.DeviceNetwork.Components;
-using Content.Server.Medical.CrewMonitoring;
+using Content.Server.ADT.Medical.CrewMonitoring; // ADT-Tweak
 using Content.Server.Station.Systems;
 using Content.Shared.Power;
 using Content.Shared.DeviceNetwork.Components;
@@ -9,12 +9,12 @@ namespace Content.Server.DeviceNetwork.Systems;
 
 /// <summary>
 /// Keeps one active server entity per station. Activates another available one if the currently active server becomes unavailable
-/// Server in this context means an entity that manages the devicenet packets like the <see cref="Content.Server.Medical.CrewMonitoring.CrewMonitoringServerSystem"/>
+/// Server in this context means an entity that manages the devicenet packets like the <see cref="Content.Server.Medical.ADTCrewMonitoring.ADTCrewMonitoringServerSystem"/>
 /// </summary>
-public sealed class SingletonDeviceNetServerSystem : EntitySystem
+public sealed partial class SingletonDeviceNetServerSystem : EntitySystem
 {
-    [Dependency] private readonly DeviceNetworkSystem _deviceNetworkSystem = default!;
-    [Dependency] private readonly StationSystem _stationSystem = default!;
+    [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
+    [Dependency] private StationSystem _stationSystem = default!;
 
     public override void Initialize()
     {
@@ -30,11 +30,42 @@ public sealed class SingletonDeviceNetServerSystem : EntitySystem
         return Resolve(serverId, ref serverComponent) && serverComponent.Active;
     }
 
+    // #ADT-Tweak Start - New Monitor: activate chosen crew-monitor server for station
+    /// <summary>
+    /// Makes the given server the active one for its station (e.g. when a monitor selects it).
+    /// Disconnects all other servers of type TComp on that station, then connects the selected server.
+    /// </summary>
+    public bool RequestActivateServer<TComp>(EntityUid serverUid) where TComp : IComponent
+    {
+        if (!HasComp<TComp>(serverUid) || !TryComp<SingletonDeviceNetServerComponent>(serverUid, out var serverComp) ||
+            !TryComp<DeviceNetworkComponent>(serverUid, out var deviceComp))
+            return false;
+
+        var stationId = _stationSystem.GetOwningStation(serverUid);
+        if (!stationId.HasValue)
+            return false;
+
+        var station = stationId.Value;
+
+        // Disconnect all servers of this type on the station
+        var query = EntityQueryEnumerator<SingletonDeviceNetServerComponent, DeviceNetworkComponent, TComp>();
+        while (query.MoveNext(out var uid, out var s, out var d, out _))
+        {
+            if (_stationSystem.GetOwningStation(uid) != station)
+                continue;
+            DisconnectServer(uid, s, d);
+        }
+
+        ConnectServer(serverUid, serverComp, deviceComp);
+        return true;
+    }
+    // #ADT-Tweak End
+
     /// <summary>
     /// Returns the address of the currently active server for the given station id if there is one.<br/>
     /// What kind of server you're trying to get the active instance of is determined by the component type parameter TComp.<br/>
     /// <br/>
-    /// Setting TComp to <see cref="CrewMonitoringServerComponent"/>, for example, gives you the address of an entity containing the crew monitoring server component.<br/>
+    /// Setting TComp to <see cref="ADTCrewMonitoringServerComponent"/>, for example, gives you the address of an entity containing the crew monitoring server component.<br/>
     /// </summary>
     /// <param name="stationId">The entityUid of the station</param>
     /// <param name="address">The address of the active server if it exists</param>

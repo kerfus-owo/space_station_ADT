@@ -8,8 +8,8 @@ namespace Content.Shared.ADT.Language;
 
 public abstract class SharedTranslatorSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
 
     public override void Initialize()
     {
@@ -24,8 +24,11 @@ public abstract class SharedTranslatorSystem : EntitySystem
     {
         foreach (var (name, hand) in comp.Hands)
         {
-            if (_hands.TryGetHeldItem(uid, name, out var heldEntity))
+            if (_hands.TryGetHeldItem(uid, name, out var heldEntity) && 
+                TryComp<HandheldTranslatorComponent>(heldEntity, out var translator))
+            {
                 RaiseLocalEvent(heldEntity.Value, ref args);
+            }
         }
     }
 

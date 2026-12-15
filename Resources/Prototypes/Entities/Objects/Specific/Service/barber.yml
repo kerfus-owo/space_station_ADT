@@ -9,12 +9,18 @@
     state: icon
 #ADT tweak start
   - type: Item
+    storedRotation: 135
     sprite: Objects/Tools/scissors.rsi
     storedSprite:
       sprite: Objects/Tools/scissors.rsi
       state: storage
 #ADT tweak end
   - type: MagicMirror
+    organs:
+    - Head
+    layers:
+    - Hair
+    - FacialHair
   - type: ActivatableUI
     key: enum.MagicMirrorUiKey.Key
     inHandsOnly: true
@@ -31,6 +37,9 @@
         Piercing: 6
     soundHit:
       path: "/Audio/Weapons/bladeslice.ogg"
+  - type: Tool
+    qualities:
+    - Shearing
   - type: PhysicalComposition
     materialComposition:
       Steel: 200

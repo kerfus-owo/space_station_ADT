@@ -4,7 +4,7 @@ using Content.Shared.Humanoid; // ADT-Changeling-Tweak
 //ADT-Geras-Tweak-Start
 using Content.Shared.ADT.Language;
 using Content.Shared.ADT.SpeechBarks;
-using Content.Shared.Corvax.TTS;
+using Content.Shared.ADT.TTS;
 using Content.Server.Speech.Components;
 using Content.Server.Corvax.Speech.Components;
 using Content.Shared.Speech.Components;
@@ -13,6 +13,7 @@ using Content.Shared.Traits.Assorted;
 using Content.Shared.CombatMode.Pacification;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Eye.Blinding.Components;
+using Robust.Shared.GameObjects;
 using Content.Server.Traits.Assorted;
 using Content.Shared.Speech.Muting;
 using Content.Shared.ADT.Traits;
@@ -20,10 +21,13 @@ using Content.Shared.Storage.Components;
 //ADT-Geras-Tweak-End
 using Content.Server.Inventory;
 using Content.Server.Polymorph.Components;
+using Content.Shared.Body;
 using Content.Shared.Buckle;
 using Content.Shared.Coordinates;
-using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Destructible;
+using Content.Shared.Eye;
 using Content.Shared.Follower;
 using Content.Shared.Follower.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -31,9 +35,9 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Nutrition;
 using Content.Shared.Polymorph;
 using Content.Shared.Popups;
+using Content.Shared.Tools.Systems;
 using Robust.Server.Audio;
 using Robust.Server.Containers;
 using Robust.Server.GameObjects;
@@ -41,36 +45,40 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Content.Shared.Forensics.Components; // ADT-Changeling-Tweak
+using Content.Shared.Mindshield; // ADT-Changeling-Tweak
 using Content.Shared.Mindshield.Components; // ADT-Changeling-Tweak
 using Robust.Shared.Serialization.Manager;
 using Content.Shared.DetailExaminable;
-using Content.Shared.ADT.CharecterFlavor; // ADT-Changeling-Tweak
+using Content.Shared.ADT.CharacterFlavor; // ADT-Changeling-Tweak
+using Content.Shared.Preferences; // ADT
 
 namespace Content.Server.Polymorph.Systems;
 
 public sealed partial class PolymorphSystem : EntitySystem
 {
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly ActionsSystem _actions = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly SharedBuckleSystem _buckle = default!;
-    [Dependency] private readonly ContainerSystem _container = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly HumanoidAppearanceSystem _humanoid = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
-    [Dependency] private readonly ServerInventorySystem _inventory = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly TransformSystem _transform = default!;
-    [Dependency] private readonly SharedMindSystem _mindSystem = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
-    [Dependency] private readonly FollowerSystem _follow = default!; // goob edit
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private ActionsSystem _actions = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private SharedBuckleSystem _buckle = default!;
+    [Dependency] private ContainerSystem _container = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MobThresholdSystem _mobThreshold = default!;
+    [Dependency] private ServerInventorySystem _inventory = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private SharedMindSystem _mindSystem = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private FollowerSystem _follow = default!; // goob edit
+    [Dependency] private SharedEyeSystem _eye = default!; // ADT-Tweak Heretic
+    [Dependency] private ISerializationManager _serialization = default!; // ADT-Changeling-Tweak
+    [Dependency] private MindShieldSystem _mindShield = default!; // ADT-Tweak
 
-    [Dependency] private readonly ISerializationManager _serialization = default!; // ADT-Changeling-Tweak
-    private const string RevertPolymorphId = "ActionRevertPolymorph";
+    private static readonly EntProtoId RevertPolymorphId = "ActionRevertPolymorph";
+    private static readonly EntProtoId RevertPolymorphConfirmId = "ActionRevertPolymorphConfirm";
 
     public override void Initialize()
     {
@@ -80,12 +88,11 @@ public sealed partial class PolymorphSystem : EntitySystem
         SubscribeLocalEvent<PolymorphableComponent, PolymorphActionEvent>(OnPolymorphActionEvent);
         SubscribeLocalEvent<PolymorphedEntityComponent, RevertPolymorphActionEvent>(OnRevertPolymorphActionEvent);
 
-        SubscribeLocalEvent<PolymorphedEntityComponent, BeforeFullyEatenEvent>(OnBeforeFullyEaten);
-        SubscribeLocalEvent<PolymorphedEntityComponent, BeforeFullySlicedEvent>(OnBeforeFullySliced);
+        SubscribeLocalEvent<PolymorphedEntityComponent, BeforeToolRefinedEvent>(OnBeforeToolRefined);
         SubscribeLocalEvent<PolymorphedEntityComponent, DestructionEventArgs>(OnDestruction);
+        SubscribeLocalEvent<PolymorphedEntityComponent, EntityTerminatingEvent>(OnPolymorphedTerminating);
 
         InitializeMap();
-        InitializeTrigger();
     }
 
     public override void Update(float frameTime)
@@ -112,8 +119,6 @@ public sealed partial class PolymorphSystem : EntitySystem
                 Revert((uid, comp));
             }
         }
-
-        UpdateTrigger();
     }
 
     private void OnComponentStartup(Entity<PolymorphableComponent> ent, ref ComponentStartup args)
@@ -133,16 +138,22 @@ public sealed partial class PolymorphSystem : EntitySystem
         if (component.Configuration.Forced)
             return;
 
-        if (_actions.AddAction(uid, ref component.Action, out var action, RevertPolymorphId))
+        if (!_actions.AddAction(
+            uid,
+            ref component.Action,
+            out var action,
+            component.Configuration.RevertConfirmationPopup ? RevertPolymorphConfirmId : RevertPolymorphId))
         {
-            _actions.SetEntityIcon((component.Action.Value, action), component.Parent);
-            _actions.SetUseDelay(component.Action.Value, TimeSpan.FromSeconds(component.Configuration.Delay));
+            return;
         }
+
+        _actions.SetEntityIcon((component.Action.Value, action), component.Parent);
+        _actions.SetUseDelay(component.Action.Value, TimeSpan.FromSeconds(component.Configuration.Delay));
     }
 
     private void OnPolymorphActionEvent(Entity<PolymorphableComponent> ent, ref PolymorphActionEvent args)
     {
-        if (!_proto.TryIndex(args.ProtoId, out var prototype) || args.Handled)
+        if (!ProtoMan.Resolve(args.ProtoId, out var prototype) || args.Handled)
             return;
 
         PolymorphEntity(ent, prototype.Configuration);
@@ -156,24 +167,13 @@ public sealed partial class PolymorphSystem : EntitySystem
         Revert((ent, ent));
     }
 
-    private void OnBeforeFullyEaten(Entity<PolymorphedEntityComponent> ent, ref BeforeFullyEatenEvent args)
+    private void OnBeforeToolRefined(Entity<PolymorphedEntityComponent> ent, ref BeforeToolRefinedEvent args)
     {
-        var (_, comp) = ent;
-        if (comp.Configuration.RevertOnEat)
-        {
-            args.Cancel();
-            Revert((ent, ent));
-        }
-    }
+        if (ent.Comp.Reverted || !ent.Comp.Configuration.RevertOnEat)
+            return;
 
-    private void OnBeforeFullySliced(Entity<PolymorphedEntityComponent> ent, ref BeforeFullySlicedEvent args)
-    {
-        var (_, comp) = ent;
-        if (comp.Configuration.RevertOnEat)
-        {
-            args.Cancel();
-            Revert((ent, ent));
-        }
+        args.Cancelled = true;
+        Revert((ent, ent));
     }
 
     /// <summary>
@@ -182,10 +182,23 @@ public sealed partial class PolymorphSystem : EntitySystem
     /// </summary>
     private void OnDestruction(Entity<PolymorphedEntityComponent> ent, ref DestructionEventArgs args)
     {
-        if (ent.Comp.Configuration.RevertOnDeath)
-        {
-            Revert((ent, ent));
-        }
+        if (ent.Comp.Reverted || !ent.Comp.Configuration.RevertOnDeath)
+            return;
+
+        Revert((ent, ent));
+    }
+
+    private void OnPolymorphedTerminating(Entity<PolymorphedEntityComponent> ent, ref EntityTerminatingEvent args)
+    {
+        if (ent.Comp.Reverted)
+            return;
+
+        if (ent.Comp.Configuration.RevertOnDelete)
+            Revert(ent.AsNullable());
+
+        // Remove our original entity too
+        // Note that Revert will set Parent to null, so reverted entities will not be deleted
+        QueueDel(ent.Comp.Parent);
     }
 
     /// <summary>
@@ -195,28 +208,23 @@ public sealed partial class PolymorphSystem : EntitySystem
     /// <param name="protoId">The id of the polymorph prototype</param>
     public EntityUid? PolymorphEntity(EntityUid uid, ProtoId<PolymorphPrototype> protoId)
     {
-        var config = _proto.Index(protoId).Configuration;
+        var config = ProtoMan.Index(protoId).Configuration;
         return PolymorphEntity(uid, config);
     }
 
     /// <summary>
-    /// Polymorphs the target entity into another
+    /// Polymorphs the target entity into another.
     /// </summary>
     /// <param name="uid">The entity that will be transformed</param>
-    /// <param name="configuration">Polymorph data</param>
-    /// <returns></returns>
-        public EntityUid? PolymorphEntity(EntityUid uid, PolymorphConfiguration configuration)
+    /// <param name="configuration">The new polymorph configuration</param>
+    /// <returns>The new entity, or null if the polymorph failed.</returns>
+    public EntityUid? PolymorphEntity(EntityUid uid, PolymorphConfiguration configuration)
     {
-        //ADT-Geras-Tweak-Start
-        if (configuration.CanNotPolymorphInStorage && HasComp<InsideEntityStorageComponent>(uid))
-        {
-            _popup.PopupEntity(Loc.GetString("polymorph-in-storage-forbidden"), uid, uid);
-            return null;
-        }
-        //ADT-Geras-Tweak-End
-
-        // if it's already morphed, don't allow it again with this condition active.
-        if (!configuration.AllowRepeatedMorphs && HasComp<PolymorphedEntityComponent>(uid))
+        // If they're morphed, check their current config to see if they can be
+        // morphed again
+        if (!configuration.IgnoreAllowRepeatedMorphs
+            && TryComp<PolymorphedEntityComponent>(uid, out var currentPoly)
+            && !currentPoly.Configuration.AllowRepeatedMorphs)
             return null;
 
         // If this polymorph has a cooldown, check if that amount of time has passed since the
@@ -247,6 +255,12 @@ public sealed partial class PolymorphSystem : EntitySystem
         var polymorphedComp = Factory.GetComponent<PolymorphedEntityComponent>();
         polymorphedComp.Parent = uid;
         polymorphedComp.Configuration = configuration;
+
+        // ADT-Tweak start Heretic
+        if (TryComp<EyeComponent>(uid, out var parentEye))
+            polymorphedComp.ParentVisibilityMask = parentEye.VisibilityMask;
+        // ADT-Tweak end
+
         AddComp(child, polymorphedComp);
 
         var childXform = Transform(child);
@@ -261,7 +275,7 @@ public sealed partial class PolymorphSystem : EntitySystem
             _mobThreshold.GetScaledDamage(uid, child, out var damage) &&
             damage != null)
         {
-            _damageable.SetDamage(child, damageParent, damage);
+            _damageable.SetDamage((child, damageParent), damage);
         }
 
         if (configuration.Inventory == PolymorphInventoryChange.Transfer)
@@ -302,8 +316,8 @@ public sealed partial class PolymorphSystem : EntitySystem
 
         if (configuration.TransferTTS && TryComp<TTSComponent>(uid, out var originalTTSComp))
         {
-           var childTTSComp = EnsureComp<TTSComponent>(child);
-           childTTSComp.VoicePrototypeId = originalTTSComp.VoicePrototypeId;
+            var childTTSComp = EnsureComp<TTSComponent>(child);
+            childTTSComp.VoicePrototypeId = originalTTSComp.VoicePrototypeId;
         }
 
         if (configuration.TransferSpeechBarks && TryComp<SpeechBarksComponent>(uid, out var originalBarksComp))
@@ -349,11 +363,11 @@ public sealed partial class PolymorphSystem : EntitySystem
 
             foreach (var accentType in accentComponents)
             {
-                if (EntityManager.HasComponent(uid, accentType))
+                if (HasComp(uid, accentType))
                 {
                     var originalAccentComp = EntityManager.GetComponent(uid, accentType);
                     var childAccentComp = (Component)_serialization.CreateCopy(originalAccentComp, notNullableOverride: true);
-            EntityManager.AddComponent(child, childAccentComp);
+                    AddComp(child, childAccentComp);
                 }
             }
         }
@@ -368,13 +382,11 @@ public sealed partial class PolymorphSystem : EntitySystem
                 typeof(BlindableComponent),
                 typeof(PermanentBlindnessComponent),
                 typeof(BlurryVisionComponent),
-                typeof(TemporaryBlindnessComponent),
+                typeof(BlindnessStatusEffectComponent),
                 typeof(UncloneableComponent),
                 typeof(NarcolepsyComponent),
                 typeof(UnrevivableComponent),
-                typeof(MutedComponent),
                 typeof(ParacusiaComponent),
-                typeof(PainNumbnessComponent),
                 typeof(HemophiliaComponent),
                 typeof(DeafTraitComponent),
                 typeof(MonochromacyComponent),
@@ -382,7 +394,6 @@ public sealed partial class PolymorphSystem : EntitySystem
                 typeof(SoftWalkComponent),
                 typeof(FreerunningComponent),
                 typeof(SprinterComponent),
-                typeof(FastLockersComponent),
                 typeof(HardThrowerComponent),
                 typeof(FoodConsumptionSpeedModifierComponent),
                 typeof(DrunkenResilienceComponent)
@@ -390,11 +401,11 @@ public sealed partial class PolymorphSystem : EntitySystem
 
             foreach (var quirkType in quirkComponents)
             {
-                if (EntityManager.HasComponent(uid, quirkType))
+                if (HasComp(uid, quirkType))
                 {
                     var originalQuirkComp = EntityManager.GetComponent(uid, quirkType);
                     var childQuirkComp = (Component)_serialization.CreateCopy(originalQuirkComp, notNullableOverride: true);
-                    EntityManager.AddComponent(child, childQuirkComp);
+                    AddComp(child, childQuirkComp);
                 }
             }
         }
@@ -402,7 +413,7 @@ public sealed partial class PolymorphSystem : EntitySystem
 
         if (configuration.TransferHumanoidAppearance)
         {
-            _humanoid.CloneAppearance(uid, child);
+            _visualBody.CopyAppearanceFrom(uid, child);
         }
 
         if (_mindSystem.TryGetMind(uid, out var mindId, out var mind))
@@ -432,8 +443,8 @@ public sealed partial class PolymorphSystem : EntitySystem
 
         RetrievePausedEntity(uid, child);
 
-        if (TryComp<HumanoidAppearanceComponent>(child, out var humanoidAppearance))
-            _humanoid.SetAppearance(data.HumanoidAppearanceComponent, humanoidAppearance);
+        // Apply stored humanoid profile (includes appearance) to the entity being polymorphed
+        _visualBody.ApplyProfileTo(uid, data.Profile);
 
         if (TryComp<DnaComponent>(child, out var dnaComp))
         {
@@ -446,7 +457,7 @@ public sealed partial class PolymorphSystem : EntitySystem
             && _mobThreshold.GetScaledDamage(uid, child, out var damage)
             && damage != null)
         {
-            _damageable.SetDamage(child, damageParent, damage);
+            _damageable.SetDamage((child, damageParent), damage);
         }
 
         _inventory.TransferEntityInventories(uid, child); // transfer the inventory all the time
@@ -534,12 +545,18 @@ public sealed partial class PolymorphSystem : EntitySystem
         if (Deleted(uid))
             return null;
 
-        var parent = component.Parent;
+        if (component.Parent is not { } parent)
+            return null;
+
         if (Deleted(parent))
             return null;
 
         var uidXform = Transform(uid);
         var parentXform = Transform(parent);
+
+        // Don't swap back onto a terminating grid
+        if (TerminatingOrDeleted(uidXform.ParentUid))
+            return null;
 
         if (component.Configuration.ExitPolymorphSound != null)
             _audio.PlayPvs(component.Configuration.ExitPolymorphSound, uidXform.Coordinates);
@@ -547,12 +564,14 @@ public sealed partial class PolymorphSystem : EntitySystem
         _transform.SetParent(parent, parentXform, uidXform.ParentUid);
         _transform.SetCoordinates(parent, parentXform, uidXform.Coordinates, uidXform.LocalRotation);
 
+        component.Reverted = true;
+
         if (component.Configuration.TransferDamage &&
             TryComp<DamageableComponent>(parent, out var damageParent) &&
             _mobThreshold.GetScaledDamage(uid, parent, out var damage) &&
             damage != null)
         {
-            _damageable.SetDamage(parent, damageParent, damage);
+            _damageable.SetDamage((parent, damageParent), damage);
         }
 
         if (component.Configuration.Inventory == PolymorphInventoryChange.Transfer)
@@ -564,7 +583,7 @@ public sealed partial class PolymorphSystem : EntitySystem
                 _hands.TryPickupAnyHand(parent, held, checkActionBlocker: false);
             }
         }
-        else if (component.Configuration.Inventory == PolymorphInventoryChange.Drop)
+        else
         {
             if (_inventory.TryGetContainerSlotEnumerator(uid, out var enumerator))
             {
@@ -585,6 +604,13 @@ public sealed partial class PolymorphSystem : EntitySystem
 
         if (TryComp<PolymorphableComponent>(parent, out var polymorphableComponent))
             polymorphableComponent.LastPolymorphEnd = _gameTiming.CurTime;
+
+        // ADT-Tweak start Heretic
+        if (component.ParentVisibilityMask.HasValue && TryComp<EyeComponent>(parent, out var parentEye))
+        {
+            _eye.SetVisibilityMask(parent, component.ParentVisibilityMask.Value, parentEye);
+        }
+        // ADT-Tweak end
 
         // if an item polymorph was picked up, put it back down after reverting
         _transform.AttachToGridOrMap(parent, parentXform);
@@ -627,14 +653,20 @@ public sealed partial class PolymorphSystem : EntitySystem
         if (target.Comp.PolymorphActions.ContainsKey(id))
             return;
 
-        if (!_proto.TryIndex(id, out var polyProto))
+        if (!ProtoMan.Resolve(id, out var polyProto))
             return;
 
-        var entProto = _proto.Index(polyProto.Configuration.Entity);
+        var entProto = ProtoMan.Index(polyProto.Configuration.Entity);
 
         EntityUid? actionId = default!;
-        if (!_actions.AddAction(target, ref actionId, RevertPolymorphId, target))
+        if (!_actions.AddAction(
+            target,
+            ref actionId,
+            polyProto.Configuration.RevertConfirmationPopup ? RevertPolymorphConfirmId : RevertPolymorphId,
+            target))
+        {
             return;
+        }
 
         target.Comp.PolymorphActions.Add(id, actionId.Value);
 
@@ -642,7 +674,7 @@ public sealed partial class PolymorphSystem : EntitySystem
         _metaData.SetEntityName(actionId.Value, Loc.GetString("polymorph-self-action-name", ("target", entProto.Name)), metaDataCache);
         _metaData.SetEntityDescription(actionId.Value, Loc.GetString("polymorph-self-action-description", ("target", entProto.Name)), metaDataCache);
 
-        if (_actions.GetAction(actionId) is not {} action)
+        if (_actions.GetAction(actionId) is not { } action)
             return;
 
         _actions.SetIcon((action, action.Comp), new SpriteSpecifier.EntityPrototype(polyProto.Configuration.Entity));
@@ -651,7 +683,7 @@ public sealed partial class PolymorphSystem : EntitySystem
 
     public void RemovePolymorphAction(ProtoId<PolymorphPrototype> id, Entity<PolymorphableComponent> target)
     {
-        if (target.Comp.PolymorphActions is not {} actions)
+        if (target.Comp.PolymorphActions is not { } actions)
             return;
 
         if (actions.TryGetValue(id, out var action))
@@ -669,17 +701,28 @@ public sealed partial class PolymorphSystem : EntitySystem
 
         if (!TryComp<MetaDataComponent>(source, out var targetMeta))
             return null;
+
         if (!TryPrototype(source, out var prototype, targetMeta))
             return null;
+
         if (!TryComp<DnaComponent>(source, out var dnaComp))
             return null;
-        if (!TryComp<HumanoidAppearanceComponent>(source, out var targetHumanoidAppearance))
-            return null;
 
+        if (!TryComp<HumanoidProfileComponent>(source, out var targetHumanoidAppearance))
+            return null;
 
         newHumanoidData.EntityPrototype = prototype;
         newHumanoidData.MetaDataComponent = targetMeta;
-        newHumanoidData.HumanoidAppearanceComponent = _serialization.CreateCopy(targetHumanoidAppearance, notNullableOverride: true);
+
+        var builtProfile = new HumanoidCharacterProfile()
+            .WithName(targetMeta.EntityName)
+            .WithSpecies(targetHumanoidAppearance.Species)
+            .WithSex(targetHumanoidAppearance.Sex)
+            .WithGender(targetHumanoidAppearance.Gender) // ADT-Tweak
+            .WithAge(targetHumanoidAppearance.Age)
+            .WithCharacterAppearance(HumanoidCharacterAppearance.DefaultWithSpecies(targetHumanoidAppearance.Species, targetHumanoidAppearance.Sex));
+
+        newHumanoidData.Profile = builtProfile;
         if (dnaComp.DNA != null)
             newHumanoidData.DNA = dnaComp.DNA;
 
@@ -688,10 +731,11 @@ public sealed partial class PolymorphSystem : EntitySystem
         var newEntityUid = Spawn(newHumanoidData.EntityPrototype.ID, targetTransformComp.Coordinates);
         var newEntityUidTransformComp = Transform(newEntityUid);
 
-        if (TryComp(source, out MindShieldComponent? mindshieldComp)) // copy over mindshield status
+        _mindShield.GetMindshieldStatus(source, out var isMindshielded, out _);
+        if (isMindshielded)
         {
-            var copiedMindshieldComp = (Component) _serialization.CreateCopy(mindshieldComp, notNullableOverride: true);
-            EntityManager.AddComponent(newEntityUid, copiedMindshieldComp);
+            EnsureComp<MindShieldComponent>(newEntityUid);
+            _mindShield.RefreshMindshieldStatus(newEntityUid);
         }
         //ADT-tweak-start
         // if (TryComp<DetailExaminableComponent>(source, out var desc))
@@ -703,7 +747,6 @@ public sealed partial class PolymorphSystem : EntitySystem
         {
             var newDesc = EnsureComp<CharacterFlavorComponent>(newEntityUid);
             newDesc.FlavorText = flavor.FlavorText;
-            newDesc.OOCNotes = flavor.OOCNotes;
             newDesc.HeadshotUrl = flavor.HeadshotUrl;
         }
         //ADT-tweak-end
@@ -726,18 +769,30 @@ public sealed partial class PolymorphSystem : EntitySystem
 
         if (!TryComp<MetaDataComponent>(source, out var targetMeta))
             return null;
+
         if (!TryPrototype(source, out var prototype, targetMeta))
             return null;
+
         if (!TryComp<DnaComponent>(source, out var dnaComp))
             return null;
-        if (!TryComp<HumanoidAppearanceComponent>(source, out var targetHumanoidAppearance))
+
+        if (!TryComp<HumanoidProfileComponent>(source, out var targetHumanoidAppearance))
             return null;
 
         newHumanoidData.EntityPrototype = prototype;
         newHumanoidData.MetaDataComponent = targetMeta;
-        newHumanoidData.HumanoidAppearanceComponent = _serialization.CreateCopy(targetHumanoidAppearance, notNullableOverride: true);
+
+        newHumanoidData.Profile = new HumanoidCharacterProfile()
+            .WithName(targetMeta.EntityName)
+            .WithSpecies(targetHumanoidAppearance.Species)
+            .WithSex(targetHumanoidAppearance.Sex)
+            .WithGender(targetHumanoidAppearance.Gender) // ADT-Tweak
+            .WithAge(targetHumanoidAppearance.Age)
+            .WithCharacterAppearance(HumanoidCharacterAppearance.DefaultWithSpecies(targetHumanoidAppearance.Species, targetHumanoidAppearance.Sex));
+
         if (dnaComp.DNA != null)
             newHumanoidData.DNA = dnaComp.DNA;
+
         newHumanoidData.EntityUid = uid;
 
         return newHumanoidData;
@@ -751,7 +806,7 @@ public sealed partial class PolymorphSystem : EntitySystem
 
         newHumanoidData.EntityPrototype = data.EntityPrototype;
         newHumanoidData.MetaDataComponent = data.MetaDataComponent;
-        newHumanoidData.HumanoidAppearanceComponent = _serialization.CreateCopy(data.HumanoidAppearanceComponent, notNullableOverride: true);;
+        newHumanoidData.Profile = new HumanoidCharacterProfile(data.Profile);
         newHumanoidData.DNA = data.DNA;
         newHumanoidData.EntityUid = ent;
         _metaData.SetEntityName(ent, data.MetaDataComponent.EntityName);

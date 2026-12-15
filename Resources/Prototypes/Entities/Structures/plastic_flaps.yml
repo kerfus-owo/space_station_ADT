@@ -1,10 +1,14 @@
-- type: entity
+﻿- type: entity
   id: PlasticFlapsBase
   parent: BaseStructureDynamic
   abstract: true
   placement:
     mode: SnapgridCenter
   components:
+  - type: Anchorable
+    flags:
+    - Anchorable
+  - type: Rotatable
   - type: Sprite
     sprite: Structures/plastic_flaps.rsi
     state: plasticflaps
@@ -25,8 +29,9 @@
         layer:
         - MidImpassable
   - type: Damageable
-    damageContainer: StructuralInorganic
     damageModifierSet: Metallic
+  - type: Injurable
+    damageContainer: StructuralInorganic
   - type: Destructible
     thresholds:
     - trigger:
@@ -37,6 +42,8 @@
         acts: ["Destruction"]
   - type: StaticPrice
     price: 100
+  - type: StructureAligner
+  - type: StructureAlignerPylon
 
 - type: entity
   id: PlasticFlapsClear
@@ -80,14 +87,6 @@
   suffix: Airtight, Clear
   description: Heavy duty, slightly stronger, airtight plastic flaps. Definitely can't get past those. No way.
   components:
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 150
-      behaviors:
-      - !type:DoActsBehavior
-        acts: ["Destruction"]
   - type: Airtight
   - type: StaticPrice
     price: 100
@@ -99,14 +98,6 @@
   suffix: Airtight, Opaque
   description: Heavy duty, slightly stronger, airtight plastic flaps. Definitely can't get past those. No way.
   components:
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 150
-      behaviors:
-      - !type:DoActsBehavior
-        acts: ["Destruction"]
   - type: Airtight
   - type: StaticPrice
     price: 100

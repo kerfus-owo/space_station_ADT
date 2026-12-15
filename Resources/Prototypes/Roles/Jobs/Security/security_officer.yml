@@ -6,7 +6,13 @@
   requirements:
     - !type:DepartmentTimeRequirement
       department: Security
-      time: 54000 #15 hrs # ADT-RoleTime
+      time: 15h # ADT-Tweak
+    # ADT-Tweak start
+    - !type:TraitsRequirement
+      inverted: true
+      traits:
+      - Muted
+    # ADT-Tweak end
   # ADT Restrict Start
     - !type:SpeciesRequirement
       inverted: true
@@ -18,14 +24,14 @@
   startingGear: SecurityOfficerGear
   icon: "JobIconSecurityOfficer"
   supervisors: job-supervisors-hos
-  canBeAntag: false
   access:
   - Security
   - Brig
   - Maintenance
-  - Service
   - External
   - Cryogenics
+  - GenpopEnter
+  - GenpopLeave
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant ]
@@ -33,18 +39,19 @@
   - !type:AddComponentSpecial
     components:
       - type: SecurityStaff
+      - type: ADTTenCodeKnowledge
   # ADT-Tweak-End
 
 - type: startingGear
   id: SecurityOfficerGear
   equipment:
-    eyes: ClothingEyesGlassesSecurity
+    # eyes: ClothingEyesGlassesSecurity ADT-Tweak
     ears: ClothingHeadsetSecurity
-    pocket1: WeaponPistolMk58
+    pocket1: ADTSecVoucher #ADT-Tweak
   storage:
     back:
     - Flash
-    - MagazinePistol
+    # - MagazinePistol ADT-Tweak
 
 - type: chameleonOutfit
   id: SecurityOfficerChameleonOutfit

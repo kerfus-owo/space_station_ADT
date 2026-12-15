@@ -1,36 +1,38 @@
-using Content.Server.Actions;
+using System.Linq;
 using Content.Server.DoAfter;
-using Content.Server.Humanoid;
 using Content.Shared.ADT.MidroundCustomization;
 using Content.Shared.ADT.SpeechBarks;
-using Content.Shared.Corvax.TTS;
+using Content.Shared.ADT.TTS;
+using Content.Shared.Body;
+using Content.Shared.UserInterface;
 using Content.Shared.DoAfter;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Preferences;
-using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
-using System.Linq;
+using Content.Server.Actions;
+using Content.Server.Corvax.Sponsors;
+using Robust.Shared.Player;
 
 namespace Content.Server.ADT.MidroundCustomization;
 
-/// <summary>
-/// Allows humanoids to change their appearance mid-round.
-/// </summary>
-
-// TODO: Исправить проблему с генокрадом
-public sealed partial class MidroundCustomizationSystem : EntitySystem
+public sealed class MidroundCustomizationSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly DoAfterSystem _doAfterSystem = default!;
-    [Dependency] private readonly MarkingManager _markings = default!;
-    [Dependency] private readonly HumanoidAppearanceSystem _humanoid = default!;
-    [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
-    [Dependency] private readonly ActionsSystem _action = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private DoAfterSystem _doAfterSystem = default!;
+    [Dependency] private SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private ActionsSystem _action = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private SharedPointLightSystem _pointLight = default!;
+    [Dependency] private SponsorsManager _sponsors = default!;
+    [Dependency] private Content.Server.ADT.Sponsors.SponsorManager _adtSponsors = default!;
 
     public override void Initialize()
     {
@@ -39,404 +41,443 @@ public sealed partial class MidroundCustomizationSystem : EntitySystem
 
         Subs.BuiEvents<MidroundCustomizationComponent>(MidroundCustomizationUiKey.Key, subs =>
         {
-            subs.Event<MidroundCustomizationMarkingSelectMessage>(OnSlimeHairSelect);
-            subs.Event<MidroundCustomizationChangeColorMessage>(OnTrySlimeHairChangeColor);
-            subs.Event<MidroundCustomizationAddSlotMessage>(OnTrySlimeHairAddSlot);
-            subs.Event<MidroundCustomizationRemoveSlotMessage>(OnTrySlimeHairRemoveSlot);
-            subs.Event<MidroundCustomizationChangeVoiceMessage>(OnTrySlimeHairChangeVoice);
-            subs.Event<MidroundCustomizationChangeBarkProtoMessage>(OnTryChangeBarkProto);
-            subs.Event<MidroundCustomizationChangeBarkPitchMessage>(OnTryChangeBarkPitch);
-            subs.Event<MidroundCustomizationChangeBarkMinVarMessage>(OnTryChangeBarkMinVar);
-            subs.Event<MidroundCustomizationChangeBarkMaxVarMessage>(OnTryChangeBarkMaxVar);
+            subs.Event<BoundUIOpenedEvent>(OnUIOpened);
+            subs.Event<BoundUIClosedEvent>(OnUIClosed);
+            subs.Event<MidroundCustomizationSelectMessage>(OnMidroundCustomizationSelect);
+            subs.Event<MidroundCustomizationChangeVoiceMessage>(OnChangeVoice);
+            subs.Event<MidroundCustomizationChangeBarkMessage>(OnChangeBark);
+            subs.Event<MidroundCustomizationPointLightColorToggleMessage>(OnPointLightColorToggle);
         });
 
         SubscribeLocalEvent<MidroundCustomizationComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<MidroundCustomizationComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<MidroundCustomizationComponent, MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<MidroundCustomizationComponent, MidroundCustomizationSelectDoAfterEvent>(OnSelectSlotDoAfter);
+        SubscribeLocalEvent<MidroundCustomizationComponent, MidroundCustomizationChangeVoiceDoAfterEvent>(OnChangeVoiceDoAfter);
+        SubscribeLocalEvent<MidroundCustomizationComponent, MidroundCustomizationChangeBarkDoAfterEvent>(OnChangeBarkDoAfter);
 
-        SubscribeLocalEvent<MidroundCustomizationComponent, SlimeHairSelectDoAfterEvent>(OnSelectSlotDoAfter);
-        SubscribeLocalEvent<MidroundCustomizationComponent, SlimeHairChangeColorDoAfterEvent>(OnChangeColorDoAfter);
-        SubscribeLocalEvent<MidroundCustomizationComponent, SlimeHairRemoveSlotDoAfterEvent>(OnRemoveSlotDoAfter);
-        SubscribeLocalEvent<MidroundCustomizationComponent, SlimeHairAddSlotDoAfterEvent>(OnAddSlotDoAfter);
-        SubscribeLocalEvent<MidroundCustomizationComponent, SlimeHairChangeVoiceDoAfterEvent>(OnChangeVoiceDoAfter);
-        SubscribeLocalEvent<MidroundCustomizationComponent, SlimeHairChangeBarkProtoDoAfterEvent>(OnChangeBarkProtoDoAfter);
-        SubscribeLocalEvent<MidroundCustomizationComponent, SlimeHairChangeBarkPitchDoAfterEvent>(OnChangeBarkPitchDoAfter);
-        SubscribeLocalEvent<MidroundCustomizationComponent, SlimeHairChangeBarkMinVarDoAfterEvent>(OnChangeBarkMinVarDoAfter);
-        SubscribeLocalEvent<MidroundCustomizationComponent, SlimeHairChangeBarkMaxVarDoAfterEvent>(OnChangeBarkMaxVarDoAfter);
-
-        InitializeAbilities();
-
+        SubscribeLocalEvent<MidroundCustomizationComponent, MidroundCustomizationActionEvent>(OnMidroundCustomizationAction);
     }
 
     private void OnOpenUIAttempt(EntityUid uid, MidroundCustomizationComponent mirror, ActivatableUIOpenAttemptEvent args)
     {
-        if (!HasComp<HumanoidAppearanceComponent>(uid))
+        if (!HasComp<VisualBodyComponent>(uid))
             args.Cancel();
     }
 
-    private void OnSlimeHairSelect(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationMarkingSelectMessage message)
+    private void OnMidroundCustomizationAction(EntityUid uid, MidroundCustomizationComponent comp, MidroundCustomizationActionEvent args)
     {
-        _doAfterSystem.Cancel(component.DoAfter);
-        component.DoAfter = null;
+        if (args.Handled)
+            return;
 
-        var doAfter = new SlimeHairSelectDoAfterEvent()
+        if (!TryComp<ActorComponent>(uid, out var actor))
+            return;
+
+        _uiSystem.TryOpenUi(uid, MidroundCustomizationUiKey.Key, actor.Owner);
+        UpdateInterface(uid, comp);
+        args.Handled = true;
+    }
+
+    private void OnMidroundCustomizationSelect(Entity<MidroundCustomizationComponent> ent, ref MidroundCustomizationSelectMessage args)
+    {
+        if (ent.Comp.Target is not { } target)
+            return;
+
+        _doAfterSystem.Cancel(ent.Comp.DoAfter);
+        ent.Comp.DoAfter = null;
+
+        var doAfter = new MidroundCustomizationSelectDoAfterEvent()
         {
-            Category = message.Category,
-            Slot = message.Slot,
-            Marking = message.Marking,
+            Markings = args.Markings,
         };
 
-        _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, component.SelectSlotTime, doAfter, uid, target: uid, used: uid)
+        _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, args.Actor, ent.Comp.SelectSlotTime, doAfter, ent, target: target, used: ent)
         {
             DistanceThreshold = SharedInteractionSystem.InteractionRange,
             BreakOnDamage = true,
-        }, out var doAfterId);
-
-        component.DoAfter = doAfterId;
+            BreakOnMove = false,
+            NeedHand = true,
+        },
+            out ent.Comp.DoAfter);
     }
 
-    private void OnSelectSlotDoAfter(EntityUid uid, MidroundCustomizationComponent component, SlimeHairSelectDoAfterEvent args)
+    private void OnSelectSlotDoAfter(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationSelectDoAfterEvent args)
     {
+        component.DoAfter = null;
+
         if (args.Handled || args.Target == null || args.Cancelled)
             return;
 
-        if (!TryComp<HumanoidAppearanceComponent>(uid, out var humanoid))
+        if (component.Target != args.Target)
             return;
 
-        Color defaultColor;
-        if (component.DefaultSkinColoring)
+        _visualBody.ApplyMarkings(args.Target.Value, args.Markings);
+        _audio.PlayPvs(component.ChangeHairSound, uid);
+        UpdatePointLightColor(uid, component);
+        UpdateInterface(uid, component);
+    }
+
+    private void OnChangeVoice(Entity<MidroundCustomizationComponent> ent, ref MidroundCustomizationChangeVoiceMessage args)
+    {
+        if (!HasComp<TTSComponent>(ent))
+            return;
+
+        if (!_proto.TryIndex<TTSVoicePrototype>(args.Voice, out var proto))
+            return;
+
+        if (!CanUseVoice(args.Actor, proto))
+            return;
+
+        var doAfter = new MidroundCustomizationChangeVoiceDoAfterEvent()
         {
-            defaultColor = humanoid.SkinColor;
+            Voice = args.Voice,
+        };
+
+        StartVoiceDoAfter(ent, doAfter);
+    }
+
+    private void OnChangeVoiceDoAfter(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationChangeVoiceDoAfterEvent args)
+    {
+        component.DoAfter = null;
+
+        if (args.Handled || args.Cancelled)
+            return;
+
+        if (!TryComp<TTSComponent>(uid, out var tts) || !TryComp<HumanoidProfileComponent>(uid, out var humanoid))
+            return;
+
+        if (!_proto.TryIndex<TTSVoicePrototype>(args.Voice, out var proto))
+            return;
+
+        if (!HumanoidCharacterProfile.CanHaveVoice(proto, humanoid.Sex, humanoid.Species))
+            return;
+
+        if (!CanUseVoice(args.User, proto))
+            return;
+
+        tts.VoicePrototypeId = args.Voice;
+
+        PlayVoiceChangeSound(uid, component);
+        UpdateInterface(uid, component);
+    }
+
+    private bool CanUseVoice(EntityUid player, TTSVoicePrototype voice)
+    {
+        if (!voice.SponsorOnly)
+            return true;
+
+        if (!TryComp<ActorComponent>(player, out var actor))
+            return false;
+
+        if (_adtSponsors.IsTtsVoiceAllowed(actor.PlayerSession, voice.ID))
+            return true;
+
+        if (!_sponsors.TryGetInfo(actor.PlayerSession.UserId, out var sponsor))
+            return false;
+
+        return sponsor.AllowedMarkings.Contains(voice.ID);
+    }
+
+    private void OnChangeBark(Entity<MidroundCustomizationComponent> ent, ref MidroundCustomizationChangeBarkMessage args)
+    {
+        if (!HasComp<SpeechBarksComponent>(ent))
+            return;
+
+        var doAfter = new MidroundCustomizationChangeBarkDoAfterEvent()
+        {
+            Proto = args.Proto,
+            Pitch = args.Pitch,
+            MinVar = args.MinVar,
+            MaxVar = args.MaxVar,
+        };
+
+        StartVoiceDoAfter(ent, doAfter);
+    }
+
+    private void OnChangeBarkDoAfter(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationChangeBarkDoAfterEvent args)
+    {
+        component.DoAfter = null;
+
+        if (args.Handled || args.Cancelled)
+            return;
+
+        if (!TryComp<SpeechBarksComponent>(uid, out var barks))
+            return;
+
+        if (!_proto.TryIndex<BarkPrototype>(args.Proto, out var barkProto))
+            return;
+
+        var data = barks.Data.WithProto(args.Proto);
+        data.Pitch = args.Pitch;
+        data.MinVar = args.MinVar;
+        data.MaxVar = args.MaxVar;
+        data.Sound = barkProto.Sound;
+        barks.Data = data;
+
+        PlayVoiceChangeSound(uid, component);
+        UpdateInterface(uid, component);
+    }
+
+    private void StartVoiceDoAfter(Entity<MidroundCustomizationComponent> ent, DoAfterEvent doAfter)
+    {
+        _doAfterSystem.Cancel(ent.Comp.DoAfter);
+        ent.Comp.DoAfter = null;
+
+        _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, ent, ent.Comp.ChangeVoiceTime, doAfter, ent, target: ent, used: ent)
+        {
+            DistanceThreshold = SharedInteractionSystem.InteractionRange,
+            BreakOnDamage = true,
+            BreakOnMove = false,
+        },
+            out ent.Comp.DoAfter);
+    }
+
+    private void PlayVoiceChangeSound(EntityUid uid, MidroundCustomizationComponent component)
+    {
+        if (!component.PlaySoundForVoiceChange)
+            return;
+
+        _audio.PlayPvs(component.ChangeHairSound, uid);
+    }
+
+    private void OnPointLightColorToggle(Entity<MidroundCustomizationComponent> ent, ref MidroundCustomizationPointLightColorToggleMessage args)
+    {
+        if (!ent.Comp.PointLightColor || ent.Comp.PointLightColorEnabled == args.Enabled)
+            return;
+
+        if (args.Enabled)
+        {
+            if (_pointLight.TryGetLight(ent, out var light))
+                ent.Comp.OriginalPointLightColor = light.Color;
+
+            ent.Comp.PointLightColorEnabled = true;
+            UpdatePointLightColor(ent, ent.Comp);
         }
         else
         {
-            defaultColor = Color.White;
-            if (humanoid.MarkingSet.TryGetCategory(args.Category, out var markingsList) && args.Slot < markingsList.Count)
-            {
-                var current = markingsList[args.Slot];
-                if (current.MarkingColors.Count > 0)
-                {
-                    defaultColor = current.MarkingColors[0];
-                }
-            }
+            _pointLight.SetColor(ent, ent.Comp.OriginalPointLightColor);
+            ent.Comp.PointLightColorEnabled = false;
         }
 
-        _audio.PlayPvs(component.ChangeMarkingSound, uid);
-        _humanoid.SetMarkingId(uid, args.Category, args.Slot, args.Marking, force: false, defaultColor: defaultColor);
-        UpdateInterface(uid, component);
+        Dirty(ent);
+        UpdateInterface(ent, ent.Comp);
     }
 
-    private void OnTrySlimeHairChangeColor(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationChangeColorMessage message)
+    private void UpdatePointLightColor(EntityUid uid, MidroundCustomizationComponent component)
     {
-        _doAfterSystem.Cancel(component.DoAfter);
-        component.DoAfter = null;
+        if (!component.PointLightColorEnabled)
+            return;
 
-        var doAfter = new SlimeHairChangeColorDoAfterEvent()
+        if (!TryGetLayerColor(uid, component.PointLightLayer, out var color))
         {
-            Category = message.Category,
-            Slot = message.Slot,
-            Colors = message.Colors,
-        };
+            _pointLight.SetColor(uid, component.OriginalPointLightColor);
+            return;
+        }
 
-        _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, component.ChangeSlotTime, doAfter, uid, target: uid, used: uid)
-        {
-            BreakOnDamage = true,
-        }, out var doAfterId);
-
-        component.DoAfter = doAfterId;
+        _pointLight.SetColor(uid, color);
     }
 
-    private void OnChangeColorDoAfter(EntityUid uid, MidroundCustomizationComponent component, SlimeHairChangeColorDoAfterEvent args)
+    private bool TryGetLayerColor(EntityUid uid, HumanoidVisualLayers layer, out Color color)
     {
-        if (args.Handled || args.Target == null || args.Cancelled)
-            return;
+        color = default;
 
-        _humanoid.SetMarkingColor(uid, args.Category, args.Slot, args.Colors, force: false);
+        if (!_visualBody.TryGatherMarkingsData(uid, new HashSet<HumanoidVisualLayers> { layer }, out _, out _, out var applied))
+            return false;
 
-        // using this makes the UI feel like total ass
-        // que
-        // UpdateInterface(uid, component.Target, message.Session);
+        foreach (var (_, layers) in applied)
+        {
+            if (!layers.TryGetValue(layer, out var markings) || markings.Count == 0)
+                continue;
+
+            if (markings[0].MarkingColors.Count == 0)
+                continue;
+
+            color = markings[0].MarkingColors[0];
+            return true;
+        }
+
+        return false;
     }
 
-    private void OnTrySlimeHairRemoveSlot(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationRemoveSlotMessage message)
+    private void OnMobStateChanged(Entity<MidroundCustomizationComponent> ent, ref MobStateChangedEvent args)
     {
-        _doAfterSystem.Cancel(component.DoAfter);
-        component.DoAfter = null;
+        if (ent.Comp.ChangeSlotOnState.Count == 0)
+            return;
 
-        var doAfter = new SlimeHairRemoveSlotDoAfterEvent()
+        var oldState = args.OldMobState;
+        var newState = args.NewMobState;
+
+        var wasManaged = ent.Comp.ChangeSlotOnState.Any(entry => entry.State == oldState);
+        var isManaged = ent.Comp.ChangeSlotOnState.Any(entry => entry.State == newState);
+
+        if (isManaged)
         {
-            Category = message.Category,
-            Slot = message.Slot,
-        };
+            if (!wasManaged)
+                RecordOriginalMarkings(ent, ent.Comp);
 
-        _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, component.RemoveSlotTime, doAfter, uid, target: uid, used: uid)
-        {
-            DistanceThreshold = SharedInteractionSystem.InteractionRange,
-            BreakOnDamage = true,
-        }, out var doAfterId);
+            ApplyStateMarkings(ent, ent.Comp, newState);
+            return;
+        }
 
-        component.DoAfter = doAfterId;
+        if (wasManaged)
+            RestoreOriginalMarkings(ent, ent.Comp);
     }
 
-    private void OnRemoveSlotDoAfter(EntityUid uid, MidroundCustomizationComponent component, SlimeHairRemoveSlotDoAfterEvent args)
+    private void RecordOriginalMarkings(EntityUid uid, MidroundCustomizationComponent component)
     {
-        if (args.Handled || args.Target == null || args.Cancelled)
+        component.OriginalMarkings.Clear();
+
+        if (!_visualBody.TryGatherMarkingsData(uid, null, out _, out _, out var applied))
             return;
 
-        _humanoid.RemoveMarking(uid, args.Category, args.Slot);
+        foreach (var entry in component.ChangeSlotOnState)
+        {
+            if (!applied.TryGetValue(entry.Organ, out var layers) || !layers.TryGetValue(entry.Layer, out var markings))
+                continue;
 
-        _audio.PlayPvs(component.ChangeMarkingSound, uid);
-        UpdateInterface(uid, component);
+            component.OriginalMarkings[(entry.Organ, entry.Layer)] = markings.Select(marking => new Marking(marking.MarkingId, marking.MarkingColors.ToList())).ToList();
+        }
     }
 
-    private void OnTrySlimeHairAddSlot(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationAddSlotMessage message)
+    private void ApplyStateMarkings(EntityUid uid, MidroundCustomizationComponent component, MobState state)
     {
-        _doAfterSystem.Cancel(component.DoAfter);
-        component.DoAfter = null;
+        var toApply = new Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>>();
 
-        var doAfter = new SlimeHairAddSlotDoAfterEvent()
+        foreach (var entry in component.ChangeSlotOnState)
         {
-            Category = message.Category,
-        };
+            if (entry.State != state)
+                continue;
 
-        _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, message.Actor, component.AddSlotTime, doAfter, uid, target: uid, used: uid)
-        {
-            BreakOnDamage = true,
-        }, out var doAfterId);
+            if (!_proto.HasIndex<MarkingPrototype>(entry.Marking))
+            {
+                Log.Warning($"MidroundCustomization: маркировки {entry.Marking} не существует, слот не подменён.");
+                continue;
+            }
 
-        component.DoAfter = doAfterId;
+            if (!toApply.TryGetValue(entry.Organ, out var layers))
+            {
+                layers = new Dictionary<HumanoidVisualLayers, List<Marking>>();
+                toApply[entry.Organ] = layers;
+            }
+
+            if (!layers.TryGetValue(entry.Layer, out var markings))
+            {
+                markings = BuildLayerMarkings(component, entry);
+                layers[entry.Layer] = markings;
+            }
+
+            var colors = new List<Color> { Color.White };
+            if (entry.Colors.Count > 0)
+                colors = entry.Colors.ToList();
+
+            var replacement = new Marking(entry.Marking, colors);
+
+            if (entry.Slot < markings.Count)
+                markings[entry.Slot] = replacement;
+            else
+                markings.Add(replacement);
+        }
+
+        if (toApply.Count == 0)
+            return;
+
+        _visualBody.ApplyMarkings(uid, toApply);
+        UpdatePointLightColor(uid, component);
     }
 
-    private void OnAddSlotDoAfter(EntityUid uid, MidroundCustomizationComponent component, SlimeHairAddSlotDoAfterEvent args)
+    private static List<Marking> BuildLayerMarkings(MidroundCustomizationComponent component, ChangeSlotOnStateEntry entry)
     {
-        if (args.Handled || args.Target == null || args.Cancelled || !TryComp(uid, out HumanoidAppearanceComponent? humanoid))
-            return;
+        if (!component.OriginalMarkings.TryGetValue((entry.Organ, entry.Layer), out var original))
+            return new List<Marking>();
 
-        var marking = _markings.MarkingsByCategoryAndSpecies(args.Category, humanoid.Species).Keys.FirstOrDefault();
-
-        if (string.IsNullOrEmpty(marking))
-            return;
-
-        Color color = component.DefaultSkinColoring ? humanoid.SkinColor : Color.White;
-
-        _audio.PlayPvs(component.ChangeMarkingSound, uid);
-        _humanoid.AddMarking(uid, marking, color);
-        UpdateInterface(uid, component);
+        return original.Select(marking => new Marking(marking.MarkingId, marking.MarkingColors.ToList())).ToList();
     }
 
-    private void OnTrySlimeHairChangeVoice(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationChangeVoiceMessage message)
+    private void RestoreOriginalMarkings(EntityUid uid, MidroundCustomizationComponent component)
     {
-        _doAfterSystem.Cancel(component.DoAfter);
-        component.DoAfter = null;
+        if (component.OriginalMarkings.Count == 0)
+            return;
 
-        var doAfter = new SlimeHairChangeVoiceDoAfterEvent()
+        var toApply = new Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>>();
+
+        foreach (var ((organ, layer), markings) in component.OriginalMarkings)
         {
-            Voice = message.TTS,
-        };
+            if (!toApply.TryGetValue(organ, out var layers))
+            {
+                layers = new Dictionary<HumanoidVisualLayers, List<Marking>>();
+                toApply[organ] = layers;
+            }
 
-        _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, component.ChangeVoiceTime, doAfter, uid, target: uid, used: uid)
-        {
-            DistanceThreshold = SharedInteractionSystem.InteractionRange,
-            BreakOnDamage = true,
-        }, out var doAfterId);
+            layers[layer] = markings.Select(marking => new Marking(marking.MarkingId, marking.MarkingColors.ToList())).ToList();
+        }
 
-        component.DoAfter = doAfterId;
-    }
+        component.OriginalMarkings.Clear();
 
-    private void OnChangeVoiceDoAfter(EntityUid uid, MidroundCustomizationComponent component, SlimeHairChangeVoiceDoAfterEvent args)
-    {
-        if (args.Handled || args.Target == null || args.Cancelled)
-            return;
-
-        if (!TryComp<HumanoidAppearanceComponent>(args.Target.Value, out var humanoid))
-            return;
-
-        if (!_proto.TryIndex<TTSVoicePrototype>(args.Voice, out var proto) || !HumanoidCharacterProfile.CanHaveVoice(proto, humanoid.Sex, humanoid.Species))
-            return;
-
-        if (component.PlaySoundForVoiceChange)
-            _audio.PlayPvs(component.ChangeMarkingSound, uid);
-        _humanoid.SetTTSVoice(args.Target.Value, args.Voice, humanoid);
-
-        UpdateInterface(uid, component);
-    }
-
-    private void OnTryChangeBarkProto(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationChangeBarkProtoMessage message)
-    {
-        _doAfterSystem.Cancel(component.DoAfter);
-        component.DoAfter = null;
-
-        var doAfter = new SlimeHairChangeBarkProtoDoAfterEvent()
-        {
-            Proto = message.Proto,
-        };
-
-        _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, component.ChangeVoiceTime, doAfter, uid, target: uid, used: uid)
-        {
-            DistanceThreshold = SharedInteractionSystem.InteractionRange,
-            BreakOnDamage = true,
-        }, out var doAfterId);
-
-        component.DoAfter = doAfterId;
-    }
-
-    private void OnChangeBarkProtoDoAfter(EntityUid uid, MidroundCustomizationComponent component, SlimeHairChangeBarkProtoDoAfterEvent args)
-    {
-        if (args.Handled || args.Target == null || args.Cancelled)
-            return;
-
-        if (!TryComp<HumanoidAppearanceComponent>(args.Target.Value, out var humanoid))
-            return;
-
-        if (!_proto.TryIndex<BarkPrototype>(args.Proto, out _))
-            return;
-
-        if (component.PlaySoundForVoiceChange)
-            _audio.PlayPvs(component.ChangeMarkingSound, uid);
-        var newData = humanoid.Bark.WithProto(args.Proto);
-        _humanoid.SetBarkData(args.Target.Value, newData, humanoid);
-
-        UpdateInterface(uid, component);
-    }
-
-    private void OnTryChangeBarkPitch(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationChangeBarkPitchMessage message)
-    {
-        _doAfterSystem.Cancel(component.DoAfter);
-        component.DoAfter = null;
-
-        var doAfter = new SlimeHairChangeBarkPitchDoAfterEvent()
-        {
-            Pitch = message.Pitch,
-        };
-
-        _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, component.ChangeVoiceTime, doAfter, uid, target: uid, used: uid)
-        {
-            DistanceThreshold = SharedInteractionSystem.InteractionRange,
-            BreakOnDamage = true,
-        }, out var doAfterId);
-
-        component.DoAfter = doAfterId;
-    }
-
-    private void OnChangeBarkPitchDoAfter(EntityUid uid, MidroundCustomizationComponent component, SlimeHairChangeBarkPitchDoAfterEvent args)
-    {
-        if (args.Handled || args.Target == null || args.Cancelled)
-            return;
-
-        if (!TryComp<HumanoidAppearanceComponent>(args.Target.Value, out var humanoid))
-            return;
-
-        if (component.PlaySoundForVoiceChange)
-            _audio.PlayPvs(component.ChangeMarkingSound, uid);
-        var newData = humanoid.Bark.WithPitch(args.Pitch);
-        _humanoid.SetBarkData(args.Target.Value, newData, humanoid);
-
-        UpdateInterface(uid, component);
-    }
-
-    private void OnTryChangeBarkMinVar(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationChangeBarkMinVarMessage message)
-    {
-        _doAfterSystem.Cancel(component.DoAfter);
-        component.DoAfter = null;
-
-        var doAfter = new SlimeHairChangeBarkMinVarDoAfterEvent()
-        {
-            MinVar = message.MinVar,
-        };
-
-        _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, component.ChangeVoiceTime, doAfter, uid, target: uid, used: uid)
-        {
-            DistanceThreshold = SharedInteractionSystem.InteractionRange,
-            BreakOnDamage = true,
-        }, out var doAfterId);
-
-        component.DoAfter = doAfterId;
-    }
-
-    private void OnChangeBarkMinVarDoAfter(EntityUid uid, MidroundCustomizationComponent component, SlimeHairChangeBarkMinVarDoAfterEvent args)
-    {
-        if (args.Handled || args.Target == null || args.Cancelled)
-            return;
-
-        if (!TryComp<HumanoidAppearanceComponent>(args.Target.Value, out var humanoid))
-            return;
-
-        if (component.PlaySoundForVoiceChange)
-            _audio.PlayPvs(component.ChangeMarkingSound, uid);
-        var newData = humanoid.Bark.WithMinVar(args.MinVar);
-        _humanoid.SetBarkData(args.Target.Value, newData, humanoid);
-
-        UpdateInterface(uid, component);
-    }
-
-    private void OnTryChangeBarkMaxVar(EntityUid uid, MidroundCustomizationComponent component, MidroundCustomizationChangeBarkMaxVarMessage message)
-    {
-        _doAfterSystem.Cancel(component.DoAfter);
-        component.DoAfter = null;
-
-        var doAfter = new SlimeHairChangeBarkMaxVarDoAfterEvent()
-        {
-            MaxVar = message.MaxVar,
-        };
-
-        _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, component.ChangeVoiceTime, doAfter, uid, target: uid, used: uid)
-        {
-            DistanceThreshold = SharedInteractionSystem.InteractionRange,
-            BreakOnDamage = true,
-        }, out var doAfterId);
-
-        component.DoAfter = doAfterId;
-    }
-
-    private void OnChangeBarkMaxVarDoAfter(EntityUid uid, MidroundCustomizationComponent component, SlimeHairChangeBarkMaxVarDoAfterEvent args)
-    {
-        if (args.Handled || args.Target == null || args.Cancelled)
-            return;
-
-        if (!TryComp<HumanoidAppearanceComponent>(args.Target.Value, out var humanoid))
-            return;
-
-        if (component.PlaySoundForVoiceChange)
-            _audio.PlayPvs(component.ChangeMarkingSound, uid);
-        var newData = humanoid.Bark.WithMaxVar(args.MaxVar);
-        _humanoid.SetBarkData(args.Target.Value, newData, humanoid);
-
-        UpdateInterface(uid, component);
+        _visualBody.ApplyMarkings(uid, toApply);
+        UpdatePointLightColor(uid, component);
     }
 
     private void UpdateInterface(EntityUid uid, MidroundCustomizationComponent component)
     {
-        if (!TryComp<HumanoidAppearanceComponent>(uid, out var humanoid))
+        if (!_visualBody.TryGatherMarkingsData(uid, component.AllowedLayers, out var profiles, out var markings, out var applied))
             return;
 
-        var markingDict = new Dictionary<MarkingCategories, List<Marking>>();
-        var slotsDict = new Dictionary<MarkingCategories, int>();
-        foreach (var category in component.CustomizableCategories)
-        {
-            markingDict[category] = new();
-            slotsDict[category] = humanoid.MarkingSet.PointsLeft(category);
+        var filteredMarkings = FilterMarkingData(markings, component.AllowedLayers);
+        var filteredProfiles = FilterProfiles(profiles, filteredMarkings.Keys);
+        var filteredApplied = FilterAppliedMarkings(applied, filteredMarkings.Keys);
 
-            if (humanoid.MarkingSet.TryGetCategory(category, out var markings))
-                markingDict[category] = markings.ToList();
+        var state = new MidroundCustomizationUiState(filteredProfiles, filteredMarkings, filteredApplied)
+        {
+            PointLightColor = component.PointLightColor,
+            PointLightColorEnabled = component.PointLightColorEnabled,
+        };
+
+        if (TryComp<HumanoidProfileComponent>(uid, out var humanoid))
+        {
+            state.Species = humanoid.Species;
+            state.Sex = humanoid.Sex;
         }
 
-        var state = new MidroundCustomizationUiState(
-            humanoid.Species,
-            humanoid.Sex,
-            true,
-            humanoid.Voice,
-            humanoid.Bark.Proto,
-            humanoid.Bark.Pitch,
-            humanoid.Bark.MinVar,
-            humanoid.Bark.MaxVar,
-            markingDict,
-            slotsDict);
+        if (TryComp<TTSComponent>(uid, out var tts))
+            state.Voice = tts.VoicePrototypeId?.Id;
 
+        if (TryComp<SpeechBarksComponent>(uid, out var barks))
+        {
+            state.BarkProto = barks.Data.Proto;
+            state.BarkPitch = barks.Data.Pitch;
+            state.BarkMinVar = barks.Data.MinVar;
+            state.BarkMaxVar = barks.Data.MaxVar;
+        }
+
+        component.Target = uid;
         _uiSystem.SetUiState(uid, MidroundCustomizationUiKey.Key, state);
+    }
+
+    private void OnUIOpened(Entity<MidroundCustomizationComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        UpdateInterface(ent.Owner, ent.Comp);
+    }
+
+    private void OnUIClosed(Entity<MidroundCustomizationComponent> ent, ref BoundUIClosedEvent args)
+    {
+        ent.Comp.Target = null;
     }
 
     private void OnMapInit(EntityUid uid, MidroundCustomizationComponent component, MapInitEvent args)
     {
         _action.AddAction(uid, ref component.ActionEntity, component.Action);
+
+        if (component.ChangeSlotOnState.Count == 0)
+            return;
+
+        if (!TryComp<MobStateComponent>(uid, out var mobState))
+            return;
+
+        if (!component.ChangeSlotOnState.Any(entry => entry.State == mobState.CurrentState))
+            return;
+
+        RecordOriginalMarkings(uid, component);
+        ApplyStateMarkings(uid, component, mobState.CurrentState);
     }
 
     private void OnShutdown(EntityUid uid, MidroundCustomizationComponent component, ComponentShutdown args)
@@ -444,4 +485,45 @@ public sealed partial class MidroundCustomizationSystem : EntitySystem
         _action.RemoveAction(uid, component.ActionEntity);
     }
 
+    private static Dictionary<ProtoId<OrganCategoryPrototype>, OrganMarkingData> FilterMarkingData(
+        Dictionary<ProtoId<OrganCategoryPrototype>, OrganMarkingData> markings,
+        HashSet<HumanoidVisualLayers> allowedLayers)
+    {
+        var filtered = new Dictionary<ProtoId<OrganCategoryPrototype>, OrganMarkingData>();
+
+        foreach (var (organ, data) in markings)
+        {
+            var layers = data.Layers.Where(allowedLayers.Contains).ToHashSet();
+            if (layers.Count == 0)
+                continue;
+
+            filtered[organ] = new OrganMarkingData
+            {
+                Group = data.Group,
+                Layers = layers,
+            };
+        }
+
+        return filtered;
+    }
+
+    private static Dictionary<ProtoId<OrganCategoryPrototype>, OrganProfileData> FilterProfiles(
+        Dictionary<ProtoId<OrganCategoryPrototype>, OrganProfileData> profiles,
+        IEnumerable<ProtoId<OrganCategoryPrototype>> organs)
+    {
+        var organSet = organs.ToHashSet();
+        return profiles
+            .Where(pair => organSet.Contains(pair.Key))
+            .ToDictionary();
+    }
+
+    private static Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>> FilterAppliedMarkings(
+        Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>> applied,
+        IEnumerable<ProtoId<OrganCategoryPrototype>> organs)
+    {
+        var organSet = organs.ToHashSet();
+        return applied
+            .Where(pair => organSet.Contains(pair.Key))
+            .ToDictionary(pair => pair.Key, pair => pair.Value);
+    }
 }

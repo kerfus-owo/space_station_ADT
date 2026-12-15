@@ -28,11 +28,11 @@ public sealed class RPDMenuBoundUserInterface : BoundUserInterface
             ["Devices"] = ("rpd-component-Devices", new SpriteSpecifier.Texture(new ResPath("/Textures/ADT/Interface/Radial/RPD/Devices.png"))),
         };
 
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly ISharedPlayerManager _playerManager = default!;
-    [Dependency] private readonly IInputManager _inputManager = default!; // ADT Radial menu settings
-    [Dependency] private readonly IClyde _displayManager = default!; // ADT Radial menu settings
-    [Dependency] private readonly IConfigurationManager _cfg = default!; // ADT Radial menu settings
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private ISharedPlayerManager _playerManager = default!;
+    [Dependency] private IInputManager _inputManager = default!; // ADT Radial menu settings
+    [Dependency] private IClyde _displayManager = default!; // ADT Radial menu settings
+    [Dependency] private IConfigurationManager _cfg = default!; // ADT Radial menu settings
 
     private SimpleRadialMenu? _menu;
 
@@ -63,10 +63,10 @@ public sealed class RPDMenuBoundUserInterface : BoundUserInterface
         // ADT Radial menu settings end
     }
 
-    private IEnumerable<RadialMenuOption> ConvertToButtons(HashSet<ProtoId<RPDPrototype>> prototypes)
+    private IEnumerable<RadialMenuOptionBase> ConvertToButtons(HashSet<ProtoId<RPDPrototype>> prototypes)
     {
-        Dictionary<string, List<RadialMenuActionOption>> buttonsByCategory = new();
-        ValueList<RadialMenuActionOption> topLevelActions = new();
+        Dictionary<string, List<RadialMenuActionOptionBase>> buttonsByCategory = new();
+        ValueList<RadialMenuActionOptionBase> topLevelActions = new();
 
         foreach (var protoId in prototypes)
         {
@@ -75,7 +75,7 @@ public sealed class RPDMenuBoundUserInterface : BoundUserInterface
             {
                 var topLevelActionOption = new RadialMenuActionOption<RPDPrototype>(HandleMenuOptionClick, prototype)
                 {
-                    Sprite = prototype.Sprite,
+                    IconSpecifier = RadialMenuIconSpecifier.With(prototype.Sprite),
                     ToolTip = GetTooltip(prototype)
                 };
                 topLevelActions.Add(topLevelActionOption);
@@ -87,26 +87,26 @@ public sealed class RPDMenuBoundUserInterface : BoundUserInterface
 
             if (!buttonsByCategory.TryGetValue(prototype.Category, out var list))
             {
-                list = new List<RadialMenuActionOption>();
+                list = new List<RadialMenuActionOptionBase>();
                 buttonsByCategory.Add(prototype.Category, list);
             }
 
             var actionOption = new RadialMenuActionOption<RPDPrototype>(HandleMenuOptionClick, prototype)
             {
-                Sprite = prototype.Sprite,
+                IconSpecifier = RadialMenuIconSpecifier.With(prototype.Sprite),
                 ToolTip = GetTooltip(prototype)
             };
             list.Add(actionOption);
         }
 
-        var models = new RadialMenuOption[buttonsByCategory.Count + topLevelActions.Count];
+        var models = new RadialMenuOptionBase[buttonsByCategory.Count + topLevelActions.Count];
         var i = 0;
         foreach (var (key, list) in buttonsByCategory)
         {
             var groupInfo = PrototypesGroupingInfo[key];
             models[i] = new RadialMenuNestedLayerOption(list)
             {
-                Sprite = groupInfo.Sprite,
+                IconSpecifier = RadialMenuIconSpecifier.With(groupInfo.Sprite),
                 ToolTip = Loc.GetString(groupInfo.Tooltip)
             };
             i++;
@@ -138,7 +138,7 @@ public sealed class RPDMenuBoundUserInterface : BoundUserInterface
             var name = Loc.GetString(proto.SetName);
 
             if (proto.Prototype != null &&
-                _prototypeManager.TryIndex(proto.Prototype, out var entProto, logError: false))
+                _prototypeManager.TryIndex(proto.Prototype, out var entProto))
                 name = entProto.Name;
 
             msg = Loc.GetString("rpd-component-change-build-mode", ("name", name));
@@ -155,9 +155,9 @@ public sealed class RPDMenuBoundUserInterface : BoundUserInterface
 
         if (proto.Mode is RpdMode.ConstructObject
             && proto.Prototype != null
-            && _prototypeManager.TryIndex(proto.Prototype, out var entProto, logError: false))
+            && _prototypeManager.TryIndex(proto.Prototype, out var entProto))
         {
-            tooltip = Loc.GetString(entProto.Name);
+            tooltip = entProto.Name;
         }
         else
         {

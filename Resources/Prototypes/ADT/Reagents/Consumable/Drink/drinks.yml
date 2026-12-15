@@ -10,13 +10,14 @@
   color: "#FF2B2B"
   recognizable: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 5
       - !type:AdjustTemperature
         conditions:
-        - !type:Temperature
+        - !type:TemperatureCondition
           min: 290 #дает легкую прохладу
         amount: -2500
   metamorphicSprite:
@@ -36,13 +37,14 @@
   color: "#edccab"
   recognizable: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 2
       - !type:AdjustTemperature
         conditions:
-        - !type:Temperature
+        - !type:TemperatureCondition
           max: 320 #слегка согревает
         amount: 2500
   metamorphicSprite:
@@ -55,23 +57,28 @@
 - type: reagent
   id: ADTHungoverAngel
   name: hungover-angel-name
-  parent: ADTSummerShade
+  parent: BaseDrink
   desc: hungover-angel-desc
   physicalDesc: reagent-physical-desc-exhilarating
   flavor: adt_hungoverangel
   color: "#FBEC5D"
   recognizable: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 3
-    Medicine:
-      effects:
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          min: 290 #дает легкую прохладу
+        amount: -2500
       - !type:HealthChange
         damage:
           types:
-            Poison: -1
+            Poison: -0.5
+            Radiation: -0.5
       - !type:PopupMessage
         type: Local
         visualType: Small
@@ -98,9 +105,10 @@
   color: "#F8D568"
   recognizable: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 3
   metamorphicSprite:
     sprite: ADT/Objects/Consumable/Drinks/citrucbalance.rsi
@@ -119,9 +127,10 @@
   color: "#955F20"
   recognizable: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 2
   metamorphicSprite:
     sprite: ADT/Objects/Consumable/Drinks/dobryi.rsi
@@ -140,14 +149,15 @@
   color: "#D8DEBA"
   recognizable: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 4
       - !type:AdjustTemperature
         conditions:
-        - !type:Temperature
-          min: 290 #дает легкую прохладу
+        - !type:TemperatureCondition
+          min: 290  #дает легкую прохладу
         amount: -2500
   metamorphicSprite:
     sprite: ADT/Objects/Consumable/Drinks/milkeclipse.rsi
@@ -166,13 +176,14 @@
   color: "#c5e3e2"
   recognizable: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 3
       - !type:AdjustTemperature
         conditions:
-        - !type:Temperature
+        - !type:TemperatureCondition
           min: 285 #дает среднюю прохладу
         amount: -2500
   metamorphicSprite:
@@ -191,9 +202,10 @@
   flavor: ADTOrangeTeaReg
   color: "#FF8C00"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 0.6
   metamorphicSprite:
     sprite: ADT/Objects/Consumable/Drinks/sh4ziktea/orangetea.rsi
@@ -210,9 +222,10 @@
   flavor: ADTCherryTeaReg
   color: "#FFB6C1"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 0.6
   metamorphicSprite:
     sprite: ADT/Objects/Consumable/Drinks/sh4ziktea/cherrytea.rsi
@@ -229,9 +242,10 @@
   flavor: ADTWatermelonTeaReg
   color: "#F08080"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 0.6
   metamorphicSprite:
     sprite: ADT/Objects/Consumable/Drinks/sh4ziktea/watermelontea.rsi
@@ -248,9 +262,10 @@
   flavor: sweet
   color: "#FF8C00"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 0.1
 
 - type: reagent
@@ -262,9 +277,10 @@
   flavor: sweet
   color: "#FFB6C1"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 0.1
 
 - type: reagent
@@ -276,9 +292,10 @@
   flavor: sweet
   color: "#F08080"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 0.1
 
 - type: reagent
@@ -296,21 +313,22 @@
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 3
       - !type:GenericStatusEffect
         key: StaminaModifier
         component: StaminaModifier
         time: 1.15
         type: Add
-      - !type:MovespeedModifier
+      - !type:MovementSpeedModifier
         walkSpeedModifier: 1.03
         sprintSpeedModifier: 1.05
       - !type:AdjustTemperature
         conditions:
-        - !type:Temperature
+        - !type:TemperatureCondition
           max: 310
         amount: 2500
 
@@ -323,9 +341,10 @@
   flavor: coffee
   color: "#3d2200"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 2
       - !type:GenericStatusEffect
         key: Drowsiness
@@ -334,14 +353,16 @@
       - !type:AdjustReagent
         reagent: Theobromine
         amount: 0.05
-      - !type:ChemVomit
+      - !type:Vomit
         probability: 0.04
         conditions:
-        - !type:ReagentThreshold
+        - !type:ReagentCondition
+          reagent: ADTCoffeePowder
           min: 10
       - !type:PopupMessage
         conditions:
-        - !type:ReagentThreshold
+        - !type:ReagentCondition
+          reagent: ADTCoffeePowder
           min: 5
         type: Local
         visualType: Medium
@@ -357,9 +378,10 @@
   flavor: ADTStrawberryFlavor
   color: "#cf554c"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: 0.1
 
 - type: reagent
@@ -373,9 +395,10 @@
   flavor: ADTYupiDryApple
   color: "#e7191e"
   metabolisms:
-    Drink:
+    Digestion:
       effects:
-      - !type:SatiateThirst
+      - !type:Satiate
+        satiationType: Thirst
         factor: -3
   recognizable: true
 
@@ -549,3 +572,33 @@
   physicalDesc: reagent-physical-desc-strong-smelling
   flavor: ADTYupiWatermelon
   color: "#e04b4f"
+
+- type: reagent
+  id: ADTMilkGutlunch
+  name: reagent-name-adt-milk-gutlunch
+  group: Drinks
+  desc: reagent-desc-adt-milk-gutlunch
+  physicalDesc: reagent-physical-desc-milky
+  flavor: milk
+  color: "#D8CBA8"
+  recognizable: true
+  metabolisms:
+    Digestion:
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 4
+      - !type:Satiate
+        satiationType: Hunger
+        factor: 2
+    Bloodstream:
+      effects:
+      - !type:ModifyBloodLevel
+        amount: 2
+      - !type:EvenHealthChange
+        damage:
+          Brute: -1
+      - !type:HealthChange
+        damage:
+          types:
+            Heat: -0.5

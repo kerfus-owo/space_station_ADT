@@ -1,7 +1,8 @@
 using System.Linq;
 using Content.Server.Chat.Systems;
 using Content.Server.Speech.Components;
-using Content.Shared.Mind.Components;
+using Content.Shared.Chat;
+using Content.Shared.Speech;
 using Content.Shared.Whitelist;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -10,10 +11,10 @@ namespace Content.Server.Speech.EntitySystems;
 
 public sealed class ParrotSpeechSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private ChatSystem _chat = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -69,7 +70,7 @@ public sealed class ParrotSpeechSystem : EntitySystem
     }
     private void CanListen(EntityUid uid, ParrotSpeechComponent component, ref ListenAttemptEvent args)
     {
-        if (_whitelistSystem.IsBlacklistPass(component.Blacklist, args.Source))
+        if (_whitelistSystem.IsWhitelistPass(component.Blacklist, args.Source))
             args.Cancel();
     }
 }

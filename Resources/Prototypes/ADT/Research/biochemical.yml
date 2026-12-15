@@ -65,6 +65,21 @@
   - ADTThermoTech
 
 - type: technology
+  id: ADTMedbeam
+  name: research-technology-medbeam
+  icon:
+    sprite: ADT/Objects/Weapons/Guns/Battery/healgun.rsi
+    state: icon
+  discipline: Biochemical
+  tier: 3
+  cost: 12000
+  recipeUnlocks:
+  - ADTWeaponMedbeamCivil
+  position: 0,-1
+  requiredTech:
+  - ADTCloning
+
+- type: technology
   id: ADTIndustrialMedicine
   name: research-technology-industrial-medicine
   icon:
@@ -77,6 +92,7 @@
   - ADTMedicalAssemblerMachineCircuitBoard
   - ADTBlankMediPen
   - ADTTourniquet
+  - AdvancedJetInjector
   requiredTech:
   - ADTChemDisp
   position: 3,0
@@ -128,7 +144,7 @@
   - ADTPatchThermo
   requiredTech:
   - ADTCryoTech
-  position: 2,0
+  position: 2,-1
 
 - type: technology
   id: ADTMechanizedTreatment
@@ -196,8 +212,25 @@
   cost: 5000
   recipeUnlocks:
   - ADTModsuitPlateMedical
+  - ADTModsuitModReagentScanner
+  - ADTModsuitModStatusReadout
+  - ADTModsuitModHealthAnalyzer
+  - ADTModsuitModDefibrillator
   technologyPrerequisites:
     - ADTModsuitBase
   position: 5,-1
   requiredTech:
   - ADTAdvancedMedicalCare
+
+- type: technology
+  id: ADTVirology
+  name: research-technology-virology
+  icon:
+    sprite: ADT/Structures/Machines/Medical/pandemic.rsi
+    state: pandemic
+  discipline: Biochemical
+  tier: 1
+  cost: 7500
+  recipeUnlocks:
+  - ADTPandemicMachineCircuitboard
+  position: 4,2

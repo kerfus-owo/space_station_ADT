@@ -19,7 +19,7 @@
           path: /Maps/ADTMaps/Shuttles/adt_cargo.yml
         - type: StationJobs
           availableJobs:
-            Boxer: [ 2, 2 ]
+            #Boxer: [ 2, 2 ] removed at commit 58f884133b 
             CargoTechnician: [ 4, 4 ]
             Passenger: [ -1, -1 ]
             Bartender: [ 1, 1 ]
@@ -35,6 +35,7 @@
             ChiefMedicalOfficer: [ 1, 1 ]
             MedicalDoctor: [ 5, 5 ]
             Chemist: [ 2, 2 ]
+            ADTVirologist: [ 2, 2 ]
             ResearchDirector: [ 1, 1 ]
             Scientist: [ 6, 6 ]
             HeadOfSecurity: [ 1, 1 ]
@@ -43,7 +44,7 @@
             Warden: [ 1, 1 ]
             Librarian: [ 1, 1 ]
             Quartermaster: [ 1, 1 ]
-            SalvageSpecialist: [ 6, 6 ]
+            SalvageSpecialist: [ 3, 3 ]
             Musician: [ 2, 2 ]
             AtmosphericTechnician: [ 2, 3 ]
             TechnicalAssistant: [ 3, 3 ]
@@ -55,7 +56,7 @@
             Psychologist: [ 1, 1 ]
             Detective: [ 1, 1 ]
             Paramedic: [ 1, 1 ]
-            Magistrat: [ 1, 1 ] #ADT-Roles
+            # Magistrat: [ 1, 1 ] #ADT-Roles
             Lawyer: [ 1, 1 ]
             IAA: [ 1, 1 ]
             ADTRoboticist: [ 1, 2 ] #ADT-Roles
@@ -66,8 +67,9 @@
             ADTSeniorEngineer: [ 1, 1 ] # ADT-roles
             ADTSeniorResearcher: [ 1, 1 ] # ADT-roles
             ADTSeniorOfficer: [ 1, 1 ] # ADT-Roles
-            ADTCentcomConsultant: [ 1, 1 ] #ADT-Roles
+            # ADTCentcomConsultant: [ 1, 1 ] #ADT-Roles # Убрано по голосованию
             ADTCorrectionsOfficer: [ 1, 1 ] # ADT-Roles
+            ADTMiner: [ 6, 6 ] # ADT-Roles
             #silicon
             StationAi: [ 1, 1 ]
             Borg: [ 2, 3 ]

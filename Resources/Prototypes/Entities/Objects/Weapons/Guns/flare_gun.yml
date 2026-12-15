@@ -11,6 +11,9 @@
         map: ["enum.GunVisualLayers.Base"]
   - type: Item
     size: Small
+    shape:
+    - 0,0,1,0
+    - 0,1,0,1
     sprite: Objects/Weapons/Guns/Shotguns/flaregun.rsi
   # ADT-Tweak start
   - type: MeleeWeapon
@@ -59,7 +62,9 @@
       - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/flaregun.ogg
-
+  - type: Tag # ADT-Tweak start
+    tags:
+    - ADTFlareGun # ADT-Tweak end
 
 - type: entity
   name: security shell gun

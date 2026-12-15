@@ -101,7 +101,7 @@
     head: ClothingHeadHatTophat
     ears: ClothingHeadsetService
     jumpsuit: ClothingUniformJumpsuitJacketMonkey
-    id: PunPunIDCard
+    id: ADTPunPunPDA # ADT tweak card > pda
 
 - type: startingGear
   id: MobPollyGear
@@ -124,6 +124,7 @@
     shoes: ClothingShoesBootsJack
     ears: ClothingHeadsetGrey
     gloves: ClothingHandsGlovesFingerless
+    id: CentcomIDCardDeathsquad #ADT-Tweak
   inhand:
     - WeaponMeleeToolboxRobust
 
@@ -159,6 +160,7 @@
     - trayScanner
     - AccessConfiguratorUniversal
     - Multitool
+    - Omnitool #ADT-Tweak
 
 #Gladiator with spear
 - type: startingGear

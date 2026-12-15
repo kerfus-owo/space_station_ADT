@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   id: BaseBigBox
   name: cardboard box #it's still just a box
   description: Huh? Just a box...
@@ -7,6 +7,7 @@
     - type: Transform
       noRot: true
     - type: Clickable
+    - type: InteractionOutline
     - type: Physics
       bodyType: KinematicController
     - type: Fixtures
@@ -22,6 +23,9 @@
             - MobLayer
           hard: true
     - type: Pullable
+    - type: Vehicle
+    - type: ContainerVehicle
+      containerId: entity_storage
     - type: CardboardBox
       effectSound: /Audio/Effects/chime.ogg
     - type: InputMover
@@ -34,6 +38,7 @@
       containers:
         entity_storage: !type:Container
     - type: Damageable
+    - type: Injurable
       damageContainer: Box
     - type: Sprite
       noRot: true
@@ -55,6 +60,12 @@
       node: basebigbox
       containers:
         - entity_storage
+    - type: GravityAffected
+    - type: MovementSpeedModifier
+      weightlessModifier: 0
+      acceleration: 2
+      friction: 2
+      frictionNoInput: 6
 
 - type: entity
   id: StealthBox
@@ -64,34 +75,28 @@
   components:
     - type: Damageable
       damageModifierSet: FlimsyMetallic #Syndicate boxes should have a bit of protection
+    - type: Injurable
     - type: CardboardBox
       quiet: true
     - type: Stealth
       hadOutline: true
+      shimmerFrequency: 0.05
     - type: StealthOnMove
-      passiveVisibilityRate: -0.37
+      passiveVisibilityRate: -1 # very useful for going around the station concealed, if you start jitterstrafing you get seen
       movementVisibilityRate: 0.20
-# Corvax-HiddenDesc-Start
-    - type: HiddenDescription
-      entries:
-      - label: corvax-hidden-desc-StealthBox-syndicate
-        whitelistMind:
-          mindRoles:
-          - TraitorRole
-          - NukeopsRole
-      - label: corvax-hidden-desc-StealthBox-research
-        jobRequired:
-          - ResearchAssistant
-          - ResearchDirector
-          - Scientist
-          - Borg
-# Corvax-HiddenDesc-End
+    - type: Destructible # ADT-Tweak start
+      thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 200
+        behaviors:
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ] # ADT-Tweak end
 
 - type: entity
   id: BigBox
   parent: BaseBigBox
   components:
-  - type: InteractionOutline
   - type: Destructible
     thresholds:
     - trigger:

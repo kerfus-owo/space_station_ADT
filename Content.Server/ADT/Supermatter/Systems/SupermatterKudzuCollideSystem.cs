@@ -1,5 +1,5 @@
 using Content.Server.Administration.Logs;
-using Content.Server.AlertLevel;
+using Content.Shared.AlertLevel;
 using Content.Server.Station.Systems;
 using Content.Server.Kitchen.Components;
 using Content.Server.Atmos.EntitySystems;
@@ -50,9 +50,9 @@ namespace Content.Server.ADT.Supermatter.Systems;
 
 public sealed class SupermatterKudzuOnCollideSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
 
 
 
@@ -80,20 +80,22 @@ public sealed class SupermatterKudzuOnCollideSystem : EntitySystem
             _container.IsEntityInContainer(uid))
             return;
 
-        if (!HasComp<ProjectileComponent>(target))
-        {
-            if (HasComp<MobStateComponent>(target))
-            {
-                EntityManager.SpawnEntity(sm.CollisionResultPrototype, Transform(target).Coordinates);
-            }
+        if (HasComp<ProjectileComponent>(target))
+            return;
 
-            var targetProto = MetaData(target).EntityPrototype;
-            if (targetProto != null && targetProto.ID != sm.CollisionResultPrototype)
-            {
-                _popup.PopupEntity(Loc.GetString("supermatter-collide-mob", ("sm", uid), ("target", target)), uid, PopupType.LargeCaution);
-                _audio.PlayPvs(sm.DustSound, uid);
-            }
-        }
+        var targetProto = MetaData(target).EntityPrototype;
+        if (targetProto != null && targetProto.ID == sm.CollisionResultPrototype.Id)
+            return;
+
+        _popup.PopupEntity(Loc.GetString("supermatter-collide-mob", ("sm", uid), ("target", target)), uid, PopupType.LargeCaution);
+        _audio.PlayPvs(sm.DustSound, uid);
+
+        AddComp<SupermatterImmuneComponent>(target);
+
+        if (HasComp<MobStateComponent>(target))
+            EntityManager.SpawnEntity(sm.CollisionResultPrototype, Transform(target).Coordinates);
+
+        EntityManager.QueueDeleteEntity(target);
     }
 
     private void OnHandInteract(EntityUid uid, SupermatterKudzuCollideComponent sm, ref InteractHandEvent args)

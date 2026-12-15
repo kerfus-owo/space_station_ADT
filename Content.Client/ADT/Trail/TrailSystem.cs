@@ -6,6 +6,7 @@ using Robust.Client.Graphics;
 using Robust.Shared.Animations;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
@@ -13,17 +14,19 @@ using Robust.Shared.Utility;
 namespace Content.Client.ADT.Trail;
 public sealed class TrailSystem : EntitySystem
 {
-    [Dependency] private readonly IOverlayManager _overlay = default!;
-    [Dependency] private readonly IEyeManager _eye = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _protoMan = default!;
-    [Dependency] private readonly TransformSystem _transform = default!;
+    [Dependency] private IOverlayManager _overlay = default!;
+    [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _protoMan = default!;
+    [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private ISharedPlayerManager _playerManager = default!;
     private EntityQuery<TransformComponent> _xformQuery;
     private EntityQuery<PhysicsComponent> _physicsQuery;
     public override void Initialize()
     {
         base.Initialize();
         _overlay.AddOverlay(new TrailOverlay(EntityManager, _protoMan, _timing));
+        _overlay.AddOverlay(new SandevistanTrailOverlay(EntityManager, _playerManager, _timing));
         SubscribeLocalEvent<TrailComponent, ComponentRemove>(OnRemove);
         SubscribeLocalEvent<TrailComponent, ComponentStartup>(OnStartup);
         _xformQuery = GetEntityQuery<TransformComponent>();
@@ -88,6 +91,7 @@ public sealed class TrailSystem : EntitySystem
     {
         base.Shutdown();
         _overlay.RemoveOverlay<TrailOverlay>();
+        _overlay.RemoveOverlay<SandevistanTrailOverlay>();
     }
     public override void Update(float frameTime)
     {

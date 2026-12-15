@@ -1,6 +1,6 @@
-- type: entity
+﻿- type: entity
   abstract: true
-  parent: Clothing
+  parent: [SolutionFood, SolutionToolNormal, Clothing, BaseSlicingRefinable]
   id: UnsensoredClothingUniformBase
   components:
   - type: Sprite
@@ -9,31 +9,28 @@
     slots: [innerclothing]
     equipSound:
       path: /Audio/Items/jumpsuit_equip.ogg
-  - type: Butcherable
-    butcheringType: Knife
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: MaterialCloth1
       amount: 3
   - type: PhysicalComposition # 50% of the amount of cloth you'd obtain upon butchering
     materialComposition:
       Cloth: 150
-  - type: Food
+  - type: Edible
     requiresSpecialDigestion: true
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 30
-        reagents:
-        - ReagentId: Fiber
-          Quantity: 30
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Fiber
+        Quantity: 30
   - type: Tag
     tags:
     - ClothMade
     - Recyclable
     - WhitelistChameleon
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [underwearb, underweart]
+  - type: ADTAccessoryHolder
+    maxAccessories: 5
   #ADT-Tweak-End
 
 - type: entity
@@ -44,30 +41,27 @@
   - type: Clothing
     slots: [innerclothing]
     femaleMask: UniformTop
-  #ADT-Tweak-Start
-  - type: CoveredSlot # Backmen
-    slots: [underweart]
-  #ADT-Tweak-End
-
 
 - type: entity
   abstract: true
   parent: UnsensoredClothingUniformBase
   id: ClothingUniformBase
   components:
-  - type: SuitSensor
-  - type: DeviceNetwork
-    deviceNetId: Wireless
-    transmitFrequencyId: SuitSensor
-    savableAddress: false
-  - type: WirelessNetworkConnection
-    range: 1200
-  - type: StationLimitedNetwork
+  - type: ADTSuitSensor
+  # #ADT-Tweak Start - New Monitor: Deprecated
+  # - type: DeviceNetwork
+  #   deviceNetId: Wireless
+  #   transmitFrequencyId: SuitSensor
+  #   savableAddress: false
+  # - type: WirelessNetworkConnection
+  #   range: 1200
+  # - type: StationLimitedNetwork
+  # #ADT-Tweak End
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [underwearb, underweart]
   - type: Tag
     tags:
+      - ClothMade
+      - Recyclable
       - ADTJumpSuitSacrifice
       - WhitelistChameleon
   #ADT-Tweak-End
@@ -80,7 +74,14 @@
   - type: Clothing
     slots: [innerclothing]
     femaleMask: UniformTop
-  #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [underweart]
-  #ADT-Tweak-End
+
+- type: entity
+  abstract: true
+  id: ClothingUniformFoldableBase
+  components:
+  - type: Foldable
+    canFoldInsideContainer: true
+    unfoldVerbText: fold-zip-verb
+    foldVerbText: fold-unzip-verb
+  - type: FoldableClothing
+    foldedEquippedPrefix: folded

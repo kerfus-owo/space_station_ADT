@@ -30,11 +30,27 @@
   equipment:
     jumpsuit: ADTClothingUniformJumpskirtTurtleneckBlueshield
 
+- type: loadout
+  id: ADTBlueshieldJumpskirtTacticalMaid
+  equipment:
+    jumpsuit: ADTClothingUniformJumpskirtBlueshieldTacticalMaid
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobADTBlueShieldOfficer
+      time: 54000 #15 hrs
+
 # Neck
 - type: loadout
   id: ADTBlueshieldCloak
   equipment:
     neck: ADTClothingNeckCloakBlueshield
+
+- type: loadout
+  id: ADTBlueshieldCloakSecond
+  equipment:
+    neck: ADTClothingNeckCloakSecondBlueshield
 
 # Back
 - type: loadout

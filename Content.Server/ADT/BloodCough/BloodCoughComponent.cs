@@ -1,8 +1,11 @@
 using System.Threading;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Server.ADT.BloodCough;
 
 [RegisterComponent]
+[AutoGenerateComponentState]
+[Access(typeof(BloodCoughSystem))]
 public sealed partial class BloodCoughComponent : Component
 {
     [DataField("coughTimeMin"), ViewVariables(VVAccess.ReadWrite)]
@@ -20,6 +23,12 @@ public sealed partial class BloodCoughComponent : Component
     /// Token source for managing the timer cancellation
     /// </summary>
     public CancellationTokenSource? TokenSource;
+
+    /// <summary>
+    /// The time at which the next cough will occur
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    public TimeSpan NextCough = TimeSpan.Zero;
 }
 
 /*

@@ -5,15 +5,15 @@ using Content.Shared.Eui;
 using Content.Shared.Fax.Components;
 using Content.Shared.Fax;
 using Content.Shared.Follower;
-using Content.Shared.Ghost;
 using Content.Shared.Paper;
 using Content.Shared.DeviceNetwork.Components;
+using Content.Shared.Ghost.Components;
 
 namespace Content.Server.Fax.AdminUI;
 
-public sealed class AdminFaxEui : BaseEui
+public sealed partial class AdminFaxEui : BaseEui
 {
-    [Dependency] private readonly IEntityManager _entityManager = default!;
+    [Dependency] private IEntityManager _entityManager = default!;
     private readonly FaxSystem _faxSystem;
     private readonly FollowerSystem _followerSystem;
 
@@ -60,7 +60,7 @@ public sealed class AdminFaxEui : BaseEui
                 var printout = new FaxPrintout(sendData.Content, sendData.Title, null, null, sendData.StampState,
                         new() { new StampDisplayInfo { StampedName = sendData.From, StampedColor = sendData.StampColor } },
                         locked: sendData.Locked);
-                _faxSystem.Receive(_entityManager.GetEntity(sendData.Target), printout);
+                _faxSystem.Receive(_entityManager.GetEntity(sendData.Target), printout, sendData.From); // ADT-Tweak: Sender fax name for admin notifications
                 break;
             }
         }

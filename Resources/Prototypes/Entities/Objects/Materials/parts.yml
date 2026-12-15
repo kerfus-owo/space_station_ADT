@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: BaseItem
+  parent: MaterialBase
   id: PartBase
   components:
   - type: Sprite
@@ -9,16 +9,12 @@
   - type: Item
     sprite: Objects/Materials/parts.rsi
   - type: Damageable
-    damageContainer: Inorganic
     damageModifierSet: FlimsyMetallic
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 100
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Tag
+    tags:
+    - ConstructionMaterial
 
 - type: entity
   parent: PartBase
@@ -44,12 +40,10 @@
     - state: rods_5
       map: ["base"]
   - type: Item
-    size: Normal
     heldPrefix: rods
   - type: Construction
     graph: MetalRod
     node: MetalRod
-  - type: Appearance
   - type: FloorTile
     outputs:
     - Lattice
@@ -58,20 +52,22 @@
     price: 0
   - type: StackPrice
     price: 7.5
-  - type: Extractable
-    grindableSolutionName: rod
-  - type: SolutionContainerManager
-    solutions:
-      rod:
-        reagents:
-        - ReagentId: Iron
-          Quantity: 4.5
-        - ReagentId: Carbon
-          Quantity: 0.5
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Iron
+        Quantity: 4.5
+      - ReagentId: Carbon
+        Quantity: 0.5
   - type: GuideHelp
     guides:
     - ExpandingRepairingStation
-  # ADT Start
+  #ADT-Tweak-Start
+  - type: Material
+  - type: Tag
+    tags:
+    - Sheet
+    - ConstructionMaterial
   - type: EmitSoundOnPickup
     sound:
       path: /Audio/ADT/Entities/rod_pickup.ogg
@@ -81,7 +77,7 @@
   - type: EmitSoundOnLand
     sound:
       path: /Audio/ADT/Entities/metal_drop.ogg
-  # ADT End
+  #ADT-Tweak-End
 
 - type: entity
   parent: PartRodMetal
@@ -89,9 +85,6 @@
   name: metal rod
   suffix: 10
   components:
-  - type: Tag
-    tags:
-    - RodMetal1
   - type: Sprite
     state: rods
   - type: Stack
@@ -103,46 +96,7 @@
   name: metal rod
   suffix: Single
   components:
-  - type: Tag
-    tags:
-    - RodMetal1
   - type: Sprite
     state: rods
   - type: Stack
     count: 1
-
-- type: entity
-  parent: PartRodMetal
-  id: PartRodMetalLingering0
-  suffix: Lingering, 0
-  components:
-  - type: Stack
-    lingering: true
-    count: 0
-
-- type: entity
-  parent: FloorTileItemSteel
-  id: FloorTileItemSteelLingering0
-  suffix: Lingering, 0
-  components:
-  - type: Stack
-    lingering: true
-    count: 0
-
-- type: entity
-  parent: FloorTileItemWhite
-  id: FloorTileItemWhiteLingering0
-  suffix: Lingering, 0
-  components:
-  - type: Stack
-    lingering: true
-    count: 0
-
-- type: entity
-  parent: FloorTileItemDark
-  id: FloorTileItemDarkLingering0
-  suffix: Lingering, 0
-  components:
-  - type: Stack
-    lingering: true
-    count: 0

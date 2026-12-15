@@ -11,9 +11,27 @@
   - type: ShowHealthBars
     damageContainers:
     - Biological
+    - ADTBiologicalShadekin
+    - ADTBiologicalDrask
   - type: ShowHealthIcons
     damageContainers:
     - Biological
+    - ADTBiologicalShadekin
+    - ADTBiologicalDrask
+
+- type: entity
+  parent: [ClothingEyesGlassesThermal, BaseChameleon]
+  id: ADTClothingEyesGlassesThermalChameleon
+  name: optical thermal scanner
+  description: Thermals in the shape of glasses.
+  suffix: Chameleon
+  components:
+  - type: Tag
+    tags:
+    - WhitelistChameleon
+  - type: ChameleonClothing
+    slot: [eyes]
+    default: ClothingEyesGlassesThermal
 
 - type: entity
   parent: ClothingEyesBase
@@ -25,6 +43,14 @@
     sprite: ADT/Clothing/Eyes/Glasses/pink_glasses.rsi
   - type: Clothing
     sprite: ADT/Clothing/Eyes/Glasses/pink_glasses.rsi #спрайты от dion_clawed
+  - type: ADTVisionTint
+    color: "#FF8FC4"
+    amount: 0.3
+  - type: ItemToggle
+    activated: true
+    onUse: false
+    verbToggleOn: adt-vision-tint-verb-on
+    verbToggleOff: adt-vision-tint-verb-off
   - type: StaticPrice
     price: 25
 
@@ -42,12 +68,16 @@
   - type: ShowHealthBars
     damageContainers:
     - Biological
+    - ADTBiologicalShadekin
+    - ADTBiologicalDrask
   - type: Construction
     graph: ADTGlassesMedHUD
     node: glassesMed
   - type: ShowHealthIcons
     damageContainers:
     - Biological
+    - ADTBiologicalShadekin
+    - ADTBiologicalDrask
   - type: FlashImmunity
   - type: EyeProtection
     protectionTime: 5
@@ -65,8 +95,6 @@
   - type: Clothing
     sprite: ADT/Clothing/Eyes/Glasses/mimicry.rsi
 
-
-
 - type: entity
   parent: [ClothingEyesBase, BaseMajorContraband]
   id: ClothingEyesNightVision
@@ -78,6 +106,26 @@
   - type: Clothing
     sprite: Clothing/Eyes/Glasses/ninjavisor.rsi
   - type: NightVisionItem
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.NightVisionItemVisuals.Active:
+        icon:
+          True: { state: icon }
+          False: { state: icon }
+
+- type: entity
+  parent: [ClothingEyesBase, BaseMajorContraband]
+  id: ClothingEyesNightVisionAdvanced
+  name: night vision
+  description: jungar privet
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Eyes/Glasses/advanced_nightvision.rsi
+  - type: Clothing
+    sprite: ADT/Clothing/Eyes/Glasses/advanced_nightvision.rsi
+  - type: NightVisionItem
+    shaderType: ADTNightVisionDeviceGen3Shader
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -160,3 +208,42 @@
     - WhitelistChameleon
   - type: IdentityBlocker
     coverage: EYES
+  - type: StaticPrice
+    price: 30
+
+- type: entity
+  parent: ClothingEyesBase
+  id: ADTClothingEyesGlassesGasTemperature
+  name: gas temperature goggles
+  description: Highlights dangerously hot and cold gas while worn.
+  components:
+  - type: Sprite
+    sprite: Clothing/Eyes/Glasses/thermal.rsi
+  - type: Clothing
+    sprite: Clothing/Eyes/Glasses/thermal.rsi
+  - type: ThermalSight
+
+- type: entity
+  parent: ClothingEyesGlassesCheapSunglasses
+  id: ADTClothingEyesGlassesSunglassesDeathSquad
+  name: sun glasses
+  suffix: deathsquad
+  description: A pair of black sunglasses.
+  components:
+  - type: FlashImmunity
+  - type: ShowHealthBars
+  - type: ShowHealthIcons
+  - type: SolutionScanner
+  - type: ThermalVisionItem
+  - type: ShowJobIcons
+  - type: ShowMindShieldIcons
+  - type: ShowCriminalRecordIcons
+  - type: ShowContrabandDetails
+  - type: EyeProtection
+    protectionTime: 3600
+  - type: Tag
+    tags:
+    - Sunglasses
+  - type: ClothingGrantComponent #ADT-Tweak
+    component:
+    - type: SupermatterHallucinationImmune

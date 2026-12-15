@@ -10,7 +10,7 @@
     - state: base
       map: ["enum.GunVisualLayers.Base"]
   - type: Item
-    size: Huge
+    size: Large
   - type: Clothing
     sprite: Objects/Weapons/Guns/Snipers/bolt_gun_wood.rsi
     quickEquip: false
@@ -46,6 +46,7 @@
   components:
   - type: Sprite
     sprite: ADT/ADTGlobalEvents/WorldWar1/Objects/Weapons/Guns/Rifles/mosin.rsi  #ADT_Tweak
+  - type: GunRequiresWield
 #ADT_Tweak START
   - type: AttachableHolder
     slots:
@@ -58,8 +59,8 @@
     offsets:
       rmc-aslot-barrel: 0.59375, 0
       # rmc-aslot-barrel: 0.59375, -0.15625
-  - type: RunAndGunSpreadModifier
-    modifier: 1
+  # - type: RunAndGunSpreadModifier
+    # modifier: 1
   - type: MeleeWeapon
     resetOnHandSelected: false
     attackRate: 1
@@ -77,18 +78,25 @@
   id: WeaponSniperHristov
   description: For when you absolutely, positively need to make someone regret their life choices from a safe distance. Uses .60 anti-materiel ammo.
   components:
+  - type: Item
+    size: Huge
+    shape:
+    - 0,0,5,1
   - type: Sprite
     sprite: Objects/Weapons/Guns/Snipers/heavy_sniper.rsi
   - type: Clothing
     sprite: Objects/Weapons/Guns/Snipers/heavy_sniper.rsi
   - type: GunRequiresWield
   - type: Gun
-    fireRate: 0.4
+    fireRate: 0.5
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/sniper.ogg
+  - type: CustomSpriteAmmoCounter
+    loadedAmmoSprite: Interface/ItemStatus/Sniper_Cartriges/not_spent.png
+    spentAmmoSprite: Interface/ItemStatus/Sniper_Cartriges/spent.png
   - type: BallisticAmmoProvider
     whitelist:
       tags:
@@ -97,7 +105,7 @@
     proto: CartridgeAntiMateriel
   # ADT-Tweak start
   - type: RunAndGunSpreadModifier
-    modifier: 3
+    modifier: 0.3
   - type: MeleeWeapon
     resetOnHandSelected: false
     attackRate: 0.65
@@ -120,7 +128,7 @@
   - type: AttachableHolder # ADT-Tweak
     slots:
       rmc-aslot-rail:
-        locked: false # ADT-Tweak true -> false 
+        locked: false # ADT-Tweak true -> false
         startingAttachable: ADTAttachmentHristovScope
         whitelist:
             tags:
@@ -135,7 +143,9 @@
   id: Musket
   description: This should've been in a museum long before you were born. Uses .60 anti-materiel ammo.
   components:
-  - type: Sharp
+  - type: Tool
+    qualities:
+    - Slicing
   - type: Item
     size: Large
   - type: Sprite
@@ -156,8 +166,8 @@
         whitelist:
           tags:
           - ADTMosinBayonetAttachment
-  - type: RunAndGunSpreadModifier
-    modifier: 3
+  # - type: RunAndGunSpreadModifier
+    # modifier: 3
   - type: MeleeWeapon
     resetOnHandSelected: false
     attackRate: 1
@@ -204,10 +214,10 @@
     shape:
     - 0,0,1,0
     - 0,1,0,1
-    storedRotation: 0
+    storedOffset: 0,-5
   # ADT-Tweak start
-  - type: RunAndGunSpreadModifier
-    modifier: 3
+  # - type: RunAndGunSpreadModifier
+    # modifier: 3
   - type: MeleeWeapon
     resetOnHandSelected: false
     attackRate: 1

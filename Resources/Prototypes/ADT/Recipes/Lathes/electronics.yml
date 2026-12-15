@@ -1,22 +1,4 @@
 - type: latheRecipe
-  parent: BaseCircuitboardRecipe
-  id: ADTIndustrialChargerCircuitboard
-  result: ADTIndustrialChargerCircuitboard
-  completetime: 6
-  materials:
-     Steel: 100
-     Glass: 500
-     Gold: 100
-     Copper: 1000
-     Zinc: 100
-
-- type: latheRecipe
-  parent: MicrowaveMachineCircuitboard
-  id: ADTAdvancedMicrowaveMachineCircuitBoard
-  result: ADTAdvancedMicrowaveMachineCircuitBoard
-  completetime: 2
-
-- type: latheRecipe
   id: ADTColdplateMachineCircuitboard
   result: ADTColdplateMachineCircuitboard
   completetime: 4
@@ -86,18 +68,6 @@
      Copper: 900
 
 - type: latheRecipe
-  parent: BaseGoldCircuitboardRecipe
-  id: ADTMachineBluespaceHarvesterCircuitboard
-  result: ADTMachineBluespaceHarvesterCircuitboard
-  completetime: 10
-  materials:
-    Steel: 100
-    Glass: 900
-    Gold: 300
-    Silver: 300
-    Copper: 900
-
-- type: latheRecipe
   parent: BaseCircuitboardRecipe
   id: ADTMinesweeperCircuitboard
   result: MinesweeperCircuitboard
@@ -127,14 +97,28 @@
      Glass: 500
      Copper: 500
 
+#- type: latheRecipe
+#  parent: BaseGoldCircuitboardRecipe
+#  id: ADTMegaCellRechargerCircuitboardRecipe
+#  result: ADTMegaCellRechargerCircuitboard
+#  completetime: 10
+#  materials:
+#    Steel: 1500
+#    Glass: 1000
+#    Gold: 600
+#    Silver: 600
+#    Copper: 1000
+
 - type: latheRecipe
-  parent: BaseGoldCircuitboardRecipe
-  id: ADTMegaCellRechargerCircuitboardRecipe
-  result: ADTMegaCellRechargerCircuitboard
-  completetime: 10
+  parent: [ BaseCircuitboardRecipe, BaseEngineeringMachineRecipeCategory ]
+  id: CrystallizerMachineCircuitboard
+  result: CrystallizerMachineCircuitboard
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: ADTPandemicMachineCircuitboard
+  result: ADTPandemicMachineCircuitboard
   materials:
-    Steel: 1500
-    Glass: 1000
-    Gold: 600
-    Silver: 600
-    Copper: 1000
+    Steel: 600
+    Glass: 900
+    Copper: 600

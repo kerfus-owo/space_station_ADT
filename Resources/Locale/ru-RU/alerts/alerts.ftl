@@ -22,8 +22,8 @@ alerts-walking-name = Шаг
 alerts-walking-desc = Вы идёте шагом, двигаясь в медленном темпе.
 alerts-stunned-name = [color=yellow]Оглушены[/color]
 alerts-stunned-desc = Вы [color=yellow]оглушены[/color]! Что-то мешает вам двигаться или взаимодействовать с объектами.
-alerts-knockdown-name = [color=yellow]Knocked Down[/color]
-alerts-knockdown-desc = You're [color=yellow]Knocked Down[/color]! Something has slipped or pushed you over, encumbering your movement.
+alerts-knockdown-name = [color=yellow]На полу[/color]
+alerts-knockdown-desc = Вы оказались [color=yellow]на полу[/color]! Вы на чём-то поскользнулись или вас толкнули, помешав вашему движению.
 alerts-handcuffed-name = [color=yellow]В наручниках[/color]
 alerts-handcuffed-desc = На вас [color=yellow]надели наручники[/color] и вы не можете использовать руки. Если кто-нибудь вас потащит, вы не сможете сопротивляться.
 alerts-ensnared-name = [color=yellow]Опутаны[/color]
@@ -78,3 +78,8 @@ alerts-rooted-name = Укоренены
 alerts-rooted-desc = Вы прикреплены к земле. Вы не можете подскользнуться, но вы будете впитывать все жидкости под вами.
 alerts-stealthy-name = Карманничество
 alerts-stealthy-desc = Определяет режим скрытой кражи. Нажмите для переключения.
+alerts-prying-name = Взлом
+alerts-prying-desc = Вы можете вскрывать двери без инструментов с помощью альтернативного взаимодействия.
+
+alerts-changeling-chemicals-name = Химикаты
+alerts-changeling-chemicals-desc = Химикаты, хранящиеся в наших железах. Они нужны для работы многих наших способностей и со временем восстанавливаются.

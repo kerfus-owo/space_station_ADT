@@ -50,6 +50,25 @@
   chatTriggers:
     - фальшиво плачет
 
+- type: emote
+  id: Blink
+  name: chat-emote-name-blink
+  category: Hands
+  icon: ADT/Interface/Emotes/blink.png
+  whitelist:
+    components:
+    - Hands
+  blacklist:
+    tags:
+    - SiliconEmotes
+  chatMessages: ["моргает."]
+  chatTriggers:
+    - моргает
+    - быстро моргает
+    - хлопает глазами
+    - моргнул
+    - моргнула
+
 ## vocal emotes
 - type: emote
   id: Hiss
@@ -60,6 +79,9 @@
     - ADTCatEmotes
     - ADTVoxEmotes
     - ADTResomiEmotes
+  blacklist:
+    tags:
+    - ADTSiliconEmotes
   icon: ADT/Interface/Emotes/Vocal/hiss.png
   chatMessages: [шипит]
   chatTriggers:
@@ -78,18 +100,12 @@
     tags:
     - ADTCatEmotes
   icon: ADT/Interface/Emotes/Vocal/meow.png
-  chatMessages: [мяукает]
+  chatMessages: [мяукает!]
   chatTriggers:
     - мяу
     - мяукнул
-    - мяукнул.
-    - мяукнул!
     - мяукнула
-    - мяукнула.
-    - мяукнула!
     - мяукает
-    - мяукает.
-    - мяукает!
 
 - type: emote
   id: Mew
@@ -101,6 +117,9 @@
     - Vocal
     tags:
     - ADTCatEmotes
+  blacklist:
+    tags:
+    - ADTSiliconEmotes
   icon: ADT/Interface/Emotes/Vocal/mew.png
   chatMessages: [мякает]
   chatTriggers:
@@ -123,6 +142,9 @@
     tags:
     - ADTDogEmotes
     - ADTCatEmotes
+  blacklist:
+    tags:
+    - ADTSiliconEmotes
   icon: ADT/Interface/Emotes/Vocal/growl.png
   chatMessages: [рычит]
   chatTriggers:
@@ -147,6 +169,9 @@
     - Vocal
     tags:
     - ADTCatEmotes
+  blacklist:
+    tags:
+    - ADTSiliconEmotes
   icon: ADT/Interface/Emotes/Vocal/purr.png
   chatMessages: [мурчит]
   chatTriggers:
@@ -253,13 +278,11 @@
   chatMessages: [утвердительно пищит]
   chatTriggers:
     - утвердительно пищит
-    - утвердительно пищит.
     - соглашается
-    - соглашается.
     - согласен
-    - согласен.
     - подтверждает
-    - подтверждает.
+    - довольно пищит
+    - радостно пищит
 
 - type: emote
   id: SynthNo
@@ -275,13 +298,10 @@
   chatMessages: [отрицательно пищит]
   chatTriggers:
     - отрицательно пищит
-    - отрицательно пищит.
     - отрицает
-    - отрицает.
     - не соглашается
-    - не соглашается.
     - не согласен
-    - не согласен.
+    - грустно пищит
 
 - type: emote
   id: SighBuzz
@@ -304,6 +324,60 @@
     - искрит и раздраженно жужжит # ADT-Tweak-BloodCough
 
 - type: emote
+  id: StartUp
+  name: chat-emote-name-startup
+  category: Vocal
+  whitelist:
+    requireAll: true
+    components:
+    - Vocal
+    tags:
+    - ADTSiliconEmotes
+  icon: ADT/Interface/Emotes/Vocal/startup.png
+  chatMessages: [включается.]
+  chatTriggers:
+    - включается
+    - активируется
+
+- type: emote
+  id: Error
+  name: chat-emote-name-error
+  category: Vocal
+  whitelist:
+    requireAll: true
+    components:
+    - Vocal
+    tags:
+    - ADTSiliconEmotes
+  icon: ADT/Interface/Emotes/Vocal/error.png
+  chatMessages: [издаёт звук ошибки.]
+  chatTriggers:
+    - издаёт звук ошибки
+    - выдаёт ошибку
+    - недовольно пищит
+    - недовольно гудит
+
+- type: emote
+  id: Calculating
+  name: chat-emote-name-calculating
+  category: Vocal
+  whitelist:
+    requireAll: true
+    components:
+    - Vocal
+    tags:
+    - ADTSiliconEmotes
+  icon: ADT/Interface/Emotes/Vocal/calculating.png
+  chatMessages: [издаёт звук вычисления.]
+  chatTriggers:
+    - издаёт звук вычисления
+    - вычисляет
+    - усердно думает
+    - издаёт звук звонка
+    - звонит
+    - издаёт звук вызова
+
+- type: emote
   id: Spit
   name: chat-emote-name-spit
   icon: ADT/Interface/Emotes/spit.png
@@ -315,7 +389,7 @@
     components:
     - BorgChassis
     tags:
-    - ADTSiliconEmotes
+    - SiliconEmotes
   chatMessages: ["chat-emote-msg-spit"]
   chatTriggers:
     - spit
@@ -328,6 +402,60 @@
     - харкнуло
     - харкает
     - делает харчок
+
+- type: emote
+  id: IPCCuteSurprised
+  name: chat-emote-name-cute-surprised
+  icon: Interface/Emotes/scream.png
+  category: Vocal
+  whitelist:
+    requireAll: true
+    components:
+    - Vocal
+    tags:
+    - ADTIPCCuteEmotes
+  blacklist:
+    components:
+    - BorgChassis
+    tags:
+    - SiliconEmotes
+  chatMessages: [удивляется!]
+  chatTriggers:
+    - удивляется
+
+- type: emote
+  id: IPCCuteScared
+  name: chat-emote-name-cute-scared
+  icon: Interface/Emotes/scream.png
+  category: Vocal
+  whitelist:
+    requireAll: true
+    components:
+    - Vocal
+    tags:
+    - ADTIPCCuteEmotes
+  blacklist:
+    components:
+    - BorgChassis
+    tags:
+    - SiliconEmotes
+  chatMessages: [пугается!]
+  chatTriggers:
+    - пугается
+
+- type: emote
+  id: IPCDeathgasp
+  name: chat-emote-name-deathgasp
+  icon: Interface/Emotes/deathgasp.png
+  whitelist:
+    requireAll: true
+    components:
+    - MobState
+    tags:
+    - ADTSiliconEmotes
+  chatMessages: ["chat-emote-msg-deathgasp-ipc"]
+  chatTriggers:
+  - ipcdeathgasp
 
   #Vox
 
@@ -386,7 +514,7 @@
   chatMessages: [chat-emote-msg-pop]
   chatTriggers:
     - чпок
-
+    - чпокает
 
 - type: emote
   id: Bubbles
@@ -402,6 +530,8 @@
   chatMessages: [chat-emote-msg-bubbles]
   chatTriggers:
     - булькает
+    - бурлит
+    - пускает пузыри
 
 # Shadekin
 
@@ -517,3 +647,112 @@
     - машет своими крылышками
     - взмахивает своими крыльями
     - взмахивает своими крылышками
+
+# Novakid
+
+- type: emote
+  id: FierySounds
+  name: chat-emote-name-fiery-sounds
+  category: Vocal
+  whitelist:
+    requireAll: true
+    components:
+    - Vocal
+    tags:
+    - ADTNovakidEmotes
+  icon: ADT/Interface/Emotes/Vocal/fire.png
+  chatMessages: [chat-emote-msg-fiery-sounds]
+  chatTriggers:
+    - потрескивает огнём
+    - потрескивает огнем
+    - издаёт пламенные звуки
+    - издает пламенные звуки
+    - издаёт пламеные звуки
+    - издает пламеные звуки
+    - разгорается
+    - разгораеться
+    - разгарается
+    - разгараеться
+    - полыхает
+    - тихо потрескивает огнём
+    - тихо потрескивает огнем
+    - тихо издаёт пламенные звуки
+    - тихо издает пламенные звуки
+    - тихо разгорается
+    - тихо полыхает
+    - громко потрескивает огнём
+    - громко потрескивает огнем
+    - громко издаёт пламенные звуки
+    - громко издает пламенные звуки
+    - громко разгорается
+    - громко полыхает
+
+## Celecern
+- type: emote
+  id: ADTCelecernSnort
+  name: chat-emote-name-adt-celecern-snort
+  category: Vocal
+  whitelist:
+    tags:
+    - ADTCelecernEmotes
+  icon: ADT/Interface/Emotes/Vocal/snort.png
+  chatMessages: [фыркает]
+  chatTriggers:
+    - фыркает
+    - фыркает.
+    - фыркает!
+    - фыркнуть
+    - snort
+    - snorts
+
+- type: emote
+  id: ADTCelecernClop
+  name: chat-emote-name-adt-celecern-clop
+  category: General
+  whitelist:
+    tags:
+    - ADTCelecernEmotes
+  icon: ADT/Interface/Emotes/clop.png
+  chatMessages: [стучит копытом]
+  chatTriggers:
+    - стучит копытом
+    - стучит копытом.
+    - стукнуть копытом
+    - топает копытом
+    - hoof stomp
+    - stomps hoof
+
+- type: emote
+  id: ADTCelecernEarFlick
+  name: chat-emote-name-adt-celecern-ear-flick
+  category: General
+  whitelist:
+    tags:
+    - ADTCelecernEmotes
+  icon: ADT/Interface/Emotes/ear_flick.png
+  chatMessages: [дёргает ухом]
+  chatTriggers:
+    - дёргает ухом
+    - дёргает ухом.
+    - дергает ухом
+    - дёрнуть ухом
+    - дернуть ухом
+    - ear flick
+
+- type: emote
+  id: ADTRumble
+  name: chat-emote-name-adt-rumble
+  category: Vocal
+  icon: ADT/Interface/Emotes/Vocal/growl.png
+  whitelist:
+    components:
+    - LizardAccent
+  blacklist:
+    tags:
+    - ADTSiliconEmotes
+  chatMessages: [утробно урчит]
+  chatTriggers:
+    - утробно урчит
+    - утробно урчит.
+    - rumble
+    - rumbles

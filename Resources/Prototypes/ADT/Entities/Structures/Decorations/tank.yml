@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   id: ADTDecorationTankETP145
   name: ETP-145
   description: Heavy as a really heavy thing.
@@ -30,8 +30,9 @@
         - MachineLayer
   - type: Climbable
   - type: Damageable
-    damageContainer: Inorganic
     damageModifierSet: Metallic
+  - type: Injurable
+    damageContainer: Inorganic
   - type: Destructible
     thresholds:
       - trigger:
@@ -64,6 +65,15 @@
     footstepSoundCollection:
       path: /Audio/ADT/Misc/tank.ogg
   - type: Mech
+    maxIntegrity: 432
+    baseState: t34tank
+    openState: t34tank-open
+    brokenState: t34tank-broken
+    equipmentWhitelist:
+      tags:
+      - ADTMechEquipmentGeneral
+      - ADTMechEquipmentSec
+  - type: ADTMech
     modifiers:
       coefficients: #Коэффициент для тяжелобронированных мехов
         Blunt: 0.1
@@ -73,18 +83,13 @@
         Radiation: 0
         Caustic: 0.1
         Structural: 0.1
-    maxintegrity: 360
-    baseState: t34tank
-    openState: t34tank-open
-    brokenState: t34tank-broken
-    mechToPilotDamageMultiplier: 0.0 #Боец в тяжелом мехе не должен получать урон пока сам мех - жив
-    pilotWhitelist:
+    pilotDamageMultiplier: 0.0 #Боец в тяжелом мехе не должен получать урон пока сам мех - жив
+  - type: Vehicle
+    operatorWhitelist:
       components:
-        - HumanoidAppearance
-    equipmentWhitelist:
-      tags:
-      - ADTMechEquipmentGeneral
-      - ADTMechEquipmentSec
+        - HumanoidProfile
+  - type: VehicleHandBlocker
+    blockedHands: 2
   - type: MovementSpeedModifier
     baseWalkSpeed: 1.2
     baseSprintSpeed: 2
@@ -98,10 +103,10 @@
     clickInsert: false
   # ADT-tweak start. Правим очки здоровья меха
   - type: Destructible
-    thresholds:
+    thresholdsOverride:
     - trigger:
         !type:DamageTrigger
-        damage: 450
+        damage: 540
       behaviors:
       - !type:PlaySoundBehavior
         sound:

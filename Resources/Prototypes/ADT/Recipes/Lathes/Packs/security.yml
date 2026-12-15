@@ -10,12 +10,32 @@
   id: ADTMagazineUraniumPack
   recipes:
   - ADTMagazineMagnumIncendiary
-  - ADTMagazineMagnumUranium
-  - ADTMagazineShotgunUranium
+  # - ADTMagazineMagnumUranium
+  # - ADTMagazineShotgunUranium
+
+# - type: latheRecipePack
+#   id: AmmoTechFabUraniumStatic
+#   recipes:
+#   - MagazineRifleUranium
+#   - MagazineBoxRifleUranium
+#   - MagazineLightRifleUranium
+#   - MagazineBoxLightRifleUranium
+#   - MagazinePistolUranium
+#   - MagazinePistolSubMachineGunUranium
+#   - MagazineBoxPistolUranium
+#   - SpeedLoaderMagnumUranium
+#   - MagazineBoxMagnumUranium
+#   - BoxShotgunUranium
+#   - ADTMagazineMagnumUranium
+#   - ADTMagazineShotgunUranium
+#   - ADTMagazineBoxMagnumLesserUranium
+#   - ADTSpeedLoaderMagnumLesserUranium
+
 
 - type: latheRecipePack
   id: ADTAttachmentPack
   recipes:
+  - ADTAttachmentMagneticHarnessRecipe
   - ADTAttachmentVerticalGripRecipe
   - ADTAttachmentLaserSightRecipe
   - ADTAttachmentReflexSightRecipe

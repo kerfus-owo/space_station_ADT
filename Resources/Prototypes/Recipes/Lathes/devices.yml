@@ -65,7 +65,15 @@
     Steel: 100
     Plastic: 200
     Glass: 100
-    Copper: 200  #ADT-BFUU-Tweak
+
+- type: latheRecipe
+  parent: BasePartRecipe
+  id: VoiceSensor
+  result: voicesensor
+  materials:
+    Steel: 100
+    Plastic: 200
+    Glass: 100
 
 - type: latheRecipe
   parent: BasePartRecipe
@@ -98,6 +106,18 @@
     Steel: 400
     Glass: 100
     Copper: 100  #ADT-BFUU-Tweak
+
+- type: latheRecipe
+  id: TeleporterChipBlank
+  result: TeleporterChipBlank
+  categories:
+  - Tools
+  - Research
+  completetime: 2
+  materials:
+    Steel: 50
+    Plastic: 50
+    Plasma: 25
 
 - type: latheRecipe
   parent: BaseToolRecipe
@@ -170,7 +190,7 @@
 
 - type: latheRecipe
   id: WeaponForceGun
-  result: WeaponForceGun
+  result: WeaponForceGunEmpty
   categories:
   - Tools
   completetime: 5
@@ -214,7 +234,7 @@
 
 - type: latheRecipe
   id: WeaponTetherGun
-  result: WeaponTetherGun
+  result: WeaponTetherGunEmpty
   categories:
   - Tools
   completetime: 5
@@ -233,3 +253,23 @@
     Steel: 500
     Glass: 400
     Gold: 100
+
+- type: latheRecipe
+  id: CableDetStack1
+  result: CableDetStack1
+  categories:
+  - Weapons
+  completetime: 2
+  materials:
+    Plastic: 50
+    Plasma: 25
+    Gold: 20
+
+- type: latheRecipe
+  id: EmptyDetonator
+  result: EmptyDetonator
+  categories:
+  - Weapons
+  completetime: 3
+  materials:
+    Steel: 100

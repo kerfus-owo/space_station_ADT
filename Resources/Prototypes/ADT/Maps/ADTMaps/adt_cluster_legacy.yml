@@ -20,7 +20,7 @@
         - type: StationJobs
           availableJobs:
             # Centcom specialists
-            ADTCentcomConsultant: [ 1, 1 ] #ADT-Roles
+            # ADTCentcomConsultant: [ 1, 1 ] #ADT-Roles # Убрано по голосованию
             ADTBlueShieldOfficer: [ 1, 1 ] #ADT-Roles
 
             # Command
@@ -46,6 +46,7 @@
             # Med
             ChiefMedicalOfficer: [ 1, 1 ]
             Chemist: [ 1, 1 ]
+            ADTVirologist: [ 2, 2 ]
             MedicalDoctor: [ 2, 2 ]
             MedicalIntern: [ 2, 2 ]
             ADTPathologist: [ 1, 1 ]
@@ -81,7 +82,7 @@
             # Juridical
             Lawyer: [ 1, 1 ]
             IAA: [ 1, 1 ]
-            Magistrat: [ 1, 1 ]
+            # Magistrat: [ 1, 1 ]
 
             # Silicon
             StationAi: [ 1, 1 ]

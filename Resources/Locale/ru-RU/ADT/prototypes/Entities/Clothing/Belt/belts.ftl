@@ -4,7 +4,7 @@ ent-ADTClothingBeltSheathOCK = сабельные ножны ЦентКом
 ent-ADTClothingBeltBlackSuspenders = чёрные подтяжки
     .desc = Обычные чёрные подтяжки, сделанные из эластичной ленты, с добавлением резины. Производство компании "Modeling Agency Dar-Vaxed".
 
-ent-ADTClothingBeltBrownSuspenders = кожанные подтяжки
+ent-ADTClothingBeltBrownSuspenders = кожаные подтяжки
     .desc = Обычные подтяжки из грубой кожи. Производство компании "Modeling Agency Dar-Vaxed".
 
 ent-ADTClothingBeltMedicalSecurity = охранно-медицинский пояс
@@ -16,6 +16,10 @@ ent-ADTClothingBeltMedicalSecurityFilled = охранно-медицинский
 ent-ADTClothingBeltInvestigatorHolsterFill = кобура следователя СБ
     .desc = Кобура с табельным оружием следователя СБ - пистолетом с магазинами нелетальных и летальных патронов.
     .suffix = { "" }
+
+ent-ADTClothingBeltHolsterN1984Fill = плечевая кобура
+    .desc = Кобура для ношения пистолета и боеприпасов. ВНИМАНИЕ: Только для особо крутых.
+    .suffix = { "Полный, N1984" }
 
 ent-ADTClothingBeltWarTSF = разгрузочный жилет армии ТСФ
     .desc = Разгрузочный жилет пехотинца Транс-Солнечной Федерации.
@@ -61,4 +65,4 @@ ent-ADTBureaucraticBelt = бюрократический пояс
 ent-ADTClothingBeltSheathZero = { ent-ADTClothingBeltSheathZeroFilled }
     .desc = { ent-ADTClothingBeltSheathZeroFilled.desc }
 ent-ADTClothingChemdisBelt = химразпояс 4000
-    .desc = Крайне компактная версия утаревшего ныне химического раздатчика, сделанная для переноски химикатов в кувшинах.
+    .desc = Крайне компактная версия устаревшего ныне химического раздатчика, сделанная для переноски химикатов в кувшинах.

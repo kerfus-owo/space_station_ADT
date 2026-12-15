@@ -1,4 +1,16 @@
 - type: latheRecipe
+  id: ADTAiRemoteBrain
+  result: ADTAiRemoteBrain
+  completetime: 4
+  materials:
+    Steel: 500
+    Plastic: 500
+    Gold: 100
+    Silver: 100
+    Plasma: 1000
+    Zinc: 200
+
+- type: latheRecipe
   id: ADTBorgModuleHarm
   result: ADTBorgModuleHarm
   completetime: 3
@@ -11,8 +23,8 @@
     Copper: 400
 
 - type: latheRecipe
-  id: ADTBorgModuleDisabler
-  result: ADTBorgModuleDisabler
+  id: ADTBorgModuleDetention
+  result: ADTBorgModuleDetention
   completetime: 3
   materials:
     Steel: 500
@@ -23,13 +35,15 @@
     Copper: 500
 
 - type: latheRecipe
-  id: ADTBorgModuleDetention
-  result: ADTBorgModuleDetention
+  id: ADTBorgModuleAdvancedSalvage
+  result: ADTBorgModuleAdvancedSalvage
   completetime: 3
   materials:
     Steel: 500
     Glass: 500
     Plastic: 250
+    Gold: 50
+    Plasma: 50
     Copper: 500
 
 - type: latheRecipe
@@ -42,6 +56,15 @@
     Plastic: 250
     Gold: 50
     Copper: 250
+
+- type: latheRecipe
+  id: BorgModuleRPED
+  result: BorgModuleRPED
+  completetime: 3
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
 
 - type: latheRecipe
   id: ADTCustomLawCircuitBoard
@@ -183,6 +206,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModAntigrav
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModAntigrav
   completetime: 2
   materials:
@@ -192,6 +217,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModApparatus
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModApparatus
   completetime: 2
   materials:
@@ -201,7 +228,82 @@
     Copper: 200
 
 - type: latheRecipe
+  id: ADTModsuitModStatusReadout
+  categories:
+    - ADTModsuitModules
+  result: ADTModsuitModStatusReadout
+  completetime: 2
+  materials:
+    Steel: 100
+    Plastic: 250
+    Glass: 200
+    Copper: 200
+
+- type: latheRecipe
+  id: ADTModsuitModGPS
+  categories:
+    - ADTModsuitModules
+  result: ADTModsuitModGPS
+  completetime: 2
+  materials:
+    Steel: 100
+    Plastic: 250
+    Glass: 200
+    Copper: 200
+
+- type: latheRecipe
+  id: ADTModsuitModDefibrillator
+  categories:
+    - ADTModsuitModules
+  result: ADTModsuitModDefibrillator
+  completetime: 2
+  materials:
+    Steel: 200
+    Plastic: 250
+    Glass: 200
+    Copper: 200
+    Silver: 100
+
+- type: latheRecipe
+  id: ADTModsuitModAnomalyScanner
+  categories:
+    - ADTModsuitModules
+  result: ADTModsuitModAnomalyScanner
+  completetime: 2
+  materials:
+    Steel: 100
+    Plastic: 250
+    Glass: 200
+    Copper: 200
+
+- type: latheRecipe
+  id: ADTModsuitModHealthAnalyzer
+  categories:
+    - ADTModsuitModules
+  result: ADTModsuitModHealthAnalyzer
+  completetime: 2
+  materials:
+    Steel: 100
+    Plastic: 250
+    Glass: 200
+    Copper: 200
+
+- type: latheRecipe
+  id: ADTModsuitModReagentScanner
+  categories:
+    - ADTModsuitModules
+  result: ADTModsuitModReagentScanner
+  completetime: 2
+  materials:
+    Steel: 100
+    Plastic: 250
+    Glass: 200
+    Copper: 200
+
+- type: latheRecipe
   id: ADTModsuitModDrill
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModDrill
   completetime: 2
   materials:
@@ -212,6 +314,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModJetpack
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModJetpack
   completetime: 2
   materials:
@@ -222,6 +326,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModMagboot
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModMagboot
   completetime: 2
   materials:
@@ -232,6 +338,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModNightVision
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModNightVision
   completetime: 2
   materials:
@@ -243,6 +351,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModStun
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModStun
   completetime: 2
   materials:
@@ -251,19 +361,21 @@
     Gold: 100
     Copper: 200
 
-- type: latheRecipe
-  id: ADTModsuitModPowerKick
-  result: ADTModsuitModPowerKick
-  completetime: 2
-  materials:
-    Steel: 1000
-    Plastic: 400
-    Gold: 500
-    Silver: 600
-    Copper: 200
+#- type: latheRecipe
+#  id: ADTModsuitModPowerKick
+#  result: ADTModsuitModPowerKick
+#  completetime: 2
+#  materials:
+#    Steel: 1000
+#    Plastic: 400
+#    Gold: 500
+#    Silver: 600
+#    Copper: 200
 
 - type: latheRecipe
   id: ADTModsuitModSechud
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModSechud
   completetime: 2
   materials:
@@ -273,7 +385,45 @@
     Copper: 200
 
 - type: latheRecipe
+  id: ADTModsuitModDiagnosticVisor
+  categories:
+    - ADTModsuitModules
+  result: ADTModsuitModDiagnosticVisor
+  completetime: 2
+  materials:
+    Steel: 100
+    Plastic: 250
+    Glass: 200
+    Copper: 200
+
+- type: latheRecipe
+  id: ADTModsuitModBodycam
+  categories:
+    - ADTModsuitModules
+  result: ADTModsuitModBodycam
+  completetime: 2
+  materials:
+    Steel: 100
+    Plastic: 250
+    Glass: 300
+    Copper: 200
+
+- type: latheRecipe
+  id: ADTModsuitModMesonVision
+  categories:
+    - ADTModsuitModules
+  result: ADTModsuitModMesonVision
+  completetime: 2
+  materials:
+    Steel: 100
+    Plastic: 250
+    Glass: 500
+    Copper: 200
+
+- type: latheRecipe
   id: ADTModsuitModStorage
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModStorage
   completetime: 2
   materials:
@@ -284,7 +434,35 @@
     Copper: 200
 
 - type: latheRecipe
+  id: ADTModsuitModSatchelStorage
+  categories:
+    - ADTModsuitModules
+  result: ADTModsuitModSatchelStorage
+  completetime: 2
+  materials:
+    Steel: 1500
+    Plastic: 400
+    Glass: 500
+    Silver: 100
+    Copper: 200
+
+- type: latheRecipe
+  id: ADTModsuitModDuffelbagStorage
+  categories:
+    - ADTModsuitModules
+  result: ADTModsuitModDuffelbagStorage
+  completetime: 2
+  materials:
+    Steel: 1500
+    Plastic: 400
+    Glass: 500
+    Silver: 100
+    Copper: 200
+
+- type: latheRecipe
   id: ADTModsuitModWelding
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModWelding
   completetime: 2
   materials:
@@ -295,6 +473,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModArmor
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModArmor
   completetime: 2
   materials:
@@ -306,6 +486,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModStorageLarge
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModStorageLarge
   completetime: 2
   materials:
@@ -317,6 +499,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModTray
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModTray
   completetime: 2
   materials:
@@ -326,6 +510,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModIsulation
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModIsulation
   completetime: 2
   materials:
@@ -337,6 +523,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModJump
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModJump
   completetime: 2
   materials:
@@ -368,6 +556,8 @@
 
 - type: latheRecipe
   id: ADTModsuitModEmpProtection
+  categories:
+    - ADTModsuitModules
   result: ADTModsuitModEmpProtection
   completetime: 1
   materials:
@@ -377,3 +567,41 @@
     Silver: 200
     Copper: 800
     Zinc: 700
+
+- type: latheRecipe
+  id: ADTClothingBeltManipulator
+  result: ADTClothingBeltManipulator
+  completetime: 5
+  materials:
+    Steel: 500
+    Plastic: 500
+    Gold: 100
+    Plasma: 50
+    Cloth: 500
+
+- type: latheRecipe
+  id: ADTJanicartUpgradeBuffer
+  result: ADTJanicartUpgradeBuffer
+  completetime: 2
+  materials:
+    Steel: 500
+    Plastic: 500
+    Copper: 300
+
+- type: latheRecipe
+  id: ADTJanicartUpgradeVacuum
+  result: ADTJanicartUpgradeVacuum
+  completetime: 2
+  materials:
+    Steel: 500
+    Plastic: 500
+    Copper: 300
+
+- type: latheRecipe
+  id: ADTJanicartUpgradeSpeed
+  result: ADTJanicartUpgradeSpeed
+  completetime: 2
+  materials:
+    Steel: 500
+    Plastic: 500
+    Gold: 200

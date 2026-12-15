@@ -9,10 +9,11 @@ using Content.Server.Corvax.GuideGenerator;
 using Content.Server.Corvax.DiscordAuth;
 using Content.Server.Corvax.JoinQueue;
 using Content.Server.Corvax.Sponsors;
-using Content.Server.Corvax.TTS;
+using Content.Server.ADT.TTS;
 using Content.Server.Database;
 using Content.Server.Discord.DiscordLink;
 using Content.Server.EUI;
+using Content.Server.FeedbackSystem;
 using Content.Server.GameTicking;
 using Content.Server.GhostKick;
 using Content.Server.GuideGenerator;
@@ -20,8 +21,6 @@ using Content.Server.Info;
 using Content.Server.IoC;
 using Content.Server.Maps;
 using Content.Server.NodeContainer.NodeGroups;
-using Content.Server.Objectives;
-using Content.Server.Players;
 using Content.Server.Players.JobWhitelist;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Players.RateLimiting;
@@ -30,158 +29,183 @@ using Content.Server.ServerInfo;
 using Content.Server.ServerUpdates;
 using Content.Server.Voting.Managers;
 using Content.Shared.CCVar;
-using Content.Shared.Kitchen;
 using Content.Shared.Localizations;
 using Robust.Server;
 using Robust.Server.ServerStatus;
 using Robust.Shared.Configuration;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Content.Server.ADT.Antag;
 using Content.Server.ADT.Export;
+using Content.Server.ADT.JoinQueue;
+using Content.Server.ADT.MapRotation;
+using Content.Server.ADT.PerfMetrics; // ADT-Tweak
+using Content.Shared.Emp;
 
 namespace Content.Server.Entry
 {
-    public sealed class EntryPoint : GameServer
+    public sealed partial class EntryPoint : GameServer
     {
         internal const string ConfigPresetsDir = "/ConfigPresets/";
         private const string ConfigPresetsDirBuild = $"{ConfigPresetsDir}Build/";
 
-        private EuiManager _euiManager = default!;
-        private IVoteManager _voteManager = default!;
-        private ServerUpdateManager _updateManager = default!;
-        private PlayTimeTrackingManager? _playTimeTracking;
-        private IEntitySystemManager? _sysMan;
-        private IServerDbManager? _dbManager;
-        private IWatchlistWebhookManager _watchlistWebhookManager = default!;
-        private IConnectionManager? _connectionManager;
+        [Dependency] private CVarControlManager _cvarCtrl = default!;
+        [Dependency] private ContentLocalizationManager _loc = default!;
+        [Dependency] private ContentNetworkResourceManager _netResMan = default!;
+        [Dependency] private DiscordChatLink _discordChatLink = default!;
+        [Dependency] private DiscordLink _discordLink = default!;
+        [Dependency] private EuiManager _euiManager = default!;
+        [Dependency] private GhostKickManager _ghostKick = default!;
+        [Dependency] private IAdminManager _admin = default!;
+        [Dependency] private IAdminLogManager _adminLog = default!;
+        [Dependency] private IAfkManager _afk = default!;
+        [Dependency] private IBanManager _ban = default!;
+        [Dependency] private IChatManager _chatSan = default!;
+        [Dependency] private IChatSanitizationManager _chat = default!;
+        [Dependency] private IComponentFactory _factory = default!;
+        [Dependency] private IConfigurationManager _cfg = default!;
+        [Dependency] private IConnectionManager _connection = default!;
+        [Dependency] private IEntitySystemManager _entSys = default!;
+        [Dependency] private IGameMapManager _gameMap = default!;
+        [Dependency] private ILogManager _log = default!;
+        [Dependency] private INodeGroupFactory _nodeFactory = default!;
+        [Dependency] private IPrototypeManager _proto = default!;
+        [Dependency] private IResourceManager _res = default!;
+        [Dependency] private IServerDbManager _dbManager = default!;
+        [Dependency] private IServerPreferencesManager _preferences = default!;
+        [Dependency] private IStatusHost _host = default!;
+        [Dependency] private IVoteManager _voteManager = default!;
+        [Dependency] private IWatchlistWebhookManager _watchlistWebhookManager = default!;
+        [Dependency] private JobWhitelistManager _job = default!;
+        [Dependency] private MultiServerKickManager _multiServerKick = default!;
+        [Dependency] private PlayTimeTrackingManager _playTimeTracking = default!;
+        [Dependency] private PlayerRateLimitManager _rateLimit = default!;
+        [Dependency] private RulesManager _rules = default!;
+        [Dependency] private ServerApi _serverApi = default!;
+        [Dependency] private ServerInfoManager _serverInfo = default!;
+        [Dependency] private ServerUpdateManager _updateManager = default!;
+        [Dependency] private ServerFeedbackManager _feedbackManager = null!;
+
+        public override void PreInit()
+        {
+            ServerContentIoC.Register(Dependencies);
+            foreach (var callback in TestingCallbacks)
+            {
+                var cast = (ServerModuleTestingCallbacks)callback;
+                cast.ServerBeforeIoC?.Invoke();
+            }
+
+            Dependencies.Resolve<IRobustSerializer>().FloatFlags = SerializerFloatFlags.RemoveReadNan;
+        }
 
         /// <inheritdoc />
         public override void Init()
         {
             base.Init();
+            Dependencies.BuildGraph();
+            Dependencies.InjectDependencies(this);
 
-            var cfg = IoCManager.Resolve<IConfigurationManager>();
-            var res = IoCManager.Resolve<IResourceManager>();
-            var logManager = IoCManager.Resolve<ILogManager>();
+            LoadConfigPresets(_cfg, _res, _log.GetSawmill("configpreset"));
 
-            LoadConfigPresets(cfg, res, logManager.GetSawmill("configpreset"));
+            var aczProvider = new ContentMagicAczProvider(Dependencies);
+            _host.SetMagicAczProvider(aczProvider);
 
-            var aczProvider = new ContentMagicAczProvider(IoCManager.Resolve<IDependencyCollection>());
-            IoCManager.Resolve<IStatusHost>().SetMagicAczProvider(aczProvider);
+            _factory.DoAutoRegistrations();
+            _factory.IgnoreMissingComponents("Visuals");
+            _factory.RegisterIgnore(IgnoredComponents.List);
+            _factory.GenerateNetIds();
 
-            var factory = IoCManager.Resolve<IComponentFactory>();
-            var prototypes = IoCManager.Resolve<IPrototypeManager>();
+            _proto.RegisterIgnore("parallax");
 
-            factory.DoAutoRegistrations();
-            factory.IgnoreMissingComponents("Visuals");
+            _loc.Initialize();
 
-            factory.RegisterIgnore(IgnoredComponents.List);
+            var dest = _cfg.GetCVar(CCVars.DestinationFile);
+            if (!string.IsNullOrEmpty(dest))
+                return; //hacky but it keeps load times for the generator down.
 
-            prototypes.RegisterIgnore("parallax");
+            _log.GetSawmill("Storage").Level = LogLevel.Info;
+            _log.GetSawmill("db.ef").Level = LogLevel.Info;
 
-            ServerContentIoC.Register();
-
-            foreach (var callback in TestingCallbacks)
-            {
-                var cast = (ServerModuleTestingCallbacks) callback;
-                cast.ServerBeforeIoC?.Invoke();
-            }
-
-            IoCManager.BuildGraph();
-            factory.GenerateNetIds();
-            var configManager = IoCManager.Resolve<IConfigurationManager>();
-            var dest = configManager.GetCVar(CCVars.DestinationFile);
-            IoCManager.Resolve<ContentLocalizationManager>().Initialize();
-            if (string.IsNullOrEmpty(dest)) //hacky but it keeps load times for the generator down.
-            {
-                _euiManager = IoCManager.Resolve<EuiManager>();
-                _voteManager = IoCManager.Resolve<IVoteManager>();
-                _updateManager = IoCManager.Resolve<ServerUpdateManager>();
-                _playTimeTracking = IoCManager.Resolve<PlayTimeTrackingManager>();
-                _connectionManager = IoCManager.Resolve<IConnectionManager>();
-                _sysMan = IoCManager.Resolve<IEntitySystemManager>();
-                _dbManager = IoCManager.Resolve<IServerDbManager>();
-                _watchlistWebhookManager = IoCManager.Resolve<IWatchlistWebhookManager>();
-
-                logManager.GetSawmill("Storage").Level = LogLevel.Info;
-                logManager.GetSawmill("db.ef").Level = LogLevel.Info;
-
-                IoCManager.Resolve<IAdminLogManager>().Initialize();
-                IoCManager.Resolve<IConnectionManager>().Initialize();
-                _dbManager.Init();
-                IoCManager.Resolve<IServerPreferencesManager>().Init();
-                IoCManager.Resolve<INodeGroupFactory>().Initialize();
-                IoCManager.Resolve<ContentNetworkResourceManager>().Initialize();
-                IoCManager.Resolve<GhostKickManager>().Initialize();
-                IoCManager.Resolve<DiscordAuthManager>().Initialize(); // Corvax-DiscordAuth
-                IoCManager.Resolve<SponsorsManager>().Initialize(); // Corvax-Sponsors
-                IoCManager.Resolve<JoinQueueManager>().Initialize(); // Corvax-Queue
-                IoCManager.Resolve<TTSManager>().Initialize(); // Corvax-TTS
-                IoCManager.Resolve<ExportManager>().Initialize();   // ADT Export
-                IoCManager.Resolve<ServerInfoManager>().Initialize();
-                IoCManager.Resolve<ServerApi>().Initialize();
-
-                _voteManager.Initialize();
-                _updateManager.Initialize();
-                _playTimeTracking.Initialize();
-                _watchlistWebhookManager.Initialize();
-                IoCManager.Resolve<JobWhitelistManager>().Initialize();
-                IoCManager.Resolve<PlayerRateLimitManager>().Initialize();
-            }
+            _adminLog.Initialize();
+            _connection.Initialize();
+            _dbManager.Init();
+            _preferences.Init();
+            _nodeFactory.Initialize();
+            _netResMan.Initialize();
+            _ghostKick.Initialize();
+            _serverInfo.Initialize();
+            _serverApi.Initialize();
+            _voteManager.Initialize();
+            _updateManager.Initialize();
+            _playTimeTracking.Initialize();
+            _watchlistWebhookManager.Initialize();
+            _job.Initialize();
+            _rateLimit.Initialize();
+            IoCManager.Resolve<ExportManager>().Initialize(); // ADT-tweak: export
+            IoCManager.Resolve<TTSManager>().Initialize(); // ADT-Tweak
+            IoCManager.Resolve<SponsorsManager>().Initialize(); // Corvax-Sponsors
+            IoCManager.Resolve<Content.Server.ADT.Sponsors.SponsorManager>().Initialize(); // ADT-Tweak
+            IoCManager.Resolve<JoinQueueManager>().Initialize(); // Corvax-Queue
+            IoCManager.Resolve<QueueGamesManager>().Initialize(); // ADT-Tweak: queue games
+            IoCManager.Resolve<AntagRollBonusManager>().Initialize(); // ADT Antag roll bonus
+            IoCManager.Resolve<MapRotationManager>().Initialize(); // ADT-Tweak
         }
 
         public override void PostInit()
         {
             base.PostInit();
 
-            IoCManager.Resolve<IChatSanitizationManager>().Initialize();
-            IoCManager.Resolve<IChatManager>().Initialize();
-            var configManager = IoCManager.Resolve<IConfigurationManager>();
-            var resourceManager = IoCManager.Resolve<IResourceManager>();
-            var dest = configManager.GetCVar(CCVars.DestinationFile);
+            _chatSan.Initialize();
+            _chat.Initialize();
+            var dest = _cfg.GetCVar(CCVars.DestinationFile);
             if (!string.IsNullOrEmpty(dest))
             {
                 var resPath = new ResPath(dest).ToRootedPath();
-                var file = resourceManager.UserData.OpenWriteText(resPath.WithName("chem_" + dest));
+                var file = _res.UserData.OpenWriteText(resPath.WithName("chem_" + dest));
                 ChemistryJsonGenerator.PublishJson(file);
                 file.Flush();
-                file = resourceManager.UserData.OpenWriteText(resPath.WithName("react_" + dest));
+                file = _res.UserData.OpenWriteText(resPath.WithName("react_" + dest));
                 ReactionJsonGenerator.PublishJson(file);
                 file.Flush();
                 // Corvax-Wiki-Start
-                file = resourceManager.UserData.OpenWriteText(resPath.WithName("entity_" + dest));
+                file = _res.UserData.OpenWriteText(resPath.WithName("entity_" + dest));
                 EntityJsonGenerator.PublishJson(file);
                 file.Flush();
-                file = resourceManager.UserData.OpenWriteText(resPath.WithName("mealrecipes_" + dest));
+                file = _res.UserData.OpenWriteText(resPath.WithName("mealrecipes_" + dest));
                 MealsRecipesJsonGenerator.PublishJson(file);
                 file.Flush();
-                file = resourceManager.UserData.OpenWriteText(resPath.WithName("healthchangereagents_" + dest));
+                file = _res.UserData.OpenWriteText(resPath.WithName("healthchangereagents_" + dest));
                 HealthChangeReagentsJsonGenerator.PublishJson(file);
                 file.Flush();
                 // Corvax-Wiki-End
-                IoCManager.Resolve<IBaseServer>().Shutdown("Data generation done");
+                // ADT-Tweak-Start
+                file = _res.UserData.OpenWriteText(resPath.WithName("gas_" + dest));
+                Content.Server.ADT.GuideGenerator.GasJsonGenerator.PublishJson(file);
+                file.Flush();
+                file = _res.UserData.OpenWriteText(resPath.WithName("gasreact_" + dest));
+                Content.Server.ADT.GuideGenerator.GasReactionJsonGenerator.PublishJson(file);
+                file.Flush();
+                // ADT-Tweak-End
+                Dependencies.Resolve<IBaseServer>().Shutdown("Data generation done");
+                return;
             }
-            else
-            {
-                IoCManager.Resolve<RecipeManager>().Initialize();
-                IoCManager.Resolve<IAdminManager>().Initialize();
-                IoCManager.Resolve<IAfkManager>().Initialize();
-                IoCManager.Resolve<RulesManager>().Initialize();
 
-                IoCManager.Resolve<DiscordLink>().Initialize();
-                IoCManager.Resolve<DiscordChatLink>().Initialize();
-
-                _euiManager.Initialize();
-
-                IoCManager.Resolve<IGameMapManager>().Initialize();
-                IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<GameTicker>().PostInitialize();
-                IoCManager.Resolve<IBanManager>().Initialize();
-                IoCManager.Resolve<IConnectionManager>().PostInit();
-                IoCManager.Resolve<MultiServerKickManager>().Initialize();
-                IoCManager.Resolve<CVarControlManager>().Initialize();
-            }
+            _admin.Initialize();
+            _afk.Initialize();
+            _rules.Initialize();
+            _discordLink.Initialize();
+            _discordChatLink.Initialize();
+            _euiManager.Initialize();
+            _gameMap.Initialize();
+            _entSys.GetEntitySystem<GameTicker>().PostInitialize();
+            _ban.Initialize();
+            _connection.PostInit();
+            _multiServerKick.Initialize();
+            _cvarCtrl.Initialize();
+            _feedbackManager.Initialize();
         }
 
         public override void Update(ModUpdateLevel level, FrameEventArgs frameEventArgs)
@@ -190,8 +214,20 @@ namespace Content.Server.Entry
 
             switch (level)
             {
+                // ADT-Tweak-Start
+                case ModUpdateLevel.PreEngine:
+                {
+                    if (_entSys.TryGetEntitySystem<PerfMetricsSystem>(out var perfMetrics))
+                        perfMetrics.BeginTick();
+                    break;
+                }
+                // ADT-Tweak-End
                 case ModUpdateLevel.PostEngine:
                 {
+                    // ADT-Tweak-Start
+                    if (_entSys.TryGetEntitySystem<PerfMetricsSystem>(out var perfMetrics))
+                        perfMetrics.EndTick();
+                    // ADT-Tweak-End
                     _euiManager.SendUpdates();
                     _voteManager.Update();
                     break;
@@ -199,21 +235,28 @@ namespace Content.Server.Entry
 
                 case ModUpdateLevel.FramePostEngine:
                     _updateManager.Update();
-                    _playTimeTracking?.Update();
+                    _playTimeTracking.Update();
                     _watchlistWebhookManager.Update();
-                    _connectionManager?.Update();
+                    _connection.Update();
                     break;
             }
         }
 
         protected override void Dispose(bool disposing)
         {
-            _playTimeTracking?.Shutdown();
-            _dbManager?.Shutdown();
-            IoCManager.Resolve<ServerApi>().Shutdown();
+            var dest = _cfg.GetCVar(CCVars.DestinationFile);
+            if (!string.IsNullOrEmpty(dest))
+            {
+                _playTimeTracking.Shutdown();
+                _dbManager.Shutdown();
+            }
 
-            IoCManager.Resolve<DiscordLink>().Shutdown();
-            IoCManager.Resolve<DiscordChatLink>().Shutdown();
+            _serverApi.Shutdown();
+            IoCManager.Resolve<Content.Server.ADT.Sponsors.SponsorManager>().Shutdown(); // ADT-Tweak
+
+            // We don't care when or how this finishes, just spin the task off into the void.
+            _ = _discordLink.Shutdown();
+            _discordChatLink.Shutdown();
         }
 
         private static void LoadConfigPresets(IConfigurationManager cfg, IResourceManager res, ISawmill sawmill)

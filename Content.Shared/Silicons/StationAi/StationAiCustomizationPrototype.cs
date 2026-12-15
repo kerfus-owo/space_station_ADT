@@ -41,7 +41,7 @@ public sealed partial class StationAiCustomizationPrototype : IPrototype, IInher
     /// The prototype we inherit from.
     /// </summary>
     [ViewVariables]
-    [ParentDataFieldAttribute(typeof(AbstractPrototypeIdArraySerializer<StationAiCustomizationPrototype>))]
+    [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<StationAiCustomizationPrototype>))]
     public string[]? Parents { get; private set; }
 
     /// <summary>
@@ -51,4 +51,9 @@ public sealed partial class StationAiCustomizationPrototype : IPrototype, IInher
     [NeverPushInheritance]
     [AbstractDataField]
     public bool Abstract { get; private set; }
+
+    // ADT-Tweak-start
+    [DataField]
+    public int Priority = 0;
+    // ADT-Tweak-end
 }

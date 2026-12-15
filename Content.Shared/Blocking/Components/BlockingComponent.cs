@@ -3,32 +3,56 @@ using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Physics.Collision.Shapes;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
-namespace Content.Shared.Blocking;
+namespace Content.Shared.Blocking.Components;
 
 /// <summary>
 /// This component goes on an item that you want to use to block
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true)]
 public sealed partial class BlockingComponent : Component
 {
+    /// <summary>
+    /// The ID for the fixture that's dynamically created when blocking
+    /// </summary>
+    public const string BlockFixtureId = "blocking-active";
+
     /// <summary>
     /// The entity that's blocking
     /// </summary>
     [DataField, AutoNetworkedField]
     public EntityUid? User;
 
-    /// <summary>
-    /// Is it currently blocking?
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public bool IsBlocking;
+    //ADT-Tweak-Start
 
     /// <summary>
-    /// The ID for the fixture that's dynamically created when blocking
+    /// Is the shield working on a charge or not? If so, it will discharge from the damage received.
     /// </summary>
-    public const string BlockFixtureID = "blocking-active";
+    [DataField, AutoNetworkedField]
+    public bool IsCharging;
+
+    /// <summary>
+    /// Is the shield have a button to switch IsBlocking?
+    /// </summary>
+
+    [DataField, AutoNetworkedField]
+    public bool IsHasBlockingToggle = true;
+
+    /// <summary>
+    /// Is the shield collapsible?
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool IsToggle;
+
+    [DataField, AutoNetworkedField]
+    public float EnergyCostPerHit = 10f;
+    //ADT-Tweak-End
+
+    /// <summary>
+    /// Is it currently raised and using its <see cref="ActiveBlockFraction"/>?
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool IsRaised;
 
     /// <summary>
     /// The shape of the blocking fixture that will be dynamically spawned
@@ -39,14 +63,15 @@ public sealed partial class BlockingComponent : Component
     /// <summary>
     /// The damage modifer to use while passively blocking
     /// </summary>
-    [DataField("passiveBlockModifier", required: true)]
-    public DamageModifierSet PassiveBlockDamageModifer = default!;
+    [DataField(required: true)]
+    public DamageModifierSet PassiveBlockModifier = default!;
 
     /// <summary>
-    /// The damage modifier to use while actively blocking.
+    /// Optional damage modifier to use while actively blocking.
+    /// If this is null, shield will use the PassiveBlockModifier instead.
     /// </summary>
-    [DataField("activeBlockModifier", required: true)]
-    public DamageModifierSet ActiveBlockDamageModifier = default!;
+    [DataField]
+    public DamageModifierSet? ActiveBlockModifier;
 
     [DataField]
     public EntProtoId BlockingToggleAction = "ActionToggleBlock";
@@ -57,7 +82,8 @@ public sealed partial class BlockingComponent : Component
     /// <summary>
     /// The sound to be played when you get hit while actively blocking
     /// </summary>
-    [DataField] public SoundSpecifier BlockSound =
+    [DataField]
+    public SoundSpecifier BlockSound =
         new SoundPathSpecifier("/Audio/Weapons/block_metal1.ogg")
         {
             Params = AudioParams.Default.WithVariation(0.25f)

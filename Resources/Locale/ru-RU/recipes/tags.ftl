@@ -8,6 +8,7 @@ construction-graph-tag-clown-bike-horn = клаксон
 construction-graph-tag-clowne-horn = сломанный клаксон
 construction-graph-tag-happy-honk-meal = обед Хэппи Хонк
 construction-graph-tag-woeful-cluwne-meal = обед Жалкий Клувень
+construction-graph-tag-boxhug = коробка обнимашек
 # mime
 construction-graph-tag-suspenders = подтяжки
 construction-graph-tag-mime-meal = обед Хэппи Хонк мимское издание
@@ -46,8 +47,17 @@ construction-graph-tag-power-cell = батарея
 construction-graph-tag-potato-battery = картофельная батарея
 construction-graph-tag-super-compact-ai-chip = сверхкомпактный чип ИИ
 construction-graph-tag-micro-manipulator = манипулятор
+construction-graph-tag-empty-bottle = пустая бутылка
+construction-graph-tag-extinguisher = огнетушитель
 # other
 construction-graph-tag-light-bulb = лампочка
+# Adventure Space MIT
+construction-graph-tag-second-light-bulb = вторую лампочку
+construction-graph-tag-third-light-bulb = третью лампочку
+construction-graph-tag-fourth-light-bulb = четвёртую лампочку
+construction-graph-tag-fifth-light-bulb = пятую лампочку
+construction-graph-tag-blueprint-bsa = чертёж БСА
+# Adventure Space MIT
 construction-graph-tag-radio = радио
 construction-graph-tag-pipe = газовая труба
 construction-graph-tag-human-head = человеческая голова
@@ -65,7 +75,7 @@ construction-graph-tag-corgi-hide = шкура корги
 construction-graph-tag-apron = фартук
 construction-graph-tag-utility-belt = пояс для инструментов
 soil-construction-graph-any-mushroom = любой гриб
-construction-graph-tag-mop-basic = mop
+construction-graph-tag-mop-basic = швабра
 # toys
 construction-graph-tag-rubber-ducky = резиновая уточка
 construction-graph-tag-ghost = плюшевый призрак
@@ -93,6 +103,7 @@ construction-graph-tag-ripley-peripherals-control-module = модуль упра
 construction-graph-tag-door-electronics-circuit-board = микросхема шлюза
 construction-graph-tag-firelock-electronics-circuit-board = микросхема пожарного шлюза
 construction-graph-tag-conveyor-belt-assembly = конвейерная лента
+construction-graph-tag-station-ai-core-electronics = микросхема ядра станционного ИИ
 # tools
 construction-graph-tag-multitool = мультитул
 construction-graph-tag-health-analyzer = анализатор здоровья
@@ -113,6 +124,7 @@ construction-graph-tag-wallmount-substation-circuit-board = микросхема
 construction-graph-tag-surveillance-camera-monitor-board = плата монитор камер наблюдения
 construction-graph-tag-television-board = плата телевизора
 construction-graph-tag-freezer-electronics = микросхема холодильника
+construction-graph-tag-turret-control-electronics = микросхема панели управления охранной турели
 # crystals
 construction-graph-tag-cyan-crystal-shard = голубой осколок кристалла
 construction-graph-tag-blue-crystal-shard = синий осколок кристалла
@@ -132,3 +144,24 @@ construction-graph-tag-fire-helmet = пожарный шлем
 construction-graph-tag-spationaut-hardsuit = лёгкий скафандр утилизатора
 # clothing
 construction-graph-tag-backpack = рюкзак
+
+# lavaland
+construction-graph-tag-ash-drake-hide = шкура пепельного дракона
+construction-graph-tag-goliath-cloak = плащ из голиафа
+construction-graph-tag-improvised-shortbow = самодельный короткий лук
+construction-graph-tag-wooden-arrow = деревянная стрела
+construction-graph-tag-sinew-restraints = путы из сухожилий
+construction-graph-tag-bone-spear = костяное копьё
+construction-graph-tag-raw-goliath-meat = сырое мясо голиафа
+construction-graph-tag-cartilage-greaves = хрящевые поножи
+construction-graph-tag-cartilage-shoulder-pads = хрящевые наплечники
+construction-graph-tag-eel-bone-knife = костяной нож из угря
+construction-graph-tag-ruby = рубин
+construction-graph-tag-core-pinpointer-piece = часть пинпоинтера ядра
+construction-graph-tag-crusader-helmet = шлем крестоносца
+construction-graph-tag-budget-insuls = бюджетные изольки
+construction-graph-tag-bible = библия
+construction-graph-toolbox = ящик для инструментов
+construction-graph-heart = сердце
+construction-graph-penguin-toy = игрушечный пингвин
+construction-graph-tag-centrifuge-compatible = ёмкость для центрифуги

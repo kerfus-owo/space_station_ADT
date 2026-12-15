@@ -17,7 +17,7 @@
   - type: ContainmentField
     throwForce: 0
   - type: Destructible
-    thresholds:
+    thresholdsOverride:
       - trigger:
           !type:DamageTrigger
           damage: 150
@@ -44,10 +44,10 @@
   - type: ContainmentField
     throwForce: 0
   - type: Destructible
-    thresholds:
+    thresholdsOverride:
       - trigger:
           !type:DamageTrigger
-          damage: 200
+          damage: 400
         behaviors:
           - !type:DoActsBehavior
             acts: [ "Destruction" ]

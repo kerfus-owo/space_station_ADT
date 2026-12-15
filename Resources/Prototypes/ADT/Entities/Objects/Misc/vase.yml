@@ -1,18 +1,17 @@
 - type: entity
   id: ADTVaseBase
-  parent: DrinkGlassBase
+  parent: [DrinkBaseCup, DrinkBaseMaterialGlass]
   name: vase
   description: It's a vase. It holds flowers.
   abstract: true
   components:
   - type: Anchorable
-  - type: SolutionContainerManager
-    solutions:
-      drink:
-        maxVol: 30
-        reagents:
-        - ReagentId: Water
-          Quantity: 30
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Water
+        Quantity: 30
   - type: Sprite
     sprite: ADT/Objects/Misc/vase.rsi
     state: vase-0

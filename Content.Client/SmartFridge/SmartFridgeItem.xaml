@@ -8,9 +8,19 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             MinSize="32 32"
+            Scale="2 2"
             />
-    <Label Name="NameLabel"
+    <!-- ADT-Tweak-Start: Use RichTextLabel for BBCode support -->
+    <RichTextLabel Name="NameLabel"
             SizeFlagsStretchRatio="3"
             HorizontalExpand="True"
-            ClipText="True"/>
+            MaxWidth="200"/>
+    <!-- ADT-Tweak-End-->
+    <!-- ADT-Tweak Start: Delete Unnessesary entries -->
+    <Button Name="DeleteButton"
+            Text="✖"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center"
+            MinSize="24 0" />
+    <!-- ADT-Tweak End-->
 </BoxContainer>

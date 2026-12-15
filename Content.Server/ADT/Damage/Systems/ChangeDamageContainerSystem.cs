@@ -1,6 +1,8 @@
 using Content.Shared.ADT.Damage.Components;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 using System.Linq;
@@ -9,8 +11,8 @@ namespace Content.Server.ADT.Damage.Systems;
 
 public sealed class ChangeDamageContainerSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private DamageableSystem _damageableSystem = default!;
 
     public override void Initialize()
     {
@@ -24,7 +26,7 @@ public sealed class ChangeDamageContainerSystem : EntitySystem
         if (!TryComp<DamageableComponent>(uid, out var damageable))
             return;
 
-        component.OriginalContainerId = damageable.DamageContainerID?.Id;
+        component.OriginalContainerId = component.ContainerId; // Сохраняем текущий контейнер как оригинал
         ChangeDamageContainer(uid, component.ContainerId, damageable);
     }
 
@@ -38,10 +40,9 @@ public sealed class ChangeDamageContainerSystem : EntitySystem
 
     private void ChangeDamageContainer(EntityUid uid, string? containerId, DamageableComponent damageable)
     {
-        // Сохраняем текущее состояние
-        var oldDamage = damageable.Damage;
+        // Сохраняем текущее состояние через публичные методы
+        var oldDamage = _damageableSystem.GetAllDamage((uid, damageable));
         var oldModifierSetId = damageable.DamageModifierSetId;
-        var oldHealthBarThreshold = damageable.HealthBarThreshold;
 
         // Полностью удаляем компонент
         RemComp<DamageableComponent>(uid);
@@ -49,38 +50,15 @@ public sealed class ChangeDamageContainerSystem : EntitySystem
         // Создаем новый компонент через EntityManager
         var newComponent = EntityManager.AddComponent<DamageableComponent>(uid);
 
-        // Используем рефлексию для установки DamageContainerID
-        if (containerId != null)
-        {
-            var damageContainerIdProperty = typeof(DamageableComponent)
-                .GetProperty("DamageContainerID",
-                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-
-            if (damageContainerIdProperty != null && damageContainerIdProperty.CanWrite)
-            {
-                damageContainerIdProperty.SetValue(newComponent,
-                    new ProtoId<DamageContainerPrototype>(containerId));
-            }
-        }
-
-        // Используем публичные методы для установки остальных свойств
+        // Используем публичные методы для установки свойств
         if (oldModifierSetId != null)
         {
-            _damageableSystem.SetDamageModifierSetId(uid, oldModifierSetId, newComponent);
-        }
-
-        // HealthBarThreshold - возможно, нужно установить через рефлексию, если нет публичного метода
-        var healthBarThresholdProperty = typeof(DamageableComponent)
-            .GetProperty("HealthBarThreshold",
-                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-        if (healthBarThresholdProperty != null && healthBarThresholdProperty.CanWrite)
-        {
-            healthBarThresholdProperty.SetValue(newComponent, oldHealthBarThreshold);
+            _damageableSystem.SetDamageModifierSetId((uid, newComponent), oldModifierSetId);
         }
 
         // Устанавливаем отфильтрованный урон
         var filteredDamage = FilterDamageByContainer(oldDamage, containerId);
-        _damageableSystem.SetDamage(uid, newComponent, filteredDamage);
+        _damageableSystem.SetDamage((uid, newComponent), filteredDamage);
 
         // Помечаем компонент как измененный
         Dirty(uid, newComponent);

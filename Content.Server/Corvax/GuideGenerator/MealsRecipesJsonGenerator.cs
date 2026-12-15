@@ -8,6 +8,7 @@ using Robust.Shared.Prototypes;
 using Content.Shared.Construction.Prototypes;
 using Content.Server.Construction.Components;
 using Content.Shared.EntityEffects.Effects;
+using Content.Shared.EntityEffects.Effects.EntitySpawning;
 
 namespace Content.Server.GuideGenerator;
 
@@ -29,7 +30,7 @@ public sealed class MealsRecipesJsonGenerator
 
         var sliceableRecipes =
             entities
-                .Where(x => x.Components.TryGetComponent("SliceableFood", out var _))
+                .Where(x => x.Components.TryGetComponent("ToolRefinableSolution", out var _))
                 .Select(x => new SliceRecipeEntry(x))
                 .Where(x => x.Result != "") // SOMEONE THOUGHT THAT IT WOULD BE A GREAT IDEA TO PUT COMPONENT ON AN ITEM WITHOUT SPECIFYING THE OUTPUT THING.
                 .Where(x => x.Count > 0) // Just in case.
@@ -39,7 +40,7 @@ public sealed class MealsRecipesJsonGenerator
         var grindableRecipes =
             entities
                 .Where(x => x.Components.TryGetComponent("Extractable", out var _))
-                .Where(x => x.Components.TryGetComponent("SolutionContainerManager", out var _))
+                .Where(x => x.Components.TryGetComponent("Solution", out var _) || x.Components.TryGetComponent("SolutionManager", out var _))
                 .Where(x => (Regex.Match(x.ID.ToLower().Trim(), @".*[Ff]ood*").Success)) // we dont need some "organ" or "pills" prototypes.
                 .Select(x => new GrindRecipeEntry(x))
                 .Where(x => x.Result != null)
@@ -98,10 +99,10 @@ public sealed class MealsRecipesJsonGenerator
         foreach (var react in reactionPrototypes)
         {
             foreach (var effect in react.Effects)
-                if (effect.GetType().Equals(typeof(CreateEntityReactionEffect)))
+                if (effect.GetType().Equals(typeof(SpawnEntity))) //SpawnEntity ? EntityEffects.Effects.EntitySpawning.SpawnEntity
                 {
-                    var trueEffect = (CreateEntityReactionEffect)effect;
-                    if (Regex.Match(trueEffect.Entity.ToLower().Trim(), @".*[Ff]ood*").Success) if (!mixableRecipes.ContainsKey(react.Id))
+                    var trueEffect = (SpawnEntity)effect; // true...
+                    if (Regex.Match(trueEffect.Entity.ToString().ToLower().Trim(), @".*[Ff]ood*").Success) if (!mixableRecipes.ContainsKey(react.Id))
                         {
                             mixableRecipes[react.Id] = new Dictionary<string, string>();
                             mixableRecipes[react.Id]["id"] = react.Id;

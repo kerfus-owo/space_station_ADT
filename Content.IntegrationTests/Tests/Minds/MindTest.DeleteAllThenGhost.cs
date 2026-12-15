@@ -11,13 +11,7 @@ public sealed partial class MindTests
     [Test]
     public async Task DeleteAllThenGhost()
     {
-        var settings = new PoolSettings
-        {
-            Dirty = true,
-            DummyTicker = false,
-            Connected = true
-        };
-        await using var pair = await PoolManager.GetServerClient(settings);
+        var pair = Pair;
 
         // Client is connected with a valid entity & mind
         Assert.That(pair.Client.EntMan.EntityExists(pair.Client.AttachedEntity));
@@ -28,7 +22,16 @@ public sealed partial class MindTests
         await pair.Server.WaitPost(() => conHost.ExecuteCommand("entities delete"));
         await pair.RunTicksSync(5);
 
-        Assert.That(pair.Server.EntMan.EntityCount, Is.EqualTo(0));
+        // ADT-Tweak start
+        var leftovers = new System.Collections.Generic.List<string>();
+        foreach (var ent in pair.Server.EntMan.GetEntities())
+        {
+            var leftoverXform = pair.Server.EntMan.GetComponentOrNull<TransformComponent>(ent);
+            leftovers.Add($"{pair.Server.EntMan.ToPrettyString(ent)} parent={leftoverXform?.ParentUid} map={leftoverXform?.MapID}");
+        }
+
+        Assert.That(pair.Server.EntMan.EntityCount, Is.EqualTo(0), $"Server entities left: {string.Join("; ", leftovers)}");
+        // ADT-Tweak end
 
         foreach (var ent in pair.Client.EntMan.GetEntities())
         {
@@ -56,7 +59,5 @@ public sealed partial class MindTests
         Assert.That(pair.Server.EntMan.EntityExists(pair.PlayerData?.Mind));
         var xform = pair.Client.Transform(pair.Client.AttachedEntity!.Value);
         Assert.That(xform.MapID, Is.EqualTo(mapId));
-
-        await pair.CleanReturnAsync();
     }
 }

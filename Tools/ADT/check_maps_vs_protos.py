@@ -28,7 +28,7 @@ yaml.add_multi_constructor('!', _ignore_unknown_multi, Loader=IgnoreUnknownTagsC
 
 
 def find_repo_root(start_dir: str) -> str:
-    marker_file = 'SpaceStation14.sln'
+    marker_file = 'SpaceStation14.slnx'
     current_dir = start_dir
     while True:
         if marker_file in os.listdir(current_dir):
@@ -335,6 +335,9 @@ def main() -> int:
     print("=== Сбор entity ID из прототипов ===")
     start_time = time.time()
     known_ids = collect_entity_ids(prototypes_root)
+    engine_prototypes_root = os.path.join(repo_root, 'RobustToolbox', 'Resources', 'EnginePrototypes')
+    if os.path.isdir(engine_prototypes_root):
+        known_ids |= collect_entity_ids(engine_prototypes_root)
     proto_time = time.time() - start_time
     print(f"Сбор прототипов занял {proto_time:.1f} секунд")
 

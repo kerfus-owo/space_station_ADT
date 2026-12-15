@@ -1,6 +1,7 @@
 using Robust.Shared.GameStates;
 using Content.Server.Chat.Systems;
 using Content.Shared.Chat.Prototypes;
+using Content.Shared.Chat;
 using Content.Shared.Emoting;
 using Robust.Shared.Prototypes;
 
@@ -22,7 +23,6 @@ public sealed partial class AnimatedEmotesSystem : SharedAnimatedEmotesSystem
 
     public void PlayEmoteAnimation(EntityUid uid, AnimatedEmotesComponent component, ProtoId<EmotePrototype> prot)
     {
-        component.Emote = prot;
-        Dirty(uid, component);
+        SetEmote((uid, component), prot);
     }
 }

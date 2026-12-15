@@ -22,25 +22,6 @@
   - type: Currency
     price:
       Telecrystal: 1
-# Corvax-HiddenDesc-Start
-  - type: HiddenDescription
-    entries:
-    - label: corvax-hidden-desc-Telecrystal-syndicate
-      whitelistMind:
-        mindRoles:
-        - TraitorRole
-        - NukeopsRole
-    - label: corvax-hidden-desc-Telecrystal-cargo
-      jobRequired:
-        - SalvageSpecialist
-    - label: corvax-hidden-desc-Telecrystal-research
-      jobRequired:
-        - ResearchAssistant
-        - ResearchDirector
-        - Scientist
-        - Borg
-        - ADTSeniorResearcher # ADT tweak
-# Corvax-HiddenDesc-End
 
 - type: entity
   parent: Telecrystal
@@ -116,6 +97,21 @@
   suffix: 40 TC, NukeOps
   components:
   - type: Store
+    name: store-preset-name-uplink #ADT-Tweak-start
+    categories:
+    - UplinkWeaponry
+    - UplinkAmmo
+    - UplinkAttachments #ADT_Tweak
+    - UplinkSilicon
+    - UplinkObjective
+    - UplinkExplosives
+    - UplinkChemicals
+    - UplinkDeception
+    - UplinkDisruption
+    - UplinkImplants
+    - UplinkWearables
+    - UplinkJob
+    - UplinkPointless #ADT-Tweak-end
     balance:
       Telecrystal: 40
   - type: Tag
@@ -133,6 +129,9 @@
     - UplinkWeaponry
     - UplinkAmmo
     - UplinkAttachments #ADT_Tweak
+    - UplinkAllies
+    - UplinkSilicon
+    - UplinkObjective
     - UplinkExplosives
     - UplinkChemicals
     - UplinkDeception
@@ -146,6 +145,7 @@
   - type: Tag
     tags:
     - NukeOpsUplink
+    - LoneOpsUplink
 
 - type: entity
   parent: BaseUplinkRadio
@@ -155,3 +155,4 @@
   - type: Store
     balance:
       Telecrystal: 99999
+    expectedFaction: #nulls out the expected faction

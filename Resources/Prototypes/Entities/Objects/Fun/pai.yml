@@ -9,8 +9,8 @@
   - type: Instrument
     allowPercussion: false
     handheld: false
-    bank: 1
     program: 2
+    bank: 100 # Defined in space-station-14.sf2
   - type: UserInterface
     interfaces:
       enum.StoreUiKey.Key:
@@ -26,38 +26,38 @@
       enum.StationMapUiKey.Key:
         type: StationMapBoundUserInterface
         requireInputValidation: false
-  # ADT-Tweak-start      
+  # ADT-Tweak-start
   - type: Destructible
     thresholds:
     - trigger:
-        !type:DamageTrigger 
+        !type:DamageTrigger
         damage: 135
-      behaviors:      
+      behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
           SheetSteel1:
             min: 1
-            max: 5                         
+            max: 5
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
       - !type:PlaySoundBehavior
         sound:
           collection: MetalSlam
-    - trigger:        
-        !type:DamageTrigger 
+    - trigger:
+        !type:DamageTrigger
         damage: 75
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
           ScrapPAI:
             min: 1
-            max: 1    
+            max: 1
       - !type:DoActsBehavior
-        acts: [ "Destruction" ]       
+        acts: [ "Destruction" ]
       - !type:PlaySoundBehavior
         sound:
           collection: MetalSlam
-  # ADT-Tweak-end        
+  # ADT-Tweak-end
   - type: Sprite
     sprite: Objects/Fun/pai.rsi
     layers:
@@ -84,12 +84,25 @@
     stopSearchVerbText: pai-system-stop-searching-verb-text
     stopSearchVerbPopup: pai-system-stopped-searching
   - type: Examiner
+  - type: IntrinsicRadioTransmitter # ADT port pai keys
+    channels: [] #ADT-Tweak: PAI
   - type: IntrinsicRadioReceiver
   - type: ActiveRadio
-    channels:
-    - Common
+    channels: [] #ADT-Tweak: PAI
+  # ADT port pai radio end
+  - type: ContainerContainer
+    containers:
+      key_slots: !type:Container
+  - type: EncryptionKeyHolder # ADT port pai keys
+    keySlots: 2
+  # ADT port pai radio end
   - type: DoAfter
   - type: Actions
+  - type: ActionGrant
+    actions:
+    - ActionPAIOpenShop
+    - ActionPAIPDA # ADT port pAI modernization
+    - ActionPAIConsole # ADT port pAI modernization
   - type: Store
     categories:
     - PAIAbilities
@@ -128,10 +141,10 @@
         - SecretStash
         - WrappedParcel
   - type: Vocal
-    sounds:
-      Unsexed: UnisexSilicon
+    emoteSounds: UnisexSilicon
   - type: Tag
     tags:
+    - CanPilot
     - SiliconEmotes
   # ADT-Tweak-start
   - type: LanguageSpeaker
@@ -141,8 +154,14 @@
       SiliconCollectiveMind: Speak
   - type: CollectiveMindRank
     rankName: collective-mind-pai-rank
+  - type: ContentEye
   # ADT-Tweak-end
-
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: base-inhand-left
+      right:
+      - state: base-inhand-right
 
 - type: entity
   parent: [ PersonalAI, BaseSyndicateContraband]
@@ -150,38 +169,6 @@
   name: syndicate personal ai device
   description: Your Syndicate pal who's fun to be with!
   components:
-  # ADT-Tweak-start      
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger 
-        damage: 135
-      behaviors:      
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          SheetSteel1:
-            min: 1
-            max: 5                         
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalSlam
-    - trigger:        
-        !type:DamageTrigger 
-        damage: 75
-      behaviors:
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          ScrapPAI:
-            min: 1
-            max: 1    
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]       
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalSlam
-  # ADT-Tweak-end
   - type: Sprite
     sprite: Objects/Fun/pai.rsi
     layers:
@@ -195,12 +182,20 @@
     roleRules: ghost-role-information-familiar-rules
     mindRoles:
     - MindRoleGhostRoleFamiliar
-  - type: IntrinsicRadioTransmitter
-    channels:
-    - Syndicate
-  - type: ActiveRadio
-    channels:
-    - Syndicate
+  # - type: IntrinsicRadioTransmitter
+  #   channels:
+  #   - Syndicate
+  # - type: ActiveRadio
+  #   channels:
+  #   - Syndicate
+  # ADT port pai radio
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeySyndiePAI
+  - type: EncryptionKeyHolder #Starlight pAI comms rework, see PR #3299
+    keySlots: 3
+  # ADT port pai radio
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -212,8 +207,13 @@
   - type: StaticPrice
     price: 500
   - type: Vocal
-    sounds:
-      Unsexed: UnisexSiliconSyndicate
+    emoteSounds: UnisexSiliconSyndicate
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: syndi-inhand-left
+      right:
+      - state: syndi-inhand-right
 
 - type: entity
   parent: PersonalAI
@@ -229,8 +229,12 @@
       shader: unshaded
       map: ["screen"]
   - type: Appearance
-  - type: StaticPrice
-    price: 5000
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: gold-inhand-left
+      right:
+      - state: gold-inhand-right
 
 - type: entity
   parent: PersonalAI
@@ -240,22 +244,22 @@
   components:
   # ADT-Tweak-start
   - type: Destructible
-    thresholds:
+    thresholdsOverride: # ADT-Tweak
     - trigger:
-        !type:DamageTrigger 
+        !type:DamageTrigger
         damage: 75
       behaviors:
-      - !type:SpawnEntitiesBehavior 
+      - !type:SpawnEntitiesBehavior
         spawn:
           FoodPotato:
             min: 1
-            max: 1  
+            max: 1
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
       - !type:PlaySoundBehavior
         sound:
           collection: MetalSlam
-  # ADT-Tweak-end       
+  # ADT-Tweak-end
   - type: Sprite
     sprite: Objects/Fun/pai.rsi
     layers:
@@ -280,17 +284,20 @@
   - type: Construction
     graph: PotatoAI
     node: potatoai
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: potato-inhand-left
+      right:
+      - state: potato-inhand-right
+
+# PAI Actions
 
 - type: entity
-  parent: BaseMentalAction
+  parent: ActionIntrinsicStore
   id: ActionPAIOpenShop
   name: Software Catalog
   description: Install new software to assist your owner.
-  components:
-  - type: Action
-    icon: Interface/Actions/shop.png
-  - type: InstantAction
-    event: !type:PAIShopActionEvent
 
 - type: entity
   parent: BaseMentalAction
@@ -299,8 +306,11 @@
   description: View a mass scanner interface.
   components:
   - type: Action
-    icon: { sprite: Interface/Actions/actions_ai.rsi, state: mass_scanner }
     itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Interface/Actions/actions_ai.rsi
+    layers:
+    - state: mass_scanner
   - type: InstantAction
     event: !type:OpenUiActionEvent
       key: enum.RadarConsoleUiKey.Key
@@ -312,8 +322,10 @@
   description: Open your portable MIDI interface to soothe your owner.
   components:
   - type: Action
-    icon: Interface/Actions/pai-midi.png
     itemIconStyle: NoItem
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/pai-midi.png
   - type: InstantAction
     event: !type:OpenUiActionEvent
       key: enum.InstrumentUiKey.Key
@@ -325,8 +337,11 @@
   description: Open your map interface and guide your owner.
   components:
   - type: Action
-    icon: { sprite: Interface/Actions/pai-map.rsi, state: icon }
     itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Interface/Actions/pai-map.rsi
+    layers:
+    - state: icon
   - type: InstantAction
     event: !type:OpenUiActionEvent
       key: enum.StationMapUiKey.Key

@@ -5,11 +5,10 @@ using Content.Shared.ActionBlocker;
 using Content.Shared.Conveyor;
 using Content.Shared.Gravity;
 using Content.Shared.Input;
+using Content.Shared.ADT.Training;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Events;
-using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Rotatable;
-using Robust.Server.Physics;
 using Robust.Shared.Containers;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
@@ -23,7 +22,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Server.Movement.Systems;
 
-public sealed class PullController : VirtualController
+public sealed partial class PullController : VirtualController
 {
     /*
      * This code is awful. If you try to tweak this without refactoring it I'm gonna revert it.
@@ -55,11 +54,15 @@ public sealed class PullController : VirtualController
     // How much you must move for the puller movement check to actually hit.
     private const float MinimumMovementDistance = 0.005f;
 
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedGravitySystem _gravity = default!;
-    [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedGravitySystem _gravity = default!;
+    [Dependency] private SharedTransformSystem _transformSystem = default!;
+
+    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
+    [Dependency] private EntityQuery<PullableComponent> _pullableQuery = default!;
+    [Dependency] private EntityQuery<PullerComponent> _pullerQuery = default!;
 
     /// <summary>
     ///     If distance between puller and pulled entity lower that this threshold,
@@ -76,10 +79,13 @@ public sealed class PullController : VirtualController
     /// </summary>
     private const float ThresholdRotAngle = 22.5f;
 
-    private EntityQuery<PhysicsComponent> _physicsQuery;
-    private EntityQuery<PullableComponent> _pullableQuery;
-    private EntityQuery<PullerComponent> _pullerQuery;
-    private EntityQuery<TransformComponent> _xformQuery;
+    // ADT-Tweak-Start
+    [Dependency] private EntityQuery<FixturesComponent> _fixturesQuery = default!;
+    [Dependency] private TrainingProgressSystem _training = default!;
+
+    private readonly Dictionary<EntityUid, Dictionary<string, float>> _originalDensities = new();
+    private readonly List<EntityUid> _densityRestoreBuffer = new();
+    // ADT-Tweak-End
 
     public override void Initialize()
     {
@@ -87,12 +93,12 @@ public sealed class PullController : VirtualController
             .Bind(ContentKeyFunctions.MovePulledObject, new PointerInputCmdHandler(OnRequestMovePulledObject))
             .Register<PullController>();
 
-        _physicsQuery = GetEntityQuery<PhysicsComponent>();
-        _pullableQuery = GetEntityQuery<PullableComponent>();
-        _pullerQuery = GetEntityQuery<PullerComponent>();
-        _xformQuery = GetEntityQuery<TransformComponent>();
-
         UpdatesAfter.Add(typeof(MoverController));
+        // ADT-tweak start
+        SubscribeLocalEvent<PullableComponent, PullStartedMessage>(OnPullStarted);
+        SubscribeLocalEvent<PullableComponent, PullStoppedMessage>(OnPullStopped);
+        SubscribeLocalEvent<PullableComponent, EntityTerminatingEvent>(OnPullableTerminating);
+        // ADT-tweak end
         SubscribeLocalEvent<PullMovingComponent, PullStoppedMessage>(OnPullStop);
         SubscribeLocalEvent<ActivePullerComponent, MoveEvent>(OnPullerMove);
 
@@ -105,10 +111,88 @@ public sealed class PullController : VirtualController
         CommandBinds.Unregister<PullController>();
     }
 
+    // ADT-tweak start
+    private void OnPullStarted(Entity<PullableComponent> ent, ref PullStartedMessage args)
+    {
+        if (args.PullerUid is not { Valid: true } puller)
+            return;
+
+        var reduction = _training.GetPullDensityReduction(puller);
+        if (reduction <= 0f)
+            return;
+
+        ApplyDensityReduction(ent, reduction);
+    }
+
+    private void OnPullStopped(Entity<PullableComponent> ent, ref PullStoppedMessage args)
+    {
+        RestoreDensity(ent);
+    }
+
+    private void OnPullableTerminating(Entity<PullableComponent> ent, ref EntityTerminatingEvent args)
+    {
+        _originalDensities.Remove(ent);
+    }
+    // ADT-tweak end
+
     private void OnPullStop(Entity<PullMovingComponent> ent, ref PullStoppedMessage args)
     {
         RemCompDeferred<PullMovingComponent>(ent);
     }
+
+    // ADT-tweak start
+    private void RestoreDensity(EntityUid uid)
+    {
+        if (!_originalDensities.TryGetValue(uid, out var originalDensities) ||
+            !_fixturesQuery.TryComp(uid, out var fixtures))
+        {
+            _originalDensities.Remove(uid);
+            return;
+        }
+
+        foreach (var (fixtureId, originalDensity) in originalDensities)
+        {
+            if (fixtures.Fixtures.TryGetValue(fixtureId, out var fixture))
+            {
+                PhysicsSystem.SetDensity(uid, fixtureId, fixture, originalDensity);
+            }
+        }
+
+        _originalDensities.Remove(uid);
+    }
+
+    private void ApplyDensityReduction(EntityUid uid, float reduction)
+    {
+        if (reduction <= 0f || !_fixturesQuery.TryComp(uid, out var fixtures))
+            return;
+
+        // Limit maximum reduction to 90% (0.9)
+        reduction = Math.Min(reduction, 0.9f);
+
+        if (!_originalDensities.TryGetValue(uid, out var originalDensities))
+        {
+            originalDensities = new Dictionary<string, float>();
+            foreach (var (fixtureId, fixture) in fixtures.Fixtures)
+            {
+                originalDensities[fixtureId] = fixture.Density;
+            }
+            _originalDensities[uid] = originalDensities;
+        }
+        else
+        {
+            return;
+        }
+
+        var multiplier = 1f - reduction;
+        foreach (var (fixtureId, fixture) in fixtures.Fixtures)
+        {
+            if (originalDensities.TryGetValue(fixtureId, out var originalDensity))
+            {
+                PhysicsSystem.SetDensity(uid, fixtureId, fixture, Math.Max(0f, originalDensity * multiplier));
+            }
+        }
+    }
+    // ADT-tweak end
 
     private bool OnRequestMovePulledObject(ICommonSession? session, EntityCoordinates coords, EntityUid uid)
     {
@@ -202,8 +286,8 @@ public sealed class PullController : VirtualController
         if (!rotatable.RotateWhilePulling)
             return;
 
-        var pulledXform = _xformQuery.GetComponent(pulled);
-        var pullerXform = _xformQuery.GetComponent(puller);
+        var pulledXform = Transform(pulled);
+        var pullerXform = Transform(puller);
 
         var pullerData = TransformSystem.GetWorldPositionRotation(pullerXform);
         var pulledData = TransformSystem.GetWorldPositionRotation(pulledXform);
@@ -232,6 +316,28 @@ public sealed class PullController : VirtualController
     public override void UpdateBeforeSolve(bool prediction, float frameTime)
     {
         base.UpdateBeforeSolve(prediction, frameTime);
+
+        // ADT-tweak start: only check entities with modified densities instead of iterating all pullables
+        if (_originalDensities.Count > 0)
+        {
+            _densityRestoreBuffer.Clear();
+            foreach (var trackedUid in _originalDensities.Keys)
+            {
+                if (!_pullableQuery.TryComp(trackedUid, out var pullable) ||
+                    pullable.Puller is not { Valid: true } ||
+                    (_physicsQuery.TryComp(trackedUid, out var phys) && phys.BodyType == BodyType.Static))
+                {
+                    _densityRestoreBuffer.Add(trackedUid);
+                }
+            }
+
+            foreach (var uid in _densityRestoreBuffer)
+            {
+                RestoreDensity(uid);
+            }
+        }
+        // ADT-tweak end
+
         var movingQuery = EntityQueryEnumerator<PullMovingComponent, PullableComponent, TransformComponent>();
 
         while (movingQuery.MoveNext(out var pullableEnt, out var mover, out var pullable, out var pullableXform))
@@ -245,7 +351,7 @@ public sealed class PullController : VirtualController
             if (pullable.Puller is not {Valid: true} puller)
                 continue;
 
-            var pullerXform = _xformQuery.Get(puller);
+            var pullerXform = Transform(puller);
             var pullerPosition = TransformSystem.GetMapCoordinates(pullerXform);
 
             var movingTo = TransformSystem.ToMapCoordinates(mover.MovingTo);
@@ -305,7 +411,7 @@ public sealed class PullController : VirtualController
             // if the puller is weightless or can't move, then we apply the inverse impulse (Newton's third law).
             // doing it under gravity produces an unsatisfying wiggling when pulling.
             // If player can't move, assume they are on a chair and we need to prevent pull-moving.
-            if (_gravity.IsWeightless(puller) && pullerXform.Comp.GridUid == null || !_actionBlockerSystem.CanMove(puller))
+            if (_gravity.IsWeightless(puller) && pullerXform.GridUid == null || !_actionBlockerSystem.CanMove(puller))
             {
                 PhysicsSystem.WakeBody(puller);
                 PhysicsSystem.ApplyLinearImpulse(puller, -impulse);

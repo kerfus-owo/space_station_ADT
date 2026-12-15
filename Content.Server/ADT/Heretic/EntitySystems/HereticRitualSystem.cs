@@ -1,31 +1,40 @@
+using Content.Server.Chat.Managers;
 using Content.Server.Heretic.Components;
+using Content.Server.Heretic.Ritual;
+using Content.Shared.ADT.Heretic.Prototypes;
+using Content.Shared.Chat;
 using Content.Shared.Heretic.Prototypes;
 using Content.Shared.Heretic;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Tag;
+using Robust.Server.Player;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
 using System.Text;
 using System.Linq;
-using Robust.Shared.Serialization.Manager;
 using Content.Shared.Examine;
 using Content.Shared.ADT.Heretic.Components;
+using Content.Shared.Stacks;
 using Robust.Shared.Containers;
+using Robust.Shared.Utility;
 
 namespace Content.Server.Heretic.EntitySystems;
 
 public sealed partial class HereticRitualSystem : EntitySystem
 {
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly ISerializationManager _series = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly HereticKnowledgeSystem _knowledge = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _uiSystem = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private HereticSystem _heretic = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedUserInterfaceSystem _uiSystem = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private GhoulSystem _ghoul = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private IPlayerManager _player = default!;
 
     public SoundSpecifier RitualSuccessSound = new SoundPathSpecifier("/Audio/ADT/Heretic/castsummon.ogg");
 
@@ -39,21 +48,42 @@ public sealed partial class HereticRitualSystem : EntitySystem
     ///     Try to perform a selected ritual
     /// </summary>
     /// <returns> If the ritual succeeded or not </returns>
-    public bool TryDoRitual(EntityUid performer, EntityUid platform, ProtoId<HereticRitualPrototype> ritualId)
+    public bool TryDoRitual(EntityUid performer,
+        EntityUid mind,
+        HereticComponent heretic,
+        EntityUid platform,
+        ProtoId<HereticRitualPrototype> ritualId)
     {
         // here i'm introducing locals for basically everything
         // because if i access stuff directly shit is bound to break.
         // please don't access stuff directly from the prototypes or else shit will break.
         // regards
 
-        if (!TryComp<HereticComponent>(performer, out var hereticComp))
-            return false;
+        var rit = _proto.Index(ritualId);
 
-        var rit = _series.CreateCopy((HereticRitualPrototype) GetRitual(ritualId).Clone(), notNullableOverride: true);
+        List<EntityUid>? limited = null;
+        var exists = false;
+
+        if (rit.Limit > 0)
+            limited = heretic.LimitedTransmutations.GetOrNew(ritualId, out exists);
+
+        if (limited != null)
+        {
+            if (exists)
+                limited.RemoveAll(x => !Exists(x));
+
+            if (limited.Count >= rit.Limit)
+            {
+                _popup.PopupEntity(Loc.GetString("heretic-ritual-fail-limit"), platform, performer);
+                return false;
+            }
+        }
+
         var lookup = _lookup.GetEntitiesInRange(platform, 1.5f);
 
         var missingList = new Dictionary<string, float>();
         var toDelete = new List<EntityUid>();
+        var toSplit = new List<(Entity<StackComponent> ent, int amount)>();
 
         // check for all conditions
         // this is god awful but it is that it is
@@ -62,7 +92,7 @@ public sealed partial class HereticRitualSystem : EntitySystem
 
         foreach (var behavior in behaviors)
         {
-            var ritData = new RitualData(performer, platform, ritualId, EntityManager);
+            var ritData = new RitualData(performer, platform, (mind, heretic), ritualId, EntityManager, limited, rit.Limit);
 
             if (!behavior.Execute(ritData, out var missingStr))
             {
@@ -74,6 +104,11 @@ public sealed partial class HereticRitualSystem : EntitySystem
 
         foreach (var look in lookup)
         {
+            // ADT: the rune ignores the heretic standing on it, so their own gear
+            // is never consumed and they never block their own ritual
+            if (look == performer)
+                continue;
+
             // check for matching tags
             foreach (var tag in requiredTags)
             {
@@ -85,11 +120,19 @@ public sealed partial class HereticRitualSystem : EntitySystem
 
                 if (ltags.Contains(tag.Key))
                 {
-                    requiredTags[tag.Key] -= 1;
+                    TryComp(look, out StackComponent? stack);
+                    var amount = stack == null ? 1 : Math.Min(stack.Count, requiredTags[tag.Key]);
+
+                    requiredTags[tag.Key] -= amount;
 
                     // prevent deletion of more items than needed
                     if (requiredTags[tag.Key] >= 0)
-                        toDelete.Add(look);
+                    {
+                        if (stack == null || stack.Count <= amount)
+                            toDelete.Add(look);
+                        else
+                            toSplit.Add(((look, stack), amount));
+                    }
                 }
             }
         }
@@ -107,7 +150,7 @@ public sealed partial class HereticRitualSystem : EntitySystem
             for (int i = 0; i < missingList.Keys.Count; i++)
             {
                 var key = missingList.Keys.ToList()[i];
-                var missing = $"{key} x{missingList[key]}";
+                var missing = $"{GetRitualItemName(key)} x{missingList[key]}";
 
                 // makes a nice, list, of, missing, items.
                 if (i != missingList.Count - 1)
@@ -127,7 +170,7 @@ public sealed partial class HereticRitualSystem : EntitySystem
         // finalize all of the custom ones
         foreach (var behavior in behaviors)
         {
-            var ritData = new RitualData(performer, platform, ritualId, EntityManager);
+            var ritData = new RitualData(performer, platform, (mind, heretic), ritualId, EntityManager, limited, rit.Limit);
             behavior.Finalize(ritData);
         }
 
@@ -135,17 +178,38 @@ public sealed partial class HereticRitualSystem : EntitySystem
         foreach (var ent in toDelete)
             QueueDel(ent);
 
+        foreach (var ((ent, stack), amount) in toSplit)
+        {
+            _stack.SetCount(ent, stack.Count - amount, stack);
+        }
+
+        var ghoulQuery = GetEntityQuery<GhoulComponent>();
+
         // add stuff
         var output = rit.Output ?? new();
         foreach (var ent in output.Keys)
-            for (int i = 0; i < output[ent]; i++)
-                Spawn(ent, Transform(platform).Coordinates);
+        {
+            for (var i = 0; i < output[ent]; i++)
+            {
+                var spawned = Spawn(ent, Transform(platform).Coordinates);
+
+                if (ghoulQuery.TryComp(spawned, out var ghoul))
+                    _ghoul.SetBoundHeretic(spawned, performer);
+
+                if (limited == null)
+                    continue;
+
+                limited.Add(spawned);
+                if (limited.Count >= rit.Limit)
+                    break;
+            }
+        }
 
         if (rit.OutputEvent != null)
-            RaiseLocalEvent(performer, rit.OutputEvent, true);
+            RaiseLocalEvent(mind, rit.OutputEvent, true);
 
         if (rit.OutputKnowledge != null)
-            _knowledge.AddKnowledge(performer, hereticComp, (ProtoId<HereticKnowledgePrototype>) rit.OutputKnowledge);
+            _heretic.TryAddKnowledge((mind, heretic),  rit.OutputKnowledge.Value, performer);
 
         return true;
     }
@@ -162,7 +226,7 @@ public sealed partial class HereticRitualSystem : EntitySystem
 
     private void OnInteract(Entity<HereticRitualRuneComponent> ent, ref InteractHandEvent args)
     {
-        if (!TryComp<HereticComponent>(args.User, out var heretic))
+        if (!_heretic.TryGetHereticComponent(args.User, out var heretic, out var mind))
             return;
 
         if (heretic.KnownRituals.Count == 0)
@@ -178,22 +242,27 @@ public sealed partial class HereticRitualSystem : EntitySystem
     {
         var user = args.Actor;
 
-        if (!TryComp<HereticComponent>(user, out var heretic))
+        if (!_heretic.TryGetHereticComponent(user, out var heretic, out _))
             return;
 
         heretic.ChosenRitual = args.ProtoId;
 
         var ritualName = Loc.GetString(GetRitual(heretic.ChosenRitual).LocName);
         _popup.PopupEntity(Loc.GetString("heretic-ritual-switch", ("name", ritualName)), user, user);
+
+        SendRitualRequirements(user, GetRitual(heretic.ChosenRitual.Value));
     }
 
     private void OnInteractUsing(Entity<HereticRitualRuneComponent> ent, ref InteractUsingEvent args)
     {
-        if (!TryComp<HereticComponent>(args.User, out var heretic))
+        if (!_heretic.TryGetHereticComponent(args.User, out var heretic, out var mind))
             return;
 
-        if (!TryComp<MansusGraspComponent>(args.Used, out var grasp))
+        if (!HasComp<MansusGraspComponent>(args.Used))
             return;
+
+        // ADT: the rune consumes the interaction so the grasp is not spent and gets no cooldown
+        args.Handled = true;
 
         if (heretic.ChosenRitual == null)
         {
@@ -201,21 +270,151 @@ public sealed partial class HereticRitualSystem : EntitySystem
             return;
         }
 
-        if (!TryDoRitual(args.User, ent, (ProtoId<HereticRitualPrototype>) heretic.ChosenRitual))
+        var successAnimation = _proto.Index(heretic.ChosenRitual.Value).RuneSuccessAnimation;
+
+        if (!TryDoRitual(args.User, mind, heretic, ent, heretic.ChosenRitual.Value))
             return;
 
-        _audio.PlayPvs(RitualSuccessSound, ent, AudioParams.Default.WithVolume(-3f));
-        _popup.PopupEntity(Loc.GetString("heretic-ritual-success"), ent, args.User);
-        Spawn("HereticRuneRitualAnimation", Transform(ent).Coordinates);
+        if (successAnimation)
+            RitualSuccess(ent, args.User);
     }
 
     private void OnExamine(Entity<HereticRitualRuneComponent> ent, ref ExaminedEvent args)
     {
-        if (!TryComp<HereticComponent>(args.Examiner, out var h))
+        if (!_heretic.TryGetHereticComponent(args.Examiner, out var h, out _))
             return;
 
         var ritual = h.ChosenRitual != null ? GetRitual(h.ChosenRitual).LocName : null;
-        var name = ritual != null ? Loc.GetString(ritual) : Loc.GetString("heretic-ritual-unknown");
+        var name = ritual != null ? Loc.GetString(ritual) : "None";
         args.PushMarkup(Loc.GetString("heretic-ritualrune-examine", ("rit", name)));
+    }
+
+    public void RitualSuccess(EntityUid ent, EntityUid user)
+    {
+        _audio.PlayPvs(RitualSuccessSound, ent, AudioParams.Default.WithVolume(-3f));
+        _popup.PopupEntity(Loc.GetString("heretic-ritual-success"), ent, user);
+        Spawn("HereticRuneRitualAnimation", Transform(ent).Coordinates);
+    }
+
+    private void SendRitualRequirements(EntityUid user, HereticRitualPrototype ritual)
+    {
+        if (ritual.RequiredTags == null || ritual.RequiredTags.Count == 0)
+        {
+            if (ritual.CustomBehaviors?.Any(x => x is RitualKnowledgeBehavior) == true
+                && _heretic.TryGetHereticComponent(user, out var heretic, out _))
+            {
+                var tags = _heretic.TryGetRequiredKnowledgeTags((user, heretic));
+                if (tags is { Count: > 0 })
+                {
+                    var sb = new StringBuilder();
+                    sb.AppendLine(Loc.GetString("heretic-ritual-info-header", ("name", Loc.GetString(ritual.LocName))));
+
+                    foreach (var tag in tags)
+                    {
+                        AppendRequirementLine(sb, tag, 1);
+                    }
+
+                    if (sb.Length > 0)
+                        SendRequirementsMessage(user, Loc.GetString("heretic-ritual-info-requirements", ("requirements", sb.ToString())));
+                }
+
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(ritual.LocDesc))
+                return;
+
+            var desc = new StringBuilder();
+            desc.AppendLine(Loc.GetString("heretic-ritual-info-header", ("name", Loc.GetString(ritual.LocName))));
+            desc.AppendLine(Loc.GetString(ritual.LocDesc));
+
+            SendRequirementsMessage(user, Loc.GetString("heretic-ritual-info-requirements", ("requirements", desc.ToString())));
+            return;
+        }
+
+        var requirements = new StringBuilder();
+        requirements.AppendLine(Loc.GetString("heretic-ritual-info-header", ("name", Loc.GetString(ritual.LocName))));
+
+        foreach (var (tag, amount) in ritual.RequiredTags)
+        {
+            AppendRequirementLine(requirements, tag, amount);
+        }
+
+        if (requirements.Length == 0)
+            return;
+
+        SendRequirementsMessage(user, Loc.GetString("heretic-ritual-info-requirements", ("requirements", requirements.ToString())));
+    }
+
+    private void AppendRequirementLine(StringBuilder sb, string tag, float amount)
+    {
+        var itemName = GetRitualItemName(tag);
+
+        if (_proto.TryIndex<HereticRitualItemPrototype>(tag, out var icon))
+        {
+            sb.AppendLine(Loc.GetString("heretic-ritual-info-item",
+                ("item", itemName),
+                ("amount", amount),
+                ("icon", icon.ID),
+                ("tooltip", itemName)));
+        }
+        else
+        {
+            sb.AppendLine(Loc.GetString("heretic-ritual-info-item-plain", ("item", itemName), ("amount", amount)));
+        }
+    }
+
+    private void SendRequirementsMessage(EntityUid user, string message)
+    {
+        var wrapped = Loc.GetString("chat-manager-server-wrap-message", ("message", message));
+
+        if (_player.TryGetSessionByEntity(user, out var session))
+            _chatManager.ChatMessageToOne(ChatChannel.Server,
+                message,
+                wrapped,
+                default,
+                false,
+                session.Channel,
+                Color.FromSrgb(new Color(186, 85, 211)));
+    }
+
+    public string GetRitualItemName(string tag)
+    {
+        if (_proto.TryIndex<HereticRitualItemPrototype>(tag, out var icon))
+            return Loc.GetString(icon.Name);
+
+        if (Loc.TryGetString($"heretic-guide-tag-{tag}", out var name))
+            return name;
+
+        if (TagToEntity.TryGetValue(tag, out var entityProtoId)
+            && _proto.TryIndex<EntityPrototype>(entityProtoId, out var entityProto)
+            && !string.IsNullOrEmpty(entityProto.Name))
+            return entityProto.Name;
+
+        return tag;
+    }
+
+    private Dictionary<string, string>? _tagToEntity;
+
+
+    private Dictionary<string, string> TagToEntity => _tagToEntity ??= BuildTagToEntityMap();
+
+    private Dictionary<string, string> BuildTagToEntityMap()
+    {
+        var map = new Dictionary<string, string>();
+
+        foreach (var proto in _proto.EnumeratePrototypes<EntityPrototype>())
+        {
+            if (proto.Abstract || !proto.TryGetComponent<TagComponent>(out var tags))
+                continue;
+
+            foreach (var tag in tags.Tags)
+            {
+                if (!map.ContainsKey(tag.Id))
+                    map.Add(tag.Id, proto.ID);
+            }
+        }
+
+        return map;
     }
 }

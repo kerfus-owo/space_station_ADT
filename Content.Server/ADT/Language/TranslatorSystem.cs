@@ -1,8 +1,7 @@
 using Content.Server.Popups;
-using Content.Server.PowerCell;
+using Content.Shared.PowerCell;
 using Content.Shared.Interaction;
 using Content.Shared.ADT.Language;
-using Content.Shared.PowerCell;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Hands;
 
@@ -10,9 +9,9 @@ namespace Content.Server.ADT.Language;
 
 public sealed class TranslatorSystem : SharedTranslatorSystem
 {
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly PowerCellSystem _powerCell = default!;
-    [Dependency] private readonly LanguageSystem _language = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private PowerCellSystem _powerCell = default!;
+    [Dependency] private LanguageSystem _language = default!;
 
     public override void Initialize()
     {

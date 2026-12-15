@@ -52,6 +52,11 @@
     jumpsuit: ClothingUniformJumpsuitSecBlue
 
 - type: loadout
+  id: ADTUniformJumpsuitDSS
+  equipment:
+    jumpsuit: ADTClothingUniformJumpsuitDSS
+
+- type: loadout
   id: ADTSecurityOfficerMogesBrown
   equipment:
     jumpsuit: ADTClothingJumpsuitSecOffMogesBrown
@@ -80,3 +85,36 @@
   id: ADTArmorVestHidden
   equipment:
     outerClothing: ADTClothingOuterArmorVestHidden
+
+# Head
+- type: loadout
+  id: ADTPilotSecurityBeret
+  equipment:
+    head: ClothingHeadHatBeretSecurityPilot
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ADTSecurity100hours
+
+- type: loadout
+  id: ADTClothingMaskCoif
+  equipment:
+    mask: ADTClothingMaskCoif
+
+# Eyes
+- type: loadout
+  id: ADTClothingEyesGlassesSecurity
+  equipment:
+    eyes: ClothingEyesGlassesSecurity
+
+- type: loadout
+  id: ADTClothingEyesHudSecurity
+  equipment:
+    eyes: ClothingEyesHudSecurity
+
+- type: loadout
+  id: ADTClothingEyesHudAlt
+  equipment:
+    eyes: ADTClothingEyesHudAltSecurity
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ADTSecurity100hours

@@ -1,19 +1,20 @@
+using Content.Shared.Damage.Components;
 using Content.Shared.Projectiles;
-using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Standing;
-using Robust.Shared.Physics.Events;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Containers;
 using Content.Shared.ADT.Crawling; // ADT Anti-Lying-Warrior
 using Content.Shared.Mobs.Systems; // ADT Anti-Lying-Warrior
 using Content.Shared.ADT.Crawling.Components; // ADT Anti-Lying-Warrior
+using Robust.Shared.Physics.Events;
 
-namespace Content.Shared.Damage.Components;
+namespace Content.Shared.Damage.Systems;
 
-public sealed class RequireProjectileTargetSystem : EntitySystem
+public sealed partial class RequireProjectileTargetSystem : EntitySystem
 {
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!; // ADT Anti-Lying-Warrior
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private MobStateSystem _mobState = default!; // ADT Anti-Lying-Warrior
 
     public override void Initialize()
     {
@@ -36,6 +37,20 @@ public sealed class RequireProjectileTargetSystem : EntitySystem
 
         if (TryComp(other, out ProjectileComponent? projectile))
         {
+            // ADT-Tweak-Start
+            if (HasComp<ADTPreciseProjectileTargetComponent>(other) &&
+                TryComp<TargetedProjectileComponent>(other, out var precise))
+            {
+                if (precise.Target != ent.Owner &&
+                    (!_container.TryGetContainingContainer(precise.Target, out var holder) || holder.Owner != ent.Owner))
+                {
+                    args.Cancelled = true;
+                }
+
+                return;
+            }
+            // ADT-Tweak-End
+
             // ADT Crawling abuse fix start
             if (TryComp<TargetedProjectileComponent>(other, out var targeted) &&
                 targeted.TargetCoords != null)
@@ -54,6 +69,11 @@ public sealed class RequireProjectileTargetSystem : EntitySystem
                     return;
             }
             // ADT ALW Tweak
+
+            // ADT-Tweak-Start
+            if (projectile.IgnoreTargeted)
+                return;
+            // ADT-Tweak-End
 
             // Prevents shooting out of while inside of crates
             var shooter = projectile.Shooter;

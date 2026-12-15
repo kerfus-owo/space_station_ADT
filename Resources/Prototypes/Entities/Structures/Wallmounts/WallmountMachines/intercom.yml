@@ -87,13 +87,13 @@
             spawn:
               ScrapIntercom:
                 min: 1
-                max: 1                 
+                max: 1
           - !type:DoActsBehavior
             acts: [ "Destruction" ]
           - !type:PlaySoundBehavior
             sound:
               collection: MetalSlam
-        # ADT-Tweak-end         
+        # ADT-Tweak-end
       - trigger:
           !type:DamageTrigger
           damage: 100
@@ -125,6 +125,7 @@
           False: { visible: false }
 
 - type: entity
+  parent: BaseWallmountMetallic
   id: IntercomAssembly
   name: intercom assembly
   description: An intercom. It doesn't seem very helpful right now.
@@ -137,6 +138,19 @@
     - state: panel
       visible: false
       map: [ "wires" ]
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+          params:
+            volume: -4
   - type: Appearance
   - type: GenericVisualizer
     visuals:

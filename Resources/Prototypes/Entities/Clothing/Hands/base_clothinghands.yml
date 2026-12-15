@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: Clothing
+  parent: [SolutionFood, SolutionToolSmall, Clothing]
   id: ClothingHandsBase
   components:
   - type: Sprite
@@ -11,21 +11,18 @@
     equipSound:
       path: /Audio/ADT/Entities/glove_equip.ogg
     # ADT End
-  - type: Food
+  - type: Edible
     requiresSpecialDigestion: true
   - type: Item
     size: Small
     storedRotation: -90
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 10
-        reagents:
-        - ReagentId: Fiber
-          Quantity: 10
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Fiber
+        Quantity: 15
   - type: Tag
     tags:
-    - ClothMade
     - WhitelistChameleon
   - type: DamageOnInteractProtection
     damageProtection:
@@ -34,22 +31,20 @@
 
 - type: entity
   abstract: true
-  parent: ClothingHandsBase
+  parent: [ClothingHandsBase, BaseSlicingRefinable]
   id: ClothingHandsButcherable
   components:
-  - type: Butcherable
-    butcheringType: Knife
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: MaterialCloth1
-      amount: 1
   - type: PhysicalComposition # 50% of the amount of cloth you'd obtain upon butchering
     materialComposition:
       Cloth: 50
   - type: Tag
     tags:
-    - ClothMade
     - Recyclable
     - WhitelistChameleon
+    - ClothMade # ADT-Tweak: добавлен тег ткани для перчаток
 
 # gloves that cover the fingertips and have synthetic fibers
 - type: entity
@@ -67,7 +62,7 @@
   id: RingBase
   components:
   - type: Clothing
-    slots: [ gloves, neck ]
+    slots: [ finger] # ADT-Tweak
   - type: Sprite
     sprite: Clothing/Hands/Rings/basic.rsi
   - type: Appearance

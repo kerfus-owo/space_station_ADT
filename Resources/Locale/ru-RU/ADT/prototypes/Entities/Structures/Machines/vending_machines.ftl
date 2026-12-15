@@ -5,15 +5,16 @@ ent-ADTVendingMachineTSFArmoury = оружейная ТСФ
     .desc = Связанный с удаленным хранилищем шкаф, используемый для выдачи оружия и экипировки бойцов ТСФ.
     .suffix = { "ТСФ" }
 
-ent-ADTVendingMachinePill = ТаблеткоМат
-    .desc = (Почти) практическое решение всех ваших болячек.
 ent-ADTVendingMachineParaDrobe = ПараШкаф
     .desc = Стильная одежда для экстренных медицинских вызовов.
 ent-ADTVendingMachinePatholoDrobe = ПатологоШкаф
     .desc = Самая стильная одежда в самом отдалёном месте медицинского отдела.
 
-ent-ADTVendingMachineCiviMedVend = ГраждоМед
+ent-ADTVendingMachineCiviMed = ГраждоМед
     .desc = Создан специально чтобы облегчить ваш бала.. боль.
+
+ent-ADTVendingMachineMusician = Музыкомат
+    .desc = Торговый аппарат с музыкальными инструментами.
 
 ent-ADTIceCreamVendInventory = Морожемат
     .desc = Смотри, смотри! Это мороженщик!

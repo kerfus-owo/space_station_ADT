@@ -1,7 +1,14 @@
 using System.Numerics;
+using Content.Client.Graphics;
+using Content.Client.ADT.Weather; // ADT-Tweak
+using Content.Client.Light.EntitySystems;
 using Content.Client.Parallax;
 using Content.Client.Weather;
+using Content.Shared.ADT.Weather; // ADT-Tweak
+using Content.Shared.Maps; // ADT-Tweak
 using Content.Shared.Salvage;
+using Content.Shared.StatusEffectNew;
+using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Weather;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -20,25 +27,33 @@ public sealed partial class StencilOverlay : Overlay
     private static readonly ProtoId<ShaderPrototype> CircleShader = "WorldGradientCircle";
     private static readonly ProtoId<ShaderPrototype> StencilMask = "StencilMask";
     private static readonly ProtoId<ShaderPrototype> StencilDraw = "StencilDraw";
+    private static readonly ProtoId<ShaderPrototype> StencilClear = "StencilClear"; // ADT-Tweak
+    private static readonly ProtoId<ShaderPrototype> StencilEqualDraw = "StencilEqualDraw"; // ADT-Tweak
+    private static readonly ProtoId<ShaderPrototype> StencilUnmask = "ADTStencilUnmask"; // ADT-Tweak
 
-    [Dependency] private readonly IClyde _clyde = default!;
-    [Dependency] private readonly IEntityManager _entManager = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
-    [Dependency] private readonly IPrototypeManager _protoManager = default!;
+    [Dependency] private IClyde _clyde = default!;
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _protoManager = default!;
     private readonly ParallaxSystem _parallax;
     private readonly SharedTransformSystem _transform;
     private readonly SharedMapSystem _map;
     private readonly SpriteSystem _sprite;
     private readonly WeatherSystem _weather;
+    private readonly StatusEffectsSystem _statusEffects;
+    private readonly TurfSystem _turf; // ADT-Tweak
+    private readonly ADTWindController _wind; // ADT-Tweak
+    private readonly ADTWeatherTileCacheSystem _weatherCache; // ADT-Tweak
+    private GridStencilSystem _gridStencil = default!;
+    private HashSet<Entity<WeatherStatusEffectComponent, StatusEffectComponent>>? _weatherSet = new();
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
-    private IRenderTexture? _blep;
+    private readonly OverlayResourceCache<CachedResources> _resources = new();
 
     private readonly ShaderInstance _shader;
 
-    public StencilOverlay(ParallaxSystem parallax, SharedTransformSystem transform, SharedMapSystem map, SpriteSystem sprite, WeatherSystem weather)
+    public StencilOverlay(ParallaxSystem parallax, SharedTransformSystem transform, SharedMapSystem map, SpriteSystem sprite, WeatherSystem weather, StatusEffectsSystem statusEffects)
     {
         ZIndex = ParallaxSystem.ParallaxZIndex + 1;
         _parallax = parallax;
@@ -46,7 +61,12 @@ public sealed partial class StencilOverlay : Overlay
         _map = map;
         _sprite = sprite;
         _weather = weather;
+        _statusEffects = statusEffects;
         IoCManager.InjectDependencies(this);
+        _turf = _entManager.System<TurfSystem>(); // ADT-Tweak
+        _wind = _entManager.System<ADTWindController>(); // ADT-Tweak
+        _weatherCache = _entManager.System<ADTWeatherTileCacheSystem>(); // ADT-Tweak
+        _gridStencil = _entManager.System<GridStencilSystem>();
         _shader = _protoManager.Index(CircleShader).InstanceUnique();
     }
 
@@ -55,30 +75,38 @@ public sealed partial class StencilOverlay : Overlay
         var mapUid = _map.GetMapOrInvalid(args.MapId);
         var invMatrix = args.Viewport.GetWorldToLocalMatrix();
 
-        if (_blep?.Texture.Size != args.Viewport.Size)
+        var res = _resources.GetForViewport(args.Viewport, static _ => new CachedResources());
+
+        if (res.Blep?.Texture.Size != args.Viewport.Size)
         {
-            _blep?.Dispose();
-            _blep = _clyde.CreateRenderTarget(args.Viewport.Size, new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb), name: "weather-stencil");
+            res.Blep?.Dispose();
+            res.Blep = _clyde.CreateRenderTarget(args.Viewport.Size, new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb), name: "weather-stencil");
         }
 
-        if (_entManager.TryGetComponent<WeatherComponent>(mapUid, out var comp))
-        {
-            foreach (var (proto, weather) in comp.Weather)
-            {
-                if (!_protoManager.TryIndex<WeatherPrototype>(proto, out var weatherProto))
-                    continue;
-
-                var alpha = _weather.GetPercent(weather, mapUid);
-                DrawWeather(args, weatherProto, alpha, invMatrix);
-            }
-        }
+        if (_statusEffects.TryEffectsWithComp(mapUid, out _weatherSet))
+            DrawWeather(args, _weatherSet);
 
         if (_entManager.TryGetComponent<RestrictedRangeComponent>(mapUid, out var restrictedRangeComponent))
-        {
-            DrawRestrictedRange(args, restrictedRangeComponent, invMatrix);
-        }
+            DrawRestrictedRange(args, res, restrictedRangeComponent, invMatrix);
 
         args.WorldHandle.UseShader(null);
         args.WorldHandle.SetTransform(Matrix3x2.Identity);
+    }
+
+    protected override void DisposeBehavior()
+    {
+        _resources.Dispose();
+
+        base.DisposeBehavior();
+    }
+
+    private sealed class CachedResources : IDisposable
+    {
+        public IRenderTexture? Blep;
+
+        public void Dispose()
+        {
+            Blep?.Dispose();
+        }
     }
 }

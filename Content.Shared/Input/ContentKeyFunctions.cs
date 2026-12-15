@@ -33,6 +33,9 @@ namespace Content.Shared.Input
         public static readonly BoundKeyFunction OpenInventoryMenu = "OpenInventoryMenu";
         public static readonly BoundKeyFunction SmartEquipBackpack = "SmartEquipBackpack";
         public static readonly BoundKeyFunction SmartEquipBelt = "SmartEquipBelt";
+        public static readonly BoundKeyFunction SmartEquipPocket1 = "SmartEquipPocket1";
+        public static readonly BoundKeyFunction SmartEquipPocket2 = "SmartEquipPocket2";
+        public static readonly BoundKeyFunction SmartEquipSuitStorage = "SmartEquipSuitStorage";
         public static readonly BoundKeyFunction OpenBackpack = "OpenBackpack";
         public static readonly BoundKeyFunction OpenBelt = "OpenBelt";
         public static readonly BoundKeyFunction OpenAHelp = "OpenAHelp";
@@ -70,6 +73,7 @@ namespace Content.Shared.Input
         public static readonly BoundKeyFunction PosingOffsetDown = "PosingOffsetDown"; // ADT-Tweak
         public static readonly BoundKeyFunction PosingRotateNegative = "PosingRotateNegative"; // ADT-Tweak
         public static readonly BoundKeyFunction PosingRotatePositive = "PosingRotatePositive"; // ADT-Tweak
+        public static readonly BoundKeyFunction SmartEquipNeck = "SmartEquipNeck"; // ADT-Tweak-SmartEquipNeck
 
         public static readonly BoundKeyFunction ArcadeUp = "ArcadeUp";
         public static readonly BoundKeyFunction ArcadeDown = "ArcadeDown";
@@ -129,7 +133,8 @@ namespace Content.Shared.Input
         public static readonly BoundKeyFunction EditorCopyObject = "EditorCopyObject";
         public static readonly BoundKeyFunction EditorFlipObject = "EditorFlipObject";
         public static readonly BoundKeyFunction InspectEntity = "InspectEntity";
-
+        public static readonly BoundKeyFunction InspectServerComponent = "InspectServerComponent";
+        public static readonly BoundKeyFunction InspectClientComponent = "InspectClientComponent";
         public static readonly BoundKeyFunction MappingUnselect = "MappingUnselect";
         public static readonly BoundKeyFunction SaveMap = "SaveMap";
         public static readonly BoundKeyFunction MappingEnablePick = "MappingEnablePick";
@@ -139,5 +144,9 @@ namespace Content.Shared.Input
         public static readonly BoundKeyFunction MappingCancelEraseDecal = "MappingCancelEraseDecal";
         public static readonly BoundKeyFunction MappingOpenContextMenu = "MappingOpenContextMenu";
         public static readonly BoundKeyFunction PickupHumans = "PickupHumans"; // ADT-Tweak
+        public static readonly BoundKeyFunction Resist = "Resist"; // ADT-Tweak
+        public static readonly BoundKeyFunction Unbuckle = "Unbuckle"; // ADT-Tweak
+        public static readonly BoundKeyFunction DrawBackItem = "DrawBackItem"; // ADT-Tweak
+        public static readonly BoundKeyFunction ADTDoorEmergencyAccess = "ADTDoorEmergencyAccess"; // ADT-Tweak
     }
 }

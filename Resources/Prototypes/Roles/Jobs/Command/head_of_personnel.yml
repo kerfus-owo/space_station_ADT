@@ -6,29 +6,33 @@
   requirements:
     - !type:DepartmentTimeRequirement
       department: Engineering
-      time: 9000 # 2.5 hours
+      time: 2.5h # ADT-Tweak 2.5h
     - !type:DepartmentTimeRequirement
       department: Medical
-      time: 9000 # 2.5 hours
+      time: 2.5h # ADT-Tweak 2.5h
     - !type:DepartmentTimeRequirement
       department: Science
-      time: 9000 # 2.5 hrs
+      time: 2.5h
     - !type:DepartmentTimeRequirement
       department: Security
-      time: 9000 # 2.5 hrs
-    - !type:DepartmentTimeRequirement
-      department: Command
-      time: 9000 # 2.5 hours
-    - !type:SpeciesRequirement
+      time: 2.5h # ADT-Tweak 2.5h
+#    - !type:DepartmentTimeRequirement
+#      department: Command
+#      time: 2.5h
+    - !type:OverallPlaytimeRequirement
+      time: 50h # Corvax-RoleTime
+    - !type:TraitsRequirement #Corvax-TraitsRequirement
+      inverted: true
+      traits:
+      - Muted
+    - !type:SpeciesRequirement # ADT-Tweak
       inverted: true
       species:
       - Vox
       #ADT tweak end
-  weight: 20
   startingGear: HoPGear
   icon: "JobIconHeadOfPersonnel"
   supervisors: job-supervisors-captain
-  canBeAntag: false
   access:
   - Command
   - HeadOfPersonnel
@@ -56,22 +60,24 @@
   - Cargo
   - Atmospherics
   - Medical
+  - GenpopEnter
+  - GenpopLeave
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant ]
   - !type:AddComponentSpecial
     components:
       - type: CommandStaff
-      # - type: PhantomTyranyTarget # ADT Phantom
 
 - type: startingGear
   id: HoPGear
   equipment:
-    shoes: ClothingShoesColorBrown
+    #shoes: ClothingShoesColorBrown ADT-Tweak
     id: HoPPDA
     gloves: ClothingHandsGlovesHop
-    # ears: ClothingHeadsetAltCommand # ADT tweak
-    belt: BoxFolderClipboard
+    # ears: ClothingHeadsetAltCommand # ADT tweak - выдаются через loadout ADTHoP
+    belt: BoxFolderClipboardThreePapers
+    eyes: ClothingEyesHudCommand
   storage:
     back:
     - Flash

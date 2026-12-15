@@ -23,8 +23,8 @@ namespace Content.Client.Medical.CrewMonitoring;
 [GenerateTypedNameReferences]
 public sealed partial class CrewMonitoringWindow : FancyWindow
 {
-    [Dependency] private readonly IEntityManager _entManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
     private readonly SharedTransformSystem _transformSystem;
     private readonly SpriteSystem _spriteSystem;
 
@@ -66,8 +66,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
             TryToScrollToFocus();
     }
 
-    // ADT-Tweak-start (P4A) Обновление мониторинга. Категория "Нужна помощь"
-    public void ShowSensors(List<SuitSensorStatus> sensors, EntityUid monitor, EntityCoordinates? monitorCoords, bool isEmagged)
+    public void ShowSensors(List<SuitSensorStatus> sensors, EntityUid monitor, EntityCoordinates? monitorCoords)
     {
         ClearOutDatedData();
 
@@ -79,25 +78,6 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         }
 
         NoServerLabel.Visible = false;
-
-        if (!isEmagged)
-        {
-            sensors = sensors.Where(s => s.Mode != SuitSensorMode.SensorOff).ToList();
-            foreach (var sensor in sensors)
-            {
-                switch (sensor.Mode)
-                {
-                    case SuitSensorMode.SensorBinary:
-                        sensor.Coordinates = null;
-                        sensor.TotalDamage = null;
-                        sensor.TotalDamageThreshold = null;
-                        break;
-                    case SuitSensorMode.SensorVitals:
-                        sensor.Coordinates = null;
-                        break;
-                }
-            }
-        }
 
         // Collect one status per user, using the sensor with the most data available.
         Dictionary<NetEntity, SuitSensorStatus> uniqueSensorsMap = new();
@@ -117,46 +97,31 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         }
         var uniqueSensors = uniqueSensorsMap.Values.ToList();
 
-        // Отделяем критических и мертвых
-        var needsHelpSensors = uniqueSensors.Where(s => !s.IsAlive || (s.DamagePercentage != null && s.DamagePercentage.Value >= 0.8f)).ToList();
-        var otherSensors = uniqueSensors.Except(needsHelpSensors).ToList();
-
-        // Сначала добавляем департамент "Требуется помощь", если есть такие
-        if (needsHelpSensors.Any())
-        {
-            if (SensorsTable.ChildCount > 0)
-            {
-                SensorsTable.AddChild(new Control() { SetHeight = 20 });
-            }
-
-            var helpLabel = new RichTextLabel()
-            {
-                Margin = new Thickness(10, 0),
-                HorizontalExpand = true,
-            };
-            helpLabel.SetMessage(Loc.GetString("crew-monitoring-user-interface-need-help"));
-            helpLabel.StyleClasses.Add(StyleNano.StyleClassTooltipActionDescription);
-            SensorsTable.AddChild(helpLabel);
-
-            PopulateDepartmentList(needsHelpSensors);
-        }
-        var orderedSensors = otherSensors.OrderBy(n => n.Name).OrderBy(j => j.Job);
+        // Order sensor data
+        var orderedSensors = uniqueSensors.OrderBy(n => n.Name).OrderBy(j => j.Job);
         var assignedSensors = new HashSet<SuitSensorStatus>();
-        var departments = otherSensors.SelectMany(d => d.JobDepartments).Distinct().OrderBy(n => n);
+        var departments = uniqueSensors.SelectMany(d => d.JobDepartments).Distinct().OrderBy(n => n);
 
         // Create department labels and populate lists
         foreach (var department in departments)
         {
             var departmentSensors = orderedSensors.Where(d => d.JobDepartments.Contains(department));
 
-            if (!departmentSensors.Any())
+            if (departmentSensors == null || !departmentSensors.Any())
                 continue;
 
             foreach (var sensor in departmentSensors)
                 assignedSensors.Add(sensor);
 
             if (SensorsTable.ChildCount > 0)
-                SensorsTable.AddChild(new Control() { SetHeight = 20 });
+            {
+                var spacer = new Control()
+                {
+                    SetHeight = 20,
+                };
+
+                SensorsTable.AddChild(spacer);
+            }
 
             var deparmentLabel = new RichTextLabel()
             {
@@ -165,19 +130,24 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
             };
 
             deparmentLabel.SetMessage(department);
-            deparmentLabel.StyleClasses.Add(StyleNano.StyleClassTooltipActionDescription);
+            deparmentLabel.StyleClasses.Add("font-large");
 
             SensorsTable.AddChild(deparmentLabel);
 
             PopulateDepartmentList(departmentSensors);
         }
 
-        // Любые оставшиеся пользователи без департамента
+        // Account for any non-station users
         var remainingSensors = orderedSensors.Except(assignedSensors);
 
         if (remainingSensors.Any())
         {
-            SensorsTable.AddChild(new Control() { SetHeight = 20 });
+            var spacer = new Control()
+            {
+                SetHeight = 20,
+            };
+
+            SensorsTable.AddChild(spacer);
 
             var deparmentLabel = new RichTextLabel()
             {
@@ -185,21 +155,19 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
                 HorizontalExpand = true,
             };
 
-            deparmentLabel.SetMessage(Loc.GetString("crew-monitoring-user-interface-no-department"));
-            deparmentLabel.StyleClasses.Add(StyleNano.StyleClassTooltipActionDescription);
+            deparmentLabel.SetMessage(Loc.GetString("crew-monitoring-ui-no-department-label"));
 
             SensorsTable.AddChild(deparmentLabel);
 
             PopulateDepartmentList(remainingSensors);
         }
 
-        // Показываем монитор на карте
+        // Show monitor on nav map
         if (monitorCoords != null && _blipTexture != null)
         {
             NavMap.TrackedEntities[_entManager.GetNetEntity(monitor)] = new NavMapBlip(monitorCoords.Value, _blipTexture, Color.Cyan, true, false);
         }
     }
-    // ADT-Tweak-end (P4A)
 
     private void PopulateDepartmentList(IEnumerable<SuitSensorStatus> departmentSensors)
     {
@@ -225,7 +193,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
             };
 
             if (sensor.SuitSensorUid == _trackedEntity)
-                sensorButton.AddStyleClass(StyleNano.StyleClassButtonColorGreen);
+                sensorButton.AddStyleClass(StyleClass.Positive);
 
             SensorsTable.AddChild(sensorButton);
 
@@ -395,10 +363,10 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
             var castSensor = (CrewMonitoringButton) sensor;
 
             if (castSensor.SuitSensorUid == prevTrackedEntity)
-                castSensor.RemoveStyleClass(StyleNano.StyleClassButtonColorGreen);
+                castSensor.RemoveStyleClass(StyleClass.Positive);
 
             else if (castSensor.SuitSensorUid == currTrackedEntity)
-                castSensor.AddStyleClass(StyleNano.StyleClassButtonColorGreen);
+                castSensor.AddStyleClass(StyleClass.Positive);
 
             if (castSensor?.Coordinates == null)
                 continue;

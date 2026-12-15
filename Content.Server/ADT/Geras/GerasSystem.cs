@@ -5,6 +5,7 @@ using Content.Server.Popups;
 using Content.Shared.ADT.Geras;
 using Robust.Shared.Player;
 using Content.Shared.Humanoid;
+using Content.Shared.Body;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.ActionBlocker;
@@ -15,12 +16,12 @@ namespace Content.Server.ADT.Geras;
 
 public sealed class GerasSystem : SharedGerasSystem
 {
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly PolymorphSystem _polymorphSystem = default!;
-    [Dependency] private readonly ActionsSystem _actionsSystem = default!;
-    [Dependency] private readonly PopupSystem _popupSystem = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private PolymorphSystem _polymorphSystem = default!;
+    [Dependency] private ActionsSystem _actionsSystem = default!;
+    [Dependency] private PopupSystem _popupSystem = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     public override void Initialize()
     {
         SubscribeLocalEvent<GerasComponent, MorphIntoGeras>(OnMorphIntoGeras);
@@ -60,9 +61,9 @@ public sealed class GerasSystem : SharedGerasSystem
 
         var skinColor = Color.Green;
 
-        if (TryComp<HumanoidAppearanceComponent>(uid, out var humanComp))
+        if (TryComp<VisualOrganComponent>(uid, out var organComp))
         {
-            skinColor = humanComp.SkinColor;
+            skinColor = organComp.Profile.SkinColor;
         }
 
         if (TryComp<AppearanceComponent>(ent, out var appearanceComp))

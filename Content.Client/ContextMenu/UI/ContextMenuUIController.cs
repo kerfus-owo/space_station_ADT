@@ -17,7 +17,7 @@ namespace Content.Client.ContextMenu.UI
     /// <remarks>
     ///     This largely involves setting up timers to open and close sub-menus when hovering over other menu elements.
     /// </remarks>
-    public sealed class ContextMenuUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>, IOnSystemChanged<CombatModeSystem>, IOnStateEntered<MappingState>, IOnStateExited<MappingState>
+    public sealed partial class ContextMenuUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>, IOnSystemChanged<CombatModeSystem>, IOnStateEntered<MappingState>, IOnStateExited<MappingState>
     {
         public static readonly TimeSpan HoverDelay = TimeSpan.FromSeconds(0.2);
 
@@ -86,7 +86,7 @@ namespace Content.Client.ContextMenu.UI
 
             Close();
             RootMenu.OnPopupHide -= Close;
-            RootMenu.Dispose();
+            RootMenu.Orphan();
             RootMenu = default!;
         }
 
@@ -95,9 +95,22 @@ namespace Content.Client.ContextMenu.UI
         /// </summary>
         public void Close()
         {
-            RootMenu.MenuBody.DisposeAllChildren();
             CancelOpen?.Cancel();
             CancelClose?.Cancel();
+
+            //ADT-Tweak Start - New Monitor: clear cancelled tokens + close SetSensor submenus
+            CancelOpen = null;
+            CancelClose = null;
+
+            // RootMenu.Close() alone leaves open sub-popups on ModalRoot, so the
+            // suit-sensor mode list stayed visible after picking a mode.
+            while (Menus.TryPeek(out var top) && !ReferenceEquals(top, RootMenu))
+            {
+                Menus.Pop().Close();
+            }
+            RootMenu.MenuBody.RemoveAllChildren();
+            //ADT-Tweak End
+
             OnContextClosed?.Invoke();
             RootMenu.Close();
         }

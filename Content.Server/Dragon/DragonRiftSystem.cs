@@ -2,35 +2,33 @@ using Content.Server.Chat.Systems;
 using Content.Server.NPC;
 using Content.Server.NPC.Systems;
 using Content.Server.Pinpointer;
-using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.Dragon;
 using Content.Shared.Examine;
 using Content.Shared.Sprite;
-using Robust.Shared.GameObjects;
-using Robust.Shared.Map;
-using Robust.Shared.Player;
-using Robust.Shared.Serialization.Manager;
-using System.Numerics;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameStates;
-using Robust.Shared.Utility;
+using Robust.Shared.Map;
+using Robust.Shared.Player;
 using Robust.Shared.Random;
+using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Utility;
+using System.Numerics;
 
 namespace Content.Server.Dragon;
 
 /// <summary>
 /// Handles events for rift entities and rift updating.
 /// </summary>
-public sealed class DragonRiftSystem : EntitySystem
+public sealed partial class DragonRiftSystem : EntitySystem
 {
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly DragonSystem _dragon = default!;
-    [Dependency] private readonly ISerializationManager _serManager = default!;
-    [Dependency] private readonly NavMapSystem _navMap = default!;
-    [Dependency] private readonly NPCSystem _npc = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private DragonSystem _dragon = default!;
+    [Dependency] private ISerializationManager _serManager = default!;
+    [Dependency] private NavMapSystem _navMap = default!;
+    [Dependency] private NPCSystem _npc = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     public override void Initialize()
     {
@@ -88,12 +86,12 @@ public sealed class DragonRiftSystem : EntitySystem
 
             // Handle mob spawning
             comp.SpawnAccumulator += frameTime;
-            if (comp.SpawnAccumulator > comp.SpawnCooldown && comp.SpawnPrototypes.Count > 0)
+            if (comp.SpawnAccumulator > comp.SpawnCooldown)
             {
                 comp.SpawnAccumulator -= comp.SpawnCooldown;
 
-                // Pick a random mob prototype from the list
-                var proto = _random.Pick(comp.SpawnPrototypes);
+                // ADT-Tweak-start
+                var proto = _random.Prob(comp.StrongSpawnChance) ? comp.SpawnPrototypeStrong : comp.SpawnPrototype;
                 var ent = Spawn(proto, xform.Coordinates);
 
                 // Copy random sprite from the dragon to the spawned mob (if any)
@@ -107,6 +105,7 @@ public sealed class DragonRiftSystem : EntitySystem
                 // Set mob's follow target to the dragon
                 if (comp.Dragon != null)
                     _npc.SetBlackboard(ent, NPCBlackboard.FollowTarget, new EntityCoordinates(comp.Dragon.Value, Vector2.Zero));
+                // ADT-Tweak-end
             }
         }
     }

@@ -38,8 +38,6 @@
         type: StorageBoundUserInterface
   - type: FireProtection
     reduction: 0.25
-  - type: CoveredSlot
-    slots: [innerclothing, underwearb, underweart, socks]
 
 - type: entity
   parent: ADTClothingOuterModsuitBodyBase
@@ -146,6 +144,14 @@
   name: medical MOD chestplate
   description: A chestplate for a MODsuit.
   components:
+  - type: ADTVirusProtection
+    permeability: 0.6
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
   - type: Sprite
     sprite: ADT/Clothing/OuterClothing/Modsuit/medical.rsi
   - type: Clothing
@@ -162,6 +168,8 @@
         Slash: 0.9
         Radiation: 0.6
         Caustic: 0.8
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.4
   - type: ClothingSpeedModifier
     walkModifier: 0.9
     sprintModifier: 0.85
@@ -202,7 +210,7 @@
   - type: ClothingGrantComponent
     component:
     - type: AshStormImmune
-    
+
 - type: entity
   parent: ADTClothingOuterModsuitBodyBase
   id: ADTClothingOuterModsuitBodySecurity
@@ -393,6 +401,8 @@
         Heat: 0.6
         Radiation: 0.3
         Caustic: 0.3
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.4
   - type: StaminaResistance
     damageCoefficient: 0.3
   - type: ClothingSpeedModifier
@@ -403,7 +413,11 @@
   - type: ModifyGrabStageTime
     modifiers:
       Hard: 2.25
-      Choke: 2
+      Suffocate: 2
+  - type: ClothingGrantComponent
+    component:
+    - type: SupermatterImmune
+  - type: SupermatterImmune
 
 - type: entity
   parent: ADTClothingOuterModsuitBodySyndicate
@@ -425,18 +439,19 @@
       coefficients:
         Blunt: 0.6
         Slash: 0.6
-        Piercing: 0.6
+        Piercing: 0.5
         Heat: 0.2
         Radiation: 0.01
         Caustic: 0.5
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.4
   - type: StaminaResistance
     damageCoefficient: 0.3
   - type: ClothingSpeedModifier
     walkModifier: 1
     sprintModifier: 1
   - type: TemperatureProtection
-    heatingCoefficient: 0.001
-    coolingCoefficient: 0.001
+    coefficient: 0.001
   - type: ExplosionResistance
     damageCoefficient: 0.1
   - type: FireProtection
@@ -444,7 +459,11 @@
   - type: ModifyGrabStageTime
     modifiers:
       Hard: 1.5
-      Choke: 2
+      Suffocate: 2
+  - type: ClothingGrantComponent
+    component:
+    - type: SupermatterImmune
+  - type: SupermatterImmune
 
 - type: entity
   parent: ADTClothingOuterModsuitBodySyndicate
@@ -470,14 +489,15 @@
         Heat: 0.5
         Radiation: 0.25
         Caustic: 0.4
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.3
   - type: StaminaResistance
     damageCoefficient: 0.3
   - type: ClothingSpeedModifier
     walkModifier: 1
     sprintModifier: 1
   - type: TemperatureProtection
-    heatingCoefficient: 0.001
-    coolingCoefficient: 0.001
+    coefficient: 0.001
   - type: ExplosionResistance
     damageCoefficient: 0.4
   - type: FireProtection
@@ -485,7 +505,11 @@
   - type: ModifyGrabStageTime
     modifiers:
       Hard: 2.25
-      Choke: 2
+      Suffocate: 2
+  - type: ClothingGrantComponent
+    component:
+    - type: SupermatterImmune
+  - type: SupermatterImmune
 
 - type: entity
   parent: ADTClothingOuterModsuitBodyBase
@@ -493,6 +517,16 @@
   name: CMO MOD chestplate
   description: A chestplate for a MODsuit.
   components:
+  # ADT-Tweak-Start
+  - type: ADTVirusProtection
+    permeability: 0
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  # ADT-Tweak-End
   - type: Sprite
     sprite: ADT/Clothing/OuterClothing/Modsuit/cmo.rsi
   - type: Clothing
@@ -505,40 +539,17 @@
   - type: Armor
     modifiers:
       coefficients:
-        Caustic: 0.1
+        Caustic: 0.2
+        Radiation: 0.7
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.1
   - type: ExplosionResistance
     damageCoefficient: 0.8
   - type: ClothingSpeedModifier
     walkModifier: 1
     sprintModifier: 1
-  - type: ZombificationResistance
-    zombificationResistanceCoefficient: 0.4
   - type: FireProtection
     reduction: 0.1
-  - type: ItemToggle
-    onUse: false
-    soundActivate:
-      path: /Audio/Items/flashlight_on.ogg
-    soundDeactivate:
-      path: /Audio/Items/flashlight_off.ogg
-  - type: ItemToggleActiveSound
-    activeSound:
-      path: /Audio/Effects/Vehicle/ambulancesiren.ogg #not the best sound, but after looking through all of current freesound regarding sirens and ambulance, this was the best compromise
-      params:
-        volume: -4
-  - type: UseDelay
-    delay: 1.0
-  - type: ToggleClothing
-    action: ActionToggleParamedicSiren
-  - type: ItemTogglePointLight
-  - type: PointLight
-    enabled: false
-    radius: 2
-    energy: 2
-    color: blue
-    mask: /Textures/Effects/LightMasks/double_cone.png
-  - type: RotatingLight
-    speed: 360
   - type: ContainerContainer
     containers:
       toggleable-clothing: !type:ContainerSlot {}
@@ -663,6 +674,14 @@
   name: Brigmedic MOD chestplate
   description: A chestplate for a MODsuit.
   components:
+  - type: ADTVirusProtection
+    permeability: 0.6
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
   - type: Sprite
     sprite: ADT/Clothing/OuterClothing/Modsuit/brigmedic.rsi
   - type: Clothing
@@ -681,36 +700,327 @@
         Piercing: 0.7
         Caustic: 0.7
         Radiation: 0.8
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.3
   - type: StaminaResistance
     damageCoefficient: 0.8
   - type: ClothingSpeedModifier
     sprintModifier: 0.95
   - type: ExplosionResistance
     damageCoefficient: 0.7
-  - type: ItemToggle
-    onUse: false
-    soundActivate:
-      path: /Audio/Items/flashlight_on.ogg
-    soundDeactivate:
-      path: /Audio/Items/flashlight_off.ogg
-  - type: ItemToggleActiveSound
-    activeSound:
-      path: /Audio/Effects/Vehicle/policesiren.ogg
-      params:
-        volume: -4
-  - type: UseDelay
-    delay: 1.0
-  - type: ToggleClothing
-    action: ActionToggleBrigmediccSiren
-  - type: ItemTogglePointLight
-  - type: PointLight
-    enabled: false
-    radius: 1.8
-    energy: 2
-    color: red
-    mask: /Textures/Effects/LightMasks/double_cone.png
-  - type: RotatingLight
-    speed: 360
   - type: ContainerContainer
     containers:
       toggleable-clothing: !type:ContainerSlot {}
+
+- type: entity
+  parent: ADTClothingOuterModsuitBodyBase
+  id: ADTClothingOuterModsuitBodyAncient
+  name: ancient MOD chestplate
+  description: A chestplate for a MODsuit.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/OuterClothing/Modsuit/ancient.rsi
+  - type: Clothing
+    equipDelay: 3
+    unequipDelay: 3
+    sprite: ADT/Clothing/OuterClothing/Modsuit/ancient.rsi
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - state: equipped-OUTERCLOTHING-unshaded
+        shader: unshaded
+    slots: [ OUTERCLOTHING ]
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.7
+        Heat: 0.7
+        Cold: 0.7
+        Caustic: 0.5
+        Radiation: 0.4
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: ExplosionResistance
+    damageCoefficient: 0.7
+  - type: PressureProtection
+    highPressureMultiplier: 0
+    lowPressureMultiplier: 0
+  - type: FireProtection
+    reduction: 0.5
+  - type: TemperatureProtection
+    coefficient: 0.4
+
+- type: entity
+  parent: ADTClothingOuterModsuitBodyBase
+  id: ADTClothingOuterModsuitBodyMinerva
+  name: research MOD chestplate "Minerva"
+  description: A chestplate for a MODsuit.
+  components:
+  # ADT-Tweak-Start
+  - type: ADTVirusProtection
+    permeability: 0
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  # ADT-Tweak-End
+  - type: Sprite
+    sprite: ADT/Clothing/OuterClothing/Modsuit/minerva.rsi
+  - type: Clothing
+    equipDelay: 3
+    unequipDelay: 3
+    sprite: ADT/Clothing/OuterClothing/Modsuit/minerva.rsi
+    slots: [ OUTERCLOTHING ]
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.8
+        Piercing: 0.9
+        Heat: 0.3
+        Radiation: 0.3
+        Caustic: 0.1
+  - type: ExplosionResistance
+    damageCoefficient: 0.1
+  - type: FireProtection
+    reduction: 0.4
+
+- type: entity
+  parent: ADTClothingOuterModsuitBodyBase
+  id: ADTClothingOuterModsuitBodyCharon
+  name: liberation MOD chestplate "Charon"
+  description: A chestplate for a MODsuit.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/OuterClothing/Modsuit/charon.rsi
+  - type: Clothing
+    equipDelay: 3
+    unequipDelay: 3
+    sprite: ADT/Clothing/OuterClothing/Modsuit/charon.rsi
+    slots: [ OUTERCLOTHING ]
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+  - type: TemperatureProtection
+    coefficient: 0.001
+  - type: ExplosionResistance
+    damageCoefficient: 0.2
+  - type: FireProtection
+    reduction: 0.8
+  - type: StaminaResistance
+    damageCoefficient: 0.15
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.1
+        Slash: 0.1
+        Piercing: 0.1
+        Heat: 0.1
+        Radiation: 0.1
+        Caustic: 0.1
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0
+  - type: ClothingGrantComponent
+    component:
+    - type: SupermatterImmune
+  - type: SupermatterImmune
+
+- type: entity
+  parent: ADTClothingOuterModsuitBodyBase
+  id: ADTClothingOuterModsuitBodyERTLeader
+  name: ERT MOD chestplate "Polaris"
+  description: A chestplate for a MODsuit.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/OuterClothing/Modsuit/responsory.rsi
+  - type: Clothing
+    equipDelay: 3
+    unequipDelay: 3
+    sprite: ADT/Clothing/OuterClothing/Modsuit/responsory.rsi
+    slots: [ OUTERCLOTHING ]
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - state: equipped-OUTERCLOTHING-unshaded
+        shader: unshaded
+        color: "#2b6cb0"
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.4
+        Slash: 0.4
+        Piercing: 0.3
+        Heat: 0.5
+        Radiation: 0.25
+        Caustic: 0.4
+  - type: ExplosionResistance
+    damageCoefficient: 0.4
+  - type: StaminaResistance
+    damageCoefficient: 0.3
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.3
+  - type: FireProtection
+    reduction: 0.75
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+
+- type: entity
+  parent: ADTClothingOuterModsuitBodyBase
+  id: ADTClothingOuterModsuitBodyERTSecurity
+  name: ERT MOD chestplate "Antares"
+  description: A chestplate for a MODsuit.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/OuterClothing/Modsuit/responsory.rsi
+  - type: Clothing
+    equipDelay: 3
+    unequipDelay: 3
+    sprite: ADT/Clothing/OuterClothing/Modsuit/responsory.rsi
+    slots: [ OUTERCLOTHING ]
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - state: equipped-OUTERCLOTHING-unshaded
+        shader: unshaded
+        color: "#b02b2b"
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.4
+        Heat: 0.6
+        Radiation: 0.3
+        Caustic: 0.3
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: StaminaResistance
+    damageCoefficient: 0.3
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.4
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+
+- type: entity
+  parent: ADTClothingOuterModsuitBodyBase
+  id: ADTClothingOuterModsuitBodyERTEngineer
+  name: ERT MOD chestplate "Capella"
+  description: A chestplate for a MODsuit.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/OuterClothing/Modsuit/responsory.rsi
+  - type: Clothing
+    equipDelay: 3
+    unequipDelay: 3
+    sprite: ADT/Clothing/OuterClothing/Modsuit/responsory.rsi
+    slots: [ OUTERCLOTHING ]
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - state: equipped-OUTERCLOTHING-unshaded
+        shader: unshaded
+        color: "#d4a017"
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.5
+        Heat: 0.2
+        Radiation: 0.01
+        Caustic: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.1
+  - type: FireProtection
+    reduction: 0.8
+  - type: StaminaResistance
+    damageCoefficient: 0.3
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.4
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+
+- type: entity
+  parent: ADTClothingOuterModsuitBodyBase
+  id: ADTClothingOuterModsuitBodyERTMedical
+  name: ERT MOD chestplate "Vega"
+  description: A chestplate for a MODsuit.
+  components:
+  - type: ADTVirusProtection
+    permeability: 0.6
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  - type: Sprite
+    sprite: ADT/Clothing/OuterClothing/Modsuit/responsory.rsi
+  - type: Clothing
+    equipDelay: 3
+    unequipDelay: 3
+    sprite: ADT/Clothing/OuterClothing/Modsuit/responsory.rsi
+    slots: [ OUTERCLOTHING ]
+    equipSound: /Audio/Mecha/mechmove03.ogg
+    unequipSound: /Audio/Mecha/mechmove03.ogg
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - state: equipped-OUTERCLOTHING-unshaded
+        shader: unshaded
+        color: "#17c9d4"
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.6
+        Radiation: 0.3
+        Caustic: 0.3
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: StaminaResistance
+    damageCoefficient: 0.3
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.2
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+
+- type: entity
+  parent: ADTClothingOuterModsuitBodySyndicate
+  id: ADTClothingOuterModsuitBodySyndicateMedic
+  name: syndicate medic MOD chestplate
+  components:
+  - type: ADTVirusProtection
+    permeability: 0.6
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  - type: Sprite
+    sprite: ADT/Clothing/OuterClothing/Modsuit/syndicate_medic.rsi
+  - type: Clothing
+    sprite: ADT/Clothing/OuterClothing/Modsuit/syndicate_medic.rsi
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.2

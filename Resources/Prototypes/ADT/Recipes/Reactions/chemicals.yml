@@ -53,6 +53,7 @@
 
 - type: reaction
   id: ADTDesoxyephedrineCrystalSpawn
+  priority: -1
   maxTemp: 270
   impact: Medium
   quantized: true
@@ -60,7 +61,7 @@
     Desoxyephedrine:
       amount: 50
   effects:
-  - !type:CreateEntityReactionEffect
+  - !type:SpawnEntity
     entity: ADTFoodMethCrystal
 
 - type: reaction
@@ -72,7 +73,7 @@
     ADTBlueSkyDesoxyephedrine:
       amount: 50
   effects:
-  - !type:CreateEntityReactionEffect
+  - !type:SpawnEntity
     entity: ADTFoodWalterMethCrystal
 
 - type: reaction

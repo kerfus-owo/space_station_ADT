@@ -1,8 +1,6 @@
-using System.Collections.Immutable;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
-using System.Text;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
 using Content.Server.ADT.Discord;
@@ -14,25 +12,20 @@ using Content.Server.EUI;
 using Content.Shared.Administration;
 using Content.Shared.Database;
 using Content.Shared.Eui;
-using Content.Shared.Roles;
-using Robust.Server.Player;
 using Robust.Shared.Network;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server.Administration;
 
-public sealed class BanPanelEui : BaseEui
+public sealed partial class BanPanelEui : BaseEui
 {
-    [Dependency] private readonly IBanManager _banManager = default!;
-    [Dependency] private readonly IEntityManager _entities = default!;
-    [Dependency] private readonly ILogManager _log = default!;
-    [Dependency] private readonly IPlayerLocator _playerLocator = default!;
-    [Dependency] private readonly IChatManager _chat = default!;
-    [Dependency] private readonly IAdminManager _admins = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly IServerDbManager _dbManager = default!;
-    [Dependency] private readonly IDiscordBanInfoSender _discordBanInfoSender = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
+    [Dependency] private IBanManager _banManager = default!;
+    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private ILogManager _log = default!;
+    [Dependency] private IPlayerLocator _playerLocator = default!;
+    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private IAdminManager _admins = default!;
+    [Dependency] private IDiscordBanInfoSender _discordBanInfoSender = default!;
+    [Dependency] private IServerDbManager _dbManager = default!;
 
     private readonly ISawmill _sawmill;
 
@@ -63,7 +56,7 @@ public sealed class BanPanelEui : BaseEui
         switch (msg)
         {
             case BanPanelEuiStateMsg.CreateBanRequest r:
-                BanPlayer(r.Player, r.IpAddress, r.UseLastIp, r.Hwid, r.UseLastHwid, r.Minutes, r.Severity, r.Reason, r.Roles, r.Erase);
+                BanPlayer(r.Ban);
                 break;
             case BanPanelEuiStateMsg.GetPlayerInfoRequest r:
                 ChangePlayer(r.PlayerUsername);
@@ -71,29 +64,27 @@ public sealed class BanPanelEui : BaseEui
         }
     }
 
-    private async void BanPlayer(string? target, string? ipAddressString, bool useLastIp, ImmutableTypedHwid? hwid, bool useLastHwid, uint minutes, NoteSeverity severity, string reason, IReadOnlyCollection<string>? roles, bool erase)
+    private async void BanPlayer(Shared.Administration.Ban ban)
     {
         if (!_admins.HasAdminFlag(Player, AdminFlags.Ban))
         {
             _sawmill.Warning($"{Player.Name} ({Player.UserId}) tried to create a ban with no ban flag");
             return;
         }
-        if (target == null && string.IsNullOrWhiteSpace(ipAddressString) && hwid == null)
+
+        if (ban.Target == null && string.IsNullOrWhiteSpace(ban.IpAddress) && ban.Hwid == null)
         {
             _chat.DispatchServerMessage(Player, Loc.GetString("ban-panel-no-data"));
             return;
         }
 
         (IPAddress, int)? addressRange = null;
-        if (ipAddressString is not null)
+        if (ban.IpAddress is not null)
         {
-            var hid = "0";
-            var split = ipAddressString.Split('/', 2);
-            ipAddressString = split[0];
-            if (split.Length > 1)
-                hid = split[1];
-
-            if (!IPAddress.TryParse(ipAddressString, out var ipAddress) || !uint.TryParse(hid, out var hidInt) || hidInt > Ipv6_CIDR || hidInt > Ipv4_CIDR && ipAddress.AddressFamily == AddressFamily.InterNetwork)
+            if (!IPAddress.TryParse(ban.IpAddress, out var ipAddress) ||
+                !uint.TryParse(ban.IpAddressHid, out var hidInt) ||
+                hidInt > Ipv6_CIDR ||
+                hidInt > Ipv4_CIDR && ipAddress.AddressFamily == AddressFamily.InterNetwork)
             {
                 _chat.DispatchServerMessage(Player, Loc.GetString("ban-panel-invalid-ip"));
                 return;
@@ -105,12 +96,16 @@ public sealed class BanPanelEui : BaseEui
             addressRange = (ipAddress, (int)hidInt);
         }
 
-        var targetUid = target is not null ? PlayerId : null;
-        addressRange = useLastIp && LastAddress is not null ? (LastAddress, LastAddress.AddressFamily == AddressFamily.InterNetworkV6 ? Ipv6_CIDR : Ipv4_CIDR) : addressRange;
-        var targetHWid = useLastHwid ? LastHwid : hwid;
-        if (target != null && target != PlayerName || Guid.TryParse(target, out var parsed) && parsed != PlayerId)
+        var targetUid = ban.Target is not null ? PlayerId : null;
+        addressRange = ban.UseLastIp && LastAddress is not null
+            ? (LastAddress, LastAddress.AddressFamily == AddressFamily.InterNetworkV6 ? Ipv6_CIDR : Ipv4_CIDR)
+            : addressRange;
+        var targetHWid = ban.UseLastHwid ? LastHwid : ban.Hwid;
+
+        if (ban.Target != null && ban.Target != PlayerName ||
+            Guid.TryParse(ban.Target, out var parsed) && parsed != PlayerId)
         {
-            var located = await _playerLocator.LookupIdByNameOrIdAsync(target);
+            var located = await _playerLocator.LookupIdByNameOrIdAsync(ban.Target);
             if (located == null)
             {
                 _chat.DispatchServerMessage(Player, Loc.GetString("cmd-ban-player"));
@@ -118,72 +113,18 @@ public sealed class BanPanelEui : BaseEui
             }
             targetUid = located.UserId;
             var targetAddress = located.LastAddress;
-            if (useLastIp && targetAddress != null)
+            if (ban.UseLastIp && targetAddress != null)
             {
                 if (targetAddress.IsIPv4MappedToIPv6)
                     targetAddress = targetAddress.MapToIPv4();
 
-                // Ban /64 for IPv6, /32 for IPv4.
                 var hid = targetAddress.AddressFamily == AddressFamily.InterNetworkV6 ? Ipv6_CIDR : Ipv4_CIDR;
                 addressRange = (targetAddress, hid);
             }
-            targetHWid = useLastHwid ? located.LastHWId : hwid;
+            targetHWid = ban.UseLastHwid ? located.LastHWId : ban.Hwid;
         }
 
-        if (roles?.Count > 0)
-        {
-            var now = DateTimeOffset.UtcNow;
-            //Start-ADT-Tweak: логи банов для диса
-            var lastRoleBan = await _dbManager.GetLastServerRoleBanAsync();
-            var startRoleBanId = lastRoleBan is not null ? lastRoleBan.Id + 1 : 1;
-            var currentRoleBanId = startRoleBanId;
-            var rolesData = new List<string>();
-            //End-ADT-Tweak
-            foreach (var role in roles)
-            {
-                rolesData.Add(string.Format("{0}:{1}", role, currentRoleBanId++)); //ADT-Tweak
-                if (_prototypeManager.HasIndex<JobPrototype>(role))
-                {
-                    _banManager.CreateRoleBan(targetUid, target, Player.UserId, addressRange, targetHWid, role, minutes, severity, reason, now);
-                }
-                else
-                {
-                    _sawmill.Warning($"{Player.Name} ({Player.UserId}) tried to issue a job ban with an invalid job: {role}");
-                }
-            }
-            //Start-ADT-Tweak: логи банов для диса
-            var roleBanInfo = new BanInfo
-            {
-                BanId = string.Empty,
-                Target = target!,
-                Player = Player,
-                Minutes = minutes,
-                Reason = reason,
-                Expires = DateTimeOffset.Now + TimeSpan.FromMinutes(minutes),
-                AdditionalInfo = new() { { "roles", string.Join(", ", rolesData) } }
-            };
-
-            await _discordBanInfoSender.SendBanInfoAsync<PanelBanPayloadGenerator>(roleBanInfo);
-            //End-ADT-Tweak
-
-            Close();
-            return;
-        }
-
-        if (erase &&
-            targetUid != null)
-        {
-            try
-            {
-                if (_entities.TrySystem(out AdminSystem? adminSystem))
-                    adminSystem.Erase(targetUid.Value);
-            }
-            catch (Exception e)
-            {
-                _sawmill.Error($"Error while erasing banned player:\n{e}");
-            }
-        }
-        // ADT-Tweak-Start
+        // Start-ADT-Tweak: проверка прав админа
         if (targetUid != null)
         {
             var dbData = await _dbManager.GetAdminDataForAsync(targetUid.Value);
@@ -196,23 +137,122 @@ public sealed class BanPanelEui : BaseEui
                     return;
             }
         }
-        // ADT-Tweak-End
+        // End-ADT-Tweak
+
+        if (ban.BannedJobs?.Length > 0 || ban.BannedAntags?.Length > 0)
+        {
+            // Start-ADT-Tweak: логи банов для диса
+            var lastRoleBan = await _dbManager.GetLastServerRoleBanAsync();
+            var currentRoleBanId = lastRoleBan is not null ? lastRoleBan + 1 : 1;
+            var rolesData = new List<string>();
+            // End-ADT-Tweak
+
+            var roleBanInfo = new CreateRoleBanInfo(ban.Reason);
+            roleBanInfo.WithBanningAdmin(Player.UserId);
+            roleBanInfo.WithSeverity(ban.Severity);
+            if (ban.BanDurationMinutes > 0)
+                roleBanInfo.WithMinutes(ban.BanDurationMinutes);
+
+            if (targetUid != null)
+                roleBanInfo.AddUser(targetUid.Value, ban.Target!);
+
+            if (addressRange != null)
+                roleBanInfo.AddAddressRange(addressRange.Value);
+
+            roleBanInfo.AddHWId(targetHWid);
+
+            foreach (var role in ban.BannedJobs ?? [])
+            {
+                roleBanInfo.AddJob(role);
+
+                // Start-ADT-Tweak
+                rolesData.Add($"{role}:{currentRoleBanId}");
+                currentRoleBanId++;
+                // End-ADT-Tweak
+            }
+
+            foreach (var role in ban.BannedAntags ?? [])
+            {
+                roleBanInfo.AddAntag(role);
+
+                // Start-ADT-Tweak
+                rolesData.Add($"{role}:{currentRoleBanId}");
+                currentRoleBanId++;
+                // End-ADT-Tweak
+            }
+
+            _banManager.CreateRoleBan(roleBanInfo);
+
+            // Start-ADT-Tweak: логи банов для диса
+            var banInfo = new BanInfo
+            {
+                BanId = string.Empty,
+                Target = ban.Target!,
+                Player = Player,
+                Minutes = ban.BanDurationMinutes,
+                Reason = ban.Reason,
+                Expires = DateTimeOffset.Now + TimeSpan.FromMinutes(ban.BanDurationMinutes),
+                AdditionalInfo = new()
+                {
+                    { "roles", string.Join(", ", rolesData) }
+                }
+            };
+
+            await _discordBanInfoSender.SendBanInfoAsync<PanelBanPayloadGenerator>(banInfo);
+            // End-ADT-Tweak
+
+            Close();
+            return;
+        }
+
+        // Server ban
+        var serverBanInfo = new CreateServerBanInfo(ban.Reason);
+        serverBanInfo.WithBanningAdmin(Player.UserId);
+        serverBanInfo.WithSeverity(ban.Severity);
+        if (ban.BanDurationMinutes > 0)
+            serverBanInfo.WithMinutes(ban.BanDurationMinutes);
+
+        if (targetUid != null)
+            serverBanInfo.AddUser(targetUid.Value, ban.Target!);
+
+        if (addressRange != null)
+            serverBanInfo.AddAddressRange(addressRange.Value);
+
+        serverBanInfo.AddHWId(targetHWid);
+
+        if (ban.Erase && targetUid is not null)
+        {
+            try
+            {
+                if (_entities.TrySystem(out AdminSystem? adminSystem))
+                    adminSystem.Erase(targetUid.Value);
+            }
+            catch (Exception e)
+            {
+                _sawmill.Error($"Error while erasing banned player:\n{e}");
+            }
+        }
+
+        // Start-ADT-Tweak: логи банов для диса
         var lastServerBan = await _dbManager.GetLastServerBanAsync();
-        var newServerBanId = lastServerBan is not null ? lastServerBan.Id + 1 : 1;
+        var newServerBanId = lastServerBan is not null ? lastServerBan + 1 : 1;
+        // End-ADT-Tweak
 
-        _banManager.CreateServerBan(targetUid, target, Player.UserId, addressRange, targetHWid, minutes, severity, reason);
+        _banManager.CreateServerBan(serverBanInfo);
 
-        var banInfo = new BanInfo
+        // Start-ADT-Tweak: логи банов для диса
+        var serverBanDiscordInfo = new BanInfo
         {
             BanId = newServerBanId.ToString()!,
-            Target = target!,
+            Target = ban.Target!,
             Player = Player,
-            Minutes = minutes,
-            Reason = reason,
-            Expires = DateTimeOffset.Now + TimeSpan.FromMinutes(minutes)
+            Minutes = ban.BanDurationMinutes,
+            Reason = ban.Reason,
+            Expires = DateTimeOffset.Now + TimeSpan.FromMinutes(ban.BanDurationMinutes)
         };
 
-        await _discordBanInfoSender.SendBanInfoAsync<PanelBanPayloadGenerator>(banInfo);
+        await _discordBanInfoSender.SendBanInfoAsync<PanelBanPayloadGenerator>(serverBanDiscordInfo);
+        // End-ADT-Tweak
 
         Close();
     }

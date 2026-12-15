@@ -27,6 +27,11 @@
     id: ADTXenoarchPDA
 
 - type: loadout
+  id: XenobioPDA
+  equipment:
+    id: XenobioPDA
+
+- type: loadout
   id: ADTAnomalistPDA
   equipment:
     id: ADTAnomalistPDA
@@ -39,3 +44,8 @@
   effects:
   - !type:GroupLoadoutEffect
     proto: ADTOuterClothingCoatsCrazySci50Hour
+# HL Scientist Jumpsuit
+- type: loadout
+  id: ADTClothingUniformJumpsuitScientistHL
+  equipment:
+    jumpsuit: ADTClothingUniformJumpsuitScientistHL

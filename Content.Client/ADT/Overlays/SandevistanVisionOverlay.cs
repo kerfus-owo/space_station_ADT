@@ -10,8 +10,8 @@ namespace Content.Client.ADT.Overlays;
 
 public sealed partial class SandevistanVisionOverlay : Overlay
 {
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] IEntityManager _entityManager = default!;
 
     public override bool RequestScreenTexture => true;
@@ -22,6 +22,7 @@ public sealed partial class SandevistanVisionOverlay : Overlay
     public SandevistanVisionOverlay()
     {
         IoCManager.InjectDependencies(this);
+        ZIndex = (int)Content.Shared.DrawDepth.DrawDepth.Effects + 20;
         _sandevistanVisionShader = _prototypeManager.Index<ShaderPrototype>("SandevistanVision").Instance().Duplicate();
         _transformSystem = _entityManager.System<TransformSystem>();
     }

@@ -13,7 +13,6 @@
   startingGear: MedicalInternGear
   icon: "JobIconMedicalIntern"
   supervisors: job-supervisors-medicine
-  canBeAntag: false
   access:
   - Medical
   - Maintenance
@@ -26,9 +25,6 @@
     ears: ClothingHeadsetMedical
 #    belt: ClothingBeltMedicalFilled ADT tweak
     pocket2: BookMedicalReferenceBook
-  #storage:
-    #back:
-    #- Stuff
 
 - type: chameleonOutfit
   id: MedicalInternChameleonOutfit

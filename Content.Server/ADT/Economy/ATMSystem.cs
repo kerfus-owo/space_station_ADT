@@ -13,19 +13,20 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Content.Shared.Store.Components;
 
 namespace Content.Server.ADT.Economy;
 
 public sealed class ATMSystem : SharedATMSystem
 {
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly BankCardSystem _bankCardSystem = default!;
-    [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
-    [Dependency] private readonly StackSystem _stackSystem = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
-    [Dependency] private readonly ContainerSystem _container = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private BankCardSystem _bankCardSystem = default!;
+    [Dependency] private SharedPopupSystem _popupSystem = default!;
+    [Dependency] private StackSystem _stackSystem = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private SharedAudioSystem _audioSystem = default!;
+    [Dependency] private ContainerSystem _container = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
 
     public override void Initialize()
@@ -70,13 +71,13 @@ public sealed class ATMSystem : SharedATMSystem
         if (_random.Prob(component.ErrorChance))
         {
             Del(args.Used);
-            _stackSystem.Spawn(amount, _prototypeManager.Index<StackPrototype>(component.CreditStackPrototype), Transform(uid).Coordinates);
+            _stackSystem.SpawnAtPosition(amount, _prototypeManager.Index<StackPrototype>(component.CreditStackPrototype), Transform(uid).Coordinates);
             _audioSystem.PlayPvs(component.SoundWithdrawCurrency, uid);
             _popupSystem.PopupEntity(Loc.GetString("atm-error"), uid);
             return;
         }
 
-        _bankCardSystem.TryChangeBalance(bankCard.AccountId!.Value, amount);
+        _bankCardSystem.TryDeposit(bankCard.AccountId!.Value, amount, TransactionReason.AtmDeposit, Name(args.User));
         Del(args.Used);
 
         _audioSystem.PlayPvs(component.SoundInsertCurrency, uid);
@@ -108,6 +109,9 @@ public sealed class ATMSystem : SharedATMSystem
             return;
         }
 
+        if (args.Amount <= 0)
+            return;
+
         if (!_bankCardSystem.TryGetAccount(bankCard.AccountId.Value, out var account) ||
             account.AccountPin != args.Pin && !HasComp<EmaggedComponent>(uid))
         {
@@ -116,14 +120,14 @@ public sealed class ATMSystem : SharedATMSystem
             return;
         }
 
-        if (!_bankCardSystem.TryChangeBalance(account.AccountId, -args.Amount))
+        if (!_bankCardSystem.TryBurn(account.AccountId, args.Amount, TransactionReason.AtmWithdraw))
         {
             _popupSystem.PopupEntity(Loc.GetString("atm-not-enough-cash"), uid);
             _audioSystem.PlayPvs(component.SoundDeny, uid);
             return;
         }
 
-        _stackSystem.Spawn(args.Amount, _prototypeManager.Index<StackPrototype>(component.CreditStackPrototype), Transform(uid).Coordinates);
+        _stackSystem.SpawnAtPosition(args.Amount, _prototypeManager.Index<StackPrototype>(component.CreditStackPrototype), Transform(uid).Coordinates);
         _audioSystem.PlayPvs(component.SoundWithdrawCurrency, uid);
 
         UpdateUiState(uid, account.Balance, true, Loc.GetString("atm-ui-select-withdraw-amount"));

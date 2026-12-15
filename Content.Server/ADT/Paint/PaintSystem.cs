@@ -9,6 +9,7 @@ using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
 using Content.Shared.Inventory;
 using Content.Shared.Nutrition.EntitySystems;
+using Content.Server.ADT.Paint;
 
 namespace Content.Server.ADT.Paint;
 
@@ -17,14 +18,15 @@ namespace Content.Server.ADT.Paint;
 /// </summary>
 public sealed class PaintSystem : SharedPaintSystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfterSystem = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly OpenableSystem _openable = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
+    [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private OpenableSystem _openable = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private PaintPoweredLightSystem _paintPoweredLight = default!;
 
     public override void Initialize()
     {
@@ -92,7 +94,7 @@ public sealed class PaintSystem : SharedPaintSystem
         if (args.Target is not { Valid: true } target)
             return;
 
-        if (!_openable.IsOpen(entity))
+        if (_openable.IsClosed(entity))
         {
             _popup.PopupEntity(Loc.GetString("paint-closed", ("used", args.Used)), args.User, args.User, PopupType.Medium);
             return;
@@ -113,6 +115,8 @@ public sealed class PaintSystem : SharedPaintSystem
             paint.Color = entity.Comp.Color; // set the target color to the color specified in the spray paint yml.
             _audio.PlayPvs(entity.Comp.Spray, entity);
             paint.Enabled = true;
+
+            _paintPoweredLight.TryUpdateLightColor(target, paint);
 
             if (HasComp<InventoryComponent>(target)) // Paint any clothing the target is wearing.
             {

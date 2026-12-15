@@ -10,11 +10,13 @@ namespace Content.Client.ADT.Overlays.Shaders;
 /// <summary>
 ///     A simple overlay that applies a colored tint to the screen.
 /// </summary>
-public sealed class ColorTintOverlay : Overlay
+public class ColorTintOverlay : Overlay
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IEntityManager _entity = default!;
+    private static readonly ProtoId<ShaderPrototype> ColorTintShader = "ColorTint";
+
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IEntityManager _entity = default!;
 
     public override bool RequestScreenTexture => true;
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
@@ -37,13 +39,13 @@ public sealed class ColorTintOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
 
-        _shader = _prototype.Index<ShaderPrototype>("ColorTint").InstanceUnique();
+        _shader = _prototype.Index(ColorTintShader).InstanceUnique();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
         if (ScreenTexture == null ||
-            _player.LocalPlayer?.ControlledEntity is not { Valid: true } player ||
+            _player.LocalSession?.AttachedEntity is not { Valid: true } player ||
             Comp != null && !_entity.HasComponent(player, Comp.GetType()))
             return;
 

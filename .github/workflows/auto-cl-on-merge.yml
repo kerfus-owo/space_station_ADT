@@ -1,0 +1,104 @@
+name: Auto CL on merge
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Merged PR number'
+        required: true
+        type: string
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: auto-cl-on-merge
+  cancel-in-progress: false
+env:
+  CL_BRANCH: auto-cl/changelog
+jobs:
+  update_changelog:
+    name: Update changelog
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install requirements
+        run: pip install pyyaml
+      - name: Fetch and validate PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+        run: |
+          if [[ ! "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo '::error::Invalid PR number'
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" > "$RUNNER_TEMP/auto-cl-pr.json"
+          jq -e '.merged == true and .base.ref == "master"' "$RUNNER_TEMP/auto-cl-pr.json" > /dev/null
+          jq -j '.body // ""' "$RUNNER_TEMP/auto-cl-pr.json" > "$RUNNER_TEMP/auto-cl-body.txt"
+          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+      - name: Configure Git
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+      - name: Prepare changelog branch
+        run: |
+          git fetch origin master
+          if git ls-remote --exit-code --heads origin "refs/heads/$CL_BRANCH" > /dev/null; then
+            git fetch origin "+refs/heads/$CL_BRANCH:refs/remotes/origin/$CL_BRANCH"
+            git checkout -B "$CL_BRANCH" "origin/$CL_BRANCH"
+            git merge origin/master --no-edit
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+            git checkout -B "$CL_BRANCH" origin/master
+          fi
+      - name: Run changelog script
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          python Tools/ADT/auto_cl_on_merge.py \
+            "$PR_NUMBER" \
+            "$RUNNER_TEMP/auto-cl-body.txt" \
+            "$(jq -r '.user.login' "$RUNNER_TEMP/auto-cl-pr.json")" \
+            "$(jq -r '.merged_at' "$RUNNER_TEMP/auto-cl-pr.json")"
+      - name: Commit changelog
+        id: commit
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          git add Resources/Changelog/1ChangelogADT.yml
+          if git diff --cached --quiet; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Auto CL: PR #$PR_NUMBER"
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+      - name: Push changelog branch
+        if: steps.commit.outputs.changed == 'true'
+        run: git push origin "HEAD:refs/heads/$CL_BRANCH"
+      - name: Open or update pull request
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          existing_pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$CL_BRANCH" --base master --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing_pr" ]; then
+            echo "PR #$existing_pr already open."
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base master --head "$CL_BRANCH" \
+              --title 'Auto CL: обновление чейнджлога' \
+              --body 'Автоматически собранные записи чейнджлога из смёрженных PR. Новые PR будут дописываться в эту же ветку/PR, пока он открыт.'
+          fi

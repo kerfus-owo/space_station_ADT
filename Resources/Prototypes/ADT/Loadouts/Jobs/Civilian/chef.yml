@@ -7,6 +7,11 @@
       role: JobChef
       time: 36000 #10 часов
 
+- type: loadout
+  id: ADTChefManual
+  equipment:
+    pocket1: ADTCookbookManual
+
 # PDA
 - type: loadout
   id: ChefPDA

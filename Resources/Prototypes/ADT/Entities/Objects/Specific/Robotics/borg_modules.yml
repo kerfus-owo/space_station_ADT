@@ -17,10 +17,19 @@
     - state: security
     - state: icons-detentions
   - type: ItemBorgModule
-    items:
-    - ADTInfCablecuffs
-    - ADTtelescopicBaton
-    - ADTBorgflash
+    hands:
+    - item: ADTWeaponDisablerBorg
+    - item: Handcuffs
+      hand:
+        emptyLabel: borg-slot-handcuff-empty
+        emptyRepresentative: Handcuffs
+        whitelist:
+          components:
+          - Handcuff
+    - item: ADTtelescopicBaton
+    - item: ADTBorgflash
+  - type: BorgModuleIcon
+    icon: { sprite: "/Textures/Objects/Misc/zipties.rsi", state: cuff }
 
 - type: entity
   id: ADTBorgModuleHarm
@@ -32,23 +41,9 @@
     - state: security
     - state: icons-harm
   - type: ItemBorgModule
-    items:
-    - Truncheon
-    - ADTWeaponLaserCarbineBorg
-
-- type: entity
-  id: ADTBorgModuleDisabler
-  parent: [ ADTBaseBorgModuleSecurity, BaseProviderBorgModule ]
-  name: disabler module
-  components:
-  - type: Sprite
-    layers:
-    - state: security
-    - state: icons-disabler
-  - type: ItemBorgModule
-    items:
-    - ADTInfCablecuffs
-    - ADTWeaponDisablerBorg
+    hands:
+    - item: Truncheon
+    - item: ADTWeaponLaserCarbineBorg
 
 - type: entity
   id: ADTBorgModuleRPD
@@ -61,11 +56,11 @@
     - state: engineering
     - state: icon-rpd
   - type: ItemBorgModule
-    items:
-    - ADTRPDRecharging
-    - GasAnalyzer
-    - HolofanProjectorBorg
-    - PowerDrill
+    hands:
+    - item: ADTRPDRecharging
+    - item: GasAnalyzer
+    - item: HolofanProjectorBorg
+    - item: PowerDrill
   - type: BorgModuleIcon
     icon: { sprite: ADT/Interface/Actions/actions_borg.rsi, state: rpd-module }
 
@@ -80,24 +75,47 @@
     - state: cargo
     - state: icon-pka
   - type: ItemBorgModule
-    droppableItems:
-    - id: WeaponProtoKineticAccelerator
-      whitelist:
-        tags:
-        - PKA
-    items:
-    - WeaponGrapplingGun
-    - BorgHandheldGPSBasic
-    - HandHeldMassScannerBorg
-    - MaterialBag
+    hands:
+    - item: MiningDrill
+    - item: WeaponProtoKineticAccelerator
+      hand:
+        emptyLabel: borg-slot-pka-empty
+        emptyRepresentative: WeaponProtoKineticAccelerator
+        whitelist:
+          tags:
+          - PKA
+          - PKAUpgrade
+    - item: WeaponGrapplingGun
+    - item: ADTGpsMining
+    - item: MineralScannerUnpowered
+    - item: HandHeldMassScannerBorg
+    - item: BorgOreBag
   - type: BorgModuleIcon
     icon: { sprite: ADT/Interface/Actions/actions_borg.rsi, state: salvage-module }
 
-# Borg Modules Update start
+- type: entity
+  id: ADTBorgModuleAdvancedSalvage
+  parent: [ BaseBorgModuleCargo, BaseProviderBorgModule ]
+  name: advanced mining cyborg module
+  components:
+  - type: Sprite
+    layers:
+    - state: cargo
+    - state: icon-mining-adv
+  - type: ItemBorgModule
+    hands:
+    - item: MiningDrillDiamond
+    - item: WeaponKineticMachete
+    - item: ADTBorgJetpackVoid
+    - item: ADTBorgResonator
+    - item: AdvancedMineralScannerUnpowered
+    - item: ADTBorgOreBagOfHolding
+  - type: BorgModuleIcon
+    icon: { sprite: Interface/Actions/actions_borg.rsi, state: adv-mining-module }
 
 - type: entity
   id: ADTBorgModuleChemical
-  parent: BorgModuleChemical
+  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
   name: chemical cyborg module
   components:
   - type: Sprite
@@ -105,17 +123,17 @@
     - state: medical
     - state: icon-chem
   - type: ItemBorgModule
-    items:
-    - HandheldHealthAnalyzerUnpowered
-    - Syringe
-    - Syringe
-    - ADTBorgDrinkGlass
-    - ADTBorgDrinkGlass
-    - ADTBorgDrinkGlass
+    hands:
+    - item: HandheldHealthAnalyzer
+    - item: Syringe
+    - item: Syringe
+    - item: ADTBorgDrinkGlass
+    - item: ADTBorgDrinkGlass
+    - item: ADTBorgDrinkGlass
 
 - type: entity
   id: ADTBorgModuleAdvancedChemical
-  parent: BorgModuleChemical
+  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
   name: chemical cyborg module
   components:
   - type: Sprite
@@ -123,28 +141,45 @@
     - state: medical
     - state: icon-chemist
   - type: ItemBorgModule
-    items:
-    - HandheldHealthAnalyzerUnpowered
-    - BorgHypo
-    - BorgDropper
-    - BorgBeaker
-    - BorgBeaker
-    - HandLabeler
+    hands:
+    - item: HandheldHealthAnalyzer
+    - item: BorgHypo
+    - item: BorgDropper
+    - item: ChemistryEmptyVial
+    - item: HandLabeler
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: adv-chem-module }
 
 - type: entity
   id: ADTBorgModuleRescue
-  parent: BorgModuleRescue
+  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
   name: rescue cyborg module
   components:
+  - type: Sprite
+    sprite: Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: medical
   - type: ItemBorgModule
-    items:
-    - HandheldHealthAnalyzerUnpowered
-    - BorgFireExtinguisher
-    - BorgHandheldGPSBasic
-    - HandheldStationMapUnpowered
-    - WeaponGrapplingGun
-    - DefibrillatorOneHandedUnpowered
+    hands:
+    - item: HandheldHealthAnalyzer
+    - item: BorgFireExtinguisher
+    - item: BorgHandheldGPSBasic
+    - item: HandheldStationMapUnpowered
+    - item: WeaponGrapplingGun
+    - item: DefibrillatorOneHandedUnpowered
 
-# Borg Modules Update End
+- type: entity
+  parent: [ BaseBorgModuleEngineering, BaseProviderBorgModule ]
+  id: BorgModuleRPED
+  name: RPED cyborg module
+  description: Engineering module containing a rapid part exchange device.
+  components:
+  - type: Sprite
+    layers:
+    - state: engineering
+    - state: icon-tools-adv
+  - type: ItemBorgModule
+    hands:
+    - item: RapidPartExchangerBorg
+  - type: BorgModuleIcon
+    icon: { sprite: ADT/Interface/Actions/actions_borg.rsi, state: rped-module }

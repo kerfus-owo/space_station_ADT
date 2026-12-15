@@ -21,6 +21,7 @@ public sealed partial class ConstructionSystem
     private void OnMachineMapInit(EntityUid uid, MachineComponent component, MapInitEvent args)
     {
         CreateBoardAndStockParts(uid, component);
+        RefreshParts(uid, component); // ADT-Tweak: machine parts
     }
 
     private void CreateBoardAndStockParts(EntityUid uid, MachineComponent component)
@@ -49,10 +50,28 @@ public sealed partial class ConstructionSystem
 
         foreach (var (stackType, amount) in machineBoard.StackRequirements)
         {
-            var stack = _stackSystem.Spawn(amount, stackType, xform.Coordinates);
+            var stack = _stackSystem.SpawnAtPosition(amount, stackType, xform.Coordinates);
             if (!_container.Insert(stack, partContainer))
                 throw new Exception($"Couldn't insert machine material of type {stackType} to machine with prototype {Prototype(uid)?.ID ?? "N/A"}");
         }
+
+        // ADT-Tweak-Start: machine parts with tiers
+        foreach (var (partType, amount) in machineBoard.PartRequirements)
+        {
+            if (ProtoMan.TryIndex(partType, out var machinePart))
+            {
+                for (var i = 0; i < amount; i++)
+                {
+                    if (!TrySpawnInContainer(machinePart.StockPartPrototype, uid, MachineFrameComponent.PartContainerName, out _))
+                        throw new Exception($"Couldn't insert machine part requirement {partType} to machine with prototype {Prototype(uid)?.ID ?? "N/A"}");
+                }
+
+                continue;
+            }
+
+            throw new Exception($"Unknown machine part requirement {partType} for machine with prototype {Prototype(uid)?.ID ?? "N/A"}");
+        }
+        // ADT-Tweak-End
 
         foreach (var (compName, info) in machineBoard.ComponentRequirements)
         {

@@ -16,6 +16,12 @@
     - !type:DepartmentTimeRequirement
       department: Security
       time: 234000 # 65 hrs
+    # ADT-Tweak start
+    - !type:TraitsRequirement
+      inverted: true
+      traits:
+      - Muted
+    # ADT-Tweak end
     - !type:SpeciesRequirement
       inverted: true
       species:
@@ -25,7 +31,6 @@
   startingGear: SeniorOfficerGear
   icon: "JobIconSeniorOfficer"
   supervisors: job-supervisors-hos
-  canBeAntag: false
   access:
   - Security
   - Brig
@@ -36,23 +41,22 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant ]
+  - !type:AddComponentSpecial
+    components:
+      - type: ADTTenCodeKnowledge
 
 - type: startingGear
   id: SeniorOfficerGear
   equipment:
-    eyes: ClothingEyesGlassesSecurity
     id: SeniorOfficerPDA
     ears: ClothingHeadsetSecurity
     pocket1: WeaponRevolverDeckard
     pocket2: SpeedLoaderMagnum
-  storage:
-    back:
-    - ADTHumanCubeWrapped #ADT-CustomADTLoadout
-
 - type: chameleonOutfit
   id: ADTSeniorOfficerChameleonOutfit
   job: ADTSeniorOfficer
   hasMindShield: true
   equipment:
     eyes: ClothingEyesGlassesSecurity
-    ears: ClothingHeadsetSecurity
+    mask: ClothingMaskGasSecurity
+    gloves: ClothingHandsGlovesColorBlack

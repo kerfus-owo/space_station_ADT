@@ -3,18 +3,18 @@ using Content.Server.Flash;
 using Content.Server.Popups;
 using Content.Server.Power.Components;
 using Content.Server.Power.SMES;
+using Content.Server.Radiation.Systems;
 using Content.Server.Stack;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Emag.Components;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
-using Content.Shared.Radiation.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Content.Shared.Power.EntitySystems;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
@@ -23,24 +23,28 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using System.Numerics;
 using System.Text;
+using Content.Shared.Power.Components;
+using Content.Shared.Radiation.Components;
 
 namespace Content.Server.ADT.Power.PTL;
 
 public sealed partial class PTLSystem : EntitySystem
 {
-    [Dependency] private readonly GunSystem _gun = default!;
-    [Dependency] private readonly IGameTiming _time = default!;
-    [Dependency] private readonly IPrototypeManager _protMan = default!;
-    [Dependency] private readonly FlashSystem _flash = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly StackSystem _stack = default!;
-    [Dependency] private readonly AudioSystem _aud = default!;
-    [Dependency] private readonly EmagSystem _emag = default!;
+    [Dependency] private GunSystem _gun = default!;
+    [Dependency] private IGameTiming _time = default!;
+    [Dependency] private IPrototypeManager _protMan = default!;
+    [Dependency] private FlashSystem _flash = default!;
+    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private StackSystem _stack = default!;
+    [Dependency] private AudioSystem _aud = default!;
+    [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private SharedBatterySystem _batterySystem = default!;
+    [Dependency] private RadiationSystem _radiation = default!;
 
-    [ValidatePrototypeId<StackPrototype>] private readonly string _stackCredits = "Credit";
-    [ValidatePrototypeId<TagPrototype>] private readonly string _tagScrewdriver = "Screwdriver";
-    [ValidatePrototypeId<TagPrototype>] private readonly string _tagMultitool = "Multitool";
+    private readonly string _stackCredits = "Credit";
+    private readonly string _tagScrewdriver = "Screwdriver";
+    private readonly string _tagMultitool = "Multitool";
 
     private readonly SoundPathSpecifier _soundKaching = new("/Audio/Effects/kaching.ogg");
     private readonly SoundPathSpecifier _soundSparks = new("/Audio/Effects/sparks4.ogg");
@@ -86,16 +90,16 @@ public sealed partial class PTLSystem : EntitySystem
     {
         if (TryComp<RadiationSourceComponent>(ent, out var rad)
             && rad.Intensity > 0)
-            rad.Intensity -= rad.Intensity * 0.2f + .1f;
+            _radiation.SetIntensity(ent.Owner, rad.Intensity - rad.Intensity * 0.2f - .1f);
     }
 
     private void Tick(Entity<PowerTransmissionLaserComponent> ent)
     {
         if (!TryComp<BatteryComponent>(ent, out var battery)
-        || battery.CurrentCharge < ent.Comp.MinShootPower)
+        || _batterySystem.GetCharge((ent.Owner, battery)) < ent.Comp.MinShootPower)
             return;
 
-        Shoot((ent, ent.Comp, battery));
+        Shoot((ent.Owner, ent.Comp, battery));
         Dirty(ent);
     }
 
@@ -103,7 +107,7 @@ public sealed partial class PTLSystem : EntitySystem
     {
         var megajoule = 1e6;
 
-        var charge = ent.Comp2.CurrentCharge / megajoule;
+        var charge = _batterySystem.GetCharge((ent.Owner, ent.Comp2)) / megajoule;
         // some random formula i found in bounty thread i popped it into desmos i think it looks good
         var spesos = (int) (charge * 500 / (Math.Log(charge * 5) + 1));
 
@@ -111,11 +115,9 @@ public sealed partial class PTLSystem : EntitySystem
             return;
 
         // scale damage from energy
-        if (TryComp<HitscanBatteryAmmoProviderComponent>(ent, out var hitscan))
+        if (TryComp<BatteryAmmoProviderComponent>(ent, out var hitscan))
         {
             hitscan.FireCost = (float) (charge * megajoule);
-            var prot = _protMan.Index<HitscanPrototype>(hitscan.Prototype);
-            prot.Damage = ent.Comp1.BaseBeamDamage * charge * 2f;
         }
 
         if (TryComp<GunComponent>(ent, out var gun))
@@ -131,16 +133,15 @@ public sealed partial class PTLSystem : EntitySystem
 
             var targetCoords = xform.Coordinates.Offset(directionInParentSpace);
 
-            _gun.AttemptShoot(ent, ent, gun, targetCoords);
+            _gun.AttemptShoot(ent.Owner, (ent.Owner, gun), targetCoords);
         }
 
         // EVIL behavior......
         var evil = (float) (charge * ent.Comp1.EvilMultiplier);
 
-        if (TryComp<RadiationSourceComponent>(ent, out var rad))
-            rad.Intensity = evil/8;
+        _radiation.SetIntensity(ent.Owner, evil/8);
 
-        _flash.FlashArea(ent, ent, evil/2, TimeSpan.FromMilliseconds(evil/2));
+        _flash.FlashArea(ent.Owner, ent.Owner, evil/2, TimeSpan.FromMilliseconds(evil/2));
 
         ent.Comp1.SpesosHeld += spesos;
     }
@@ -180,7 +181,7 @@ public sealed partial class PTLSystem : EntitySystem
                 return;
             }
             var stackPrototype = _protMan.Index<StackPrototype>(_stackCredits);
-            _stack.Spawn((int) ent.Comp.SpesosHeld, stackPrototype, Transform(args.User).Coordinates);
+            _stack.SpawnAtPosition((int) ent.Comp.SpesosHeld, stackPrototype, Transform(args.User).Coordinates);
             ent.Comp.SpesosHeld = 0;
             _popup.PopupEntity(Loc.GetString("ptl-interact-spesos"), ent);
             _aud.PlayPvs(_soundKaching, args.User);

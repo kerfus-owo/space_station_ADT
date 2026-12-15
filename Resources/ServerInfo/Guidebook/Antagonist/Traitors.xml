@@ -65,6 +65,10 @@
   <Box>
     <GuideEntityEmbed Entity="HandTeleporter" Caption="Ручной Телепорт"/>
   </Box>
+  - Украсть [bold]энергетический магнум[/bold] у [color=#cb0000]главы службы безопасности[/color].
+  <Box>
+    <GuideEntityEmbed Entity="WeaponEnergyMagnum" Caption=""/>
+  </Box>
   - Украсть [color=#a4885c]ID карту главы персонала[/color].
   <Box>
     <GuideEntityEmbed Entity="HoPIDCard" Caption="ID карта главы персонала"/>

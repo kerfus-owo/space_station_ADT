@@ -21,6 +21,7 @@
     sizeOpened: Normal
     sizeClosed: Small
   - type: MeleeWeapon
+    wideAnimationRotation: 230
     soundHit: "/Audio/ADT/Weapons/Melee/bat.ogg"
     damage:
       types:
@@ -38,7 +39,42 @@
           True: {state: bat_on}
           False: {state: bat_off}
   - type: MeleeThrowOnHit
-    speed: 20
+    speed: 10
     distance: 1
+  - type: ADTThrowOnHitRestrictions
   - type: StealTarget
     stealGroup: ADTHosWeapon
+
+- type: entity
+  parent: BaseBallBat
+  id: ADTBaseBallBatNails
+  name: baseball bat with nails
+  components:
+  - type: Sprite
+    sprite: ADT/Objects/Weapons/Melee/nails_bat.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    shape:
+    - 0,0,1,3
+    storedSprite:
+      state: storage
+      sprite: ADT/Objects/Weapons/Melee/nails_bat.rsi
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Blunt: 10
+        Piercing: 2.5
+        Structural: 5
+    soundHit:
+      collection: MetalThud
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Blunt: 5
+        Piercing: 2.5
+        Structural: 5
+  - type: Construction
+    graph: ADTBaseBallBatNails
+    node: nailsbat

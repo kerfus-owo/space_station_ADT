@@ -7,9 +7,9 @@ using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.Salvage.UI;
 
-public sealed class SalvageMagnetBoundUserInterface : BoundUserInterface
+public sealed partial class SalvageMagnetBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private readonly IEntityManager _entManager = default!;
+    [Dependency] private IEntityManager _entManager = default!;
 
     private OfferingWindow? _window;
 
@@ -79,7 +79,7 @@ public sealed class SalvageMagnetBoundUserInterface : BoundUserInterface
 
                         var resourceLabel = new Label
                         {
-                            Text = Loc.GetString("salvage-magnet-resources",
+                            Text = Loc.GetString("ADT-variant-salvage-magnet-resources"/* ADT-Tweak-Для избежания конфликта перенесена локализация*/,
                                 ("resource", resource)),
                             HorizontalAlignment = Control.HAlignment.Left,
                         };

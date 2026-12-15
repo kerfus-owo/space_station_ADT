@@ -1,42 +1,57 @@
 using Content.Server.Administration.Logs;
+using Content.Server.ADT.StationAi; // ADT-Tweak
+using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
+using Content.Server.Ghost;
 using Content.Server.Power.Components;
-using Content.Server.Radio.Components;
+using Content.Shared.Access.Components;
+using Content.Shared.ADT.Radio.Components;
+using Content.Shared.ADT.Radio.EntitySystems;
 using Content.Shared.Chat;
 using Content.Shared.Database;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
+using Content.Shared.Radio.EntitySystems;
 using Content.Shared.Speech;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes; // ADT-Tweak
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Replays;
 using Robust.Shared.Utility;
 using Content.Server.ADT.Language;  // ADT Languages
+using Content.Server.ADT.TTS;
 using Content.Shared.ADT.Language;  // ADT Languages
 using Content.Shared.ADT.Loudspeaker.Events;
+using Content.Shared.ADT.TenCodes;
+using Content.Shared.ADT.TTS;
 
 namespace Content.Server.Radio.EntitySystems;
 
-/// <summary>
-///     This system handles intrinsic radios and the general process of converting radio messages into chat messages.
-/// </summary>
-public sealed class RadioSystem : EntitySystem
+/// <inheritdoc/>
+public sealed partial class RadioSystem : SharedRadioSystem
 {
-    [Dependency] private readonly INetManager _netMan = default!;
-    [Dependency] private readonly IReplayRecordingManager _replay = default!;
-    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly LanguageSystem _language = default!;  // ADT Languages
+    [Dependency] private INetManager _netMan = default!;
+    [Dependency] private IReplayRecordingManager _replay = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private LanguageSystem _language = default!;  // ADT Languages
+    [Dependency] private SharedRadioJobIconSystem _radioJobIcon = default!; // ADT-Tweak
+    [Dependency] private AiEyeTeleportSystem _aiEyeTeleport = default!; // ADT-Tweak
+    [Dependency] private ADTTenCodeSystem _tenCode = default!; // ADT-Tweak
+    [Dependency] private ADT.Deafness.ADTDeafnessSystem _deafness = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private GhostSystem _ghost = default!;
+    [Dependency] private EntityQuery<TelecomExemptComponent> _exemptQuery = default!;
 
     // set used to prevent radio feedback loops.
     private readonly HashSet<string> _messages = new();
 
-    private EntityQuery<TelecomExemptComponent> _exemptQuery;
+    private EntityQuery<RadioJobIconComponent> _radioJobIconQuery; // ADT-Tweak
 
     public override void Initialize()
     {
@@ -44,7 +59,7 @@ public sealed class RadioSystem : EntitySystem
         SubscribeLocalEvent<IntrinsicRadioReceiverComponent, RadioReceiveEvent>(OnIntrinsicReceive);
         SubscribeLocalEvent<IntrinsicRadioTransmitterComponent, EntitySpokeEvent>(OnIntrinsicSpeak);
 
-        _exemptQuery = GetEntityQuery<TelecomExemptComponent>();
+        _radioJobIconQuery = GetEntityQuery<RadioJobIconComponent>(); // ADT-Tweak
     }
 
     private void OnIntrinsicSpeak(EntityUid uid, IntrinsicRadioTransmitterComponent component, EntitySpokeEvent args)
@@ -58,37 +73,46 @@ public sealed class RadioSystem : EntitySystem
 
     private void OnIntrinsicReceive(EntityUid uid, IntrinsicRadioReceiverComponent component, ref RadioReceiveEvent args)
     {
-        if (TryComp(uid, out ActorComponent? actor))
+        if (!TryComp(uid, out ActorComponent? actor))
+            return;
+
+        // ADT-Tweak start
+        var chatMsg = _language.CanUnderstand(uid, args.Language)
+            ? args.ChatMsg
+            : args.UnknownLanguageChatMsg;
+
+        if (_deafness.TryInterceptRadio(uid, actor.PlayerSession, args.Message, args.MessageSource))
+            return;
+
+        chatMsg = _aiEyeTeleport.TryAddRadioEyeLink(uid, chatMsg, args.MessageSource) ?? chatMsg;
+        // ADT-Tweak end
+
+        var msg = chatMsg;
+        if (_ghost.CanGhostWarp(actor.PlayerSession, out _))
         {
-            // ADT Languages start
-            if (_language.CanUnderstand(uid, args.Language))
-                _netMan.ServerSendMessage(args.ChatMsg, actor.PlayerSession.Channel);
-            else
-                _netMan.ServerSendMessage(args.UnknownLanguageChatMsg, actor.PlayerSession.Channel);
-            // ADT Languages end
+            msg = new MsgChatMessage
+            {
+                Message = new ChatMessage(chatMsg.Message)
+                {
+                    WrappedMessage = _chatManager.PrependFollowButtonIfAppropriate(
+                        chatMsg.Message.WrappedMessage,
+                        args.MessageSource,
+                        actor.PlayerSession.Channel),
+                },
+            };
         }
+
+        _netMan.ServerSendMessage(msg, actor.PlayerSession.Channel);
     }
 
-    /// <summary>
-    /// Send radio message to all active radio listeners
-    /// </summary>
-    public void SendRadioMessage(EntityUid messageSource, string message, ProtoId<RadioChannelPrototype> channel, EntityUid radioSource, bool escapeMarkup = true)
-    {
-        SendRadioMessage(messageSource, message, _prototype.Index(channel), radioSource, escapeMarkup: escapeMarkup);
-    }
-
-    /// <summary>
-    /// Send radio message to all active radio listeners
-    /// </summary>
-    /// <param name="messageSource">Entity that spoke the message</param>
-    /// <param name="radioSource">Entity that picked up the message and will send it, e.g. headset</param>
-    public void SendRadioMessage(EntityUid messageSource, string message, RadioChannelPrototype channel, EntityUid radioSource, bool escapeMarkup = true, LanguagePrototype? languageOverride = null)
+/// <inheritdoc/>
+    public override void SendRadioMessage(EntityUid messageSource, string message, RadioChannelPrototype channel, EntityUid radioSource, bool escapeMarkup = true)
     {
         // TODO if radios ever garble / modify messages, feedback-prevention needs to be handled better than this.
         if (!_messages.Add(message))
             return;
 
-        var language = languageOverride ?? _language.GetCurrentLanguage(messageSource);
+        var language = _language.GetCurrentLanguage(messageSource);
         if (language.LanguageType is not Generic gen)
             return;
 
@@ -102,7 +126,7 @@ public sealed class RadioSystem : EntitySystem
         name = FormattedMessage.EscapeText(name);
 
         SpeechVerbPrototype speech;
-        if (evt.SpeechVerb != null && _prototype.TryIndex(evt.SpeechVerb, out var evntProto))
+        if (evt.SpeechVerb != null && ProtoMan.Resolve(evt.SpeechVerb, out var evntProto))
             speech = evntProto;
         else
             speech = _chat.GetSpeechVerb(messageSource, message);
@@ -133,8 +157,10 @@ public sealed class RadioSystem : EntitySystem
             ? FormattedMessage.EscapeText(message)
             : message;
 
+        content = ADTSpeechStress.Strip(content); // ADT-Tweak
+
         // ADT Languages start
-        var languageEncodedContent = _language.ObfuscateMessage(messageSource, content, gen.Replacement, gen.ObfuscateSyllables);
+        var languageEncodedContent = _language.ObfuscateMessage(messageSource, content, gen.Replacement, gen.ObfuscateSyllables, gen.ReplaceEntireMessage);
 
         if (gen.Color != null)
         {
@@ -157,6 +183,11 @@ public sealed class RadioSystem : EntitySystem
             verbStrings = defaultStrings;
         // ADT Languages end
 
+        content = _tenCode.Highlight(messageSource, content); // ADT-Tweak
+        languageEncodedContent = _tenCode.Highlight(messageSource, languageEncodedContent); // ADT-Tweak
+
+        var nameWithIcon = GetWrappedNameWithJobIcon(messageSource, name); // ADT-Tweak
+
         var wrappedMessage = Loc.GetString("chat-radio-message-wrap",   // ADT Languages tweak - remove bold
             ("color", channel.Color),
             ("fontType", gen.Font ?? speech.FontId),    // ADT Languages tweak speech.FontId -> gen.Font ?? speech.FontId
@@ -165,7 +196,7 @@ public sealed class RadioSystem : EntitySystem
             ("defaultFont", speech.FontId), // ADT Languages
             ("defaultSize", speech.FontSize),   // ADT Languages
             ("channel", $"\\[{channel.LocalizedName}\\]"),
-            ("name", name),
+            ("name", nameWithIcon), // ADT-Tweak
             ("message", content));
 
         // ADT Languages start
@@ -177,7 +208,7 @@ public sealed class RadioSystem : EntitySystem
             ("defaultFont", speech.FontId),
             ("defaultSize", speech.FontSize),
             ("channel", $"\\[{channel.LocalizedName}\\]"),
-            ("name", name),
+            ("name", nameWithIcon), // ADT-Tweak
             ("message", languageEncodedContent));
         // ADT Languages end
 
@@ -186,7 +217,7 @@ public sealed class RadioSystem : EntitySystem
             ChatChannel.Radio,
             message,
             wrappedMessage,
-            NetEntity.Invalid,
+            GetNetEntity(messageSource), // ADT-Tweak: NetEntity.Invalid -> отправитель, чтобы клиент отличал свои сообщения
             null);
 
         // ADT Languages start
@@ -194,7 +225,7 @@ public sealed class RadioSystem : EntitySystem
             ChatChannel.Radio,
             message,
             wrappedEncodedMessage,
-            NetEntity.Invalid,
+            GetNetEntity(messageSource), // ADT-Tweak: NetEntity.Invalid -> отправитель
             null);
         // ADT Languages end
 
@@ -212,6 +243,7 @@ public sealed class RadioSystem : EntitySystem
         var hasActiveServer = HasActiveServer(sourceMapId, channel.ID);
         var sourceServerExempt = _exemptQuery.HasComp(radioSource);
 
+        var ttsReceivers = new List<EntityUid>(); // ADT-Tweak
         var radioQuery = EntityQueryEnumerator<ActiveRadioComponent, TransformComponent>();
         while (canSend && radioQuery.MoveNext(out var receiver, out var radio, out var transform))
         {
@@ -239,7 +271,13 @@ public sealed class RadioSystem : EntitySystem
 
             // send the message
             RaiseLocalEvent(receiver, ref ev);
+            ttsReceivers.Add(receiver); // ADT-Tweak
         }
+
+        // ADT-Tweak-Start
+        var ttsEv = new RadioSpokeEvent(messageSource, message, channel, ttsReceivers, language);
+        RaiseLocalEvent(ref ttsEv);
+        // ADT-Tweak-End
 
         if (name != Name(messageSource))
             _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} as {name} on {channel.LocalizedName}: {message}");
@@ -249,6 +287,43 @@ public sealed class RadioSystem : EntitySystem
         _replay.RecordServerMessage(chat);
         _messages.Remove(message);
     }
+
+    // ADT-Tweak start
+    /// <summary>
+    ///     Gets the wrapped name with job icon markup using cached <see cref="RadioJobIconComponent"/>.
+    ///     This is much faster than the previous implementation which did inventory scans on every radio message.
+    /// </summary>
+    private string GetWrappedNameWithJobIcon(EntityUid messageSource, string name)
+    {
+        string iconId;
+        string jobName;
+
+        if (_radioJobIconQuery.TryComp(messageSource, out var radioJobIcon))
+        {
+            iconId = radioJobIcon.JobIconId;
+            jobName = radioJobIcon.JobName;
+        }
+        else
+        {
+            (iconId, jobName) = GetJobIconFallback(messageSource);
+        }
+
+        jobName = FormattedMessage.EscapeText(jobName);
+        return Loc.GetString("chat-radio-name-with-job-icon",
+            ("iconId", iconId),
+            ("jobName", jobName),
+            ("name", name));
+    }
+
+    /// <summary>
+    ///     Fallback job icon lookup for when RadioJobIconComponent doesn't exist yet.
+    ///     This is only used as a safety net - normally the component should always exist.
+    /// </summary>
+    private (string iconId, string jobName) GetJobIconFallback(EntityUid entity)
+    {
+        return _radioJobIcon.GetJobIconPublic(entity);
+    }
+    // ADT-Tweak end
 
     /// <inheritdoc cref="TelecomServerComponent"/>
     private bool HasActiveServer(MapId mapId, string channelId)

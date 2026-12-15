@@ -10,11 +10,11 @@ namespace Content.Shared.Chat.TypingIndicator;
 /// <summary>
 ///     Supports typing indicators on entities.
 /// </summary>
-public abstract class SharedTypingIndicatorSystem : EntitySystem
+public abstract partial class SharedTypingIndicatorSystem : EntitySystem
 {
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     /// <summary>
     ///     Default ID of <see cref="TypingIndicatorPrototype"/>
@@ -87,7 +87,12 @@ public abstract class SharedTypingIndicatorSystem : EntitySystem
     {
         // if (!Resolve(uid, ref appearance, false)) // Corvax-TypingIndicator
         //     return;
+        _appearance.TryGetData<TypingIndicatorState>(uid,   // ADT Tweak start
+            TypingIndicatorVisuals.State, out var oldState, appearance);
+        if (oldState == state)
+            return;                                         // ADT Tweak end
 
         _appearance.SetData(uid, TypingIndicatorVisuals.State, state, appearance);
+        RaiseLocalEvent(uid, new TypingIndicatorStateChangedEvent(oldState, state)); // ADT Tweak
     }
 }

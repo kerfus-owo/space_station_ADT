@@ -20,7 +20,7 @@
         - type: StationJobs
           availableJobs:
             # Centcom specialists
-            ADTCentcomConsultant: [ 1, 1 ] #ADT-Roles
+            # ADTCentcomConsultant: [ 1, 1 ] #ADT-Roles # Убрано по голосованию
             ADTBlueShieldOfficer: [ 1, 1 ] #ADT-Roles
 
             # Command
@@ -37,7 +37,7 @@
             ServiceWorker: [ 2, 2 ]
             ADTBarber: [ 1, 1 ]
             Clown: [ 1, 1 ]
-            Boxer: [ 1, 1 ]
+            #Boxer: [ 1, 1 ] removed at commit 58f884133b 
             Mime: [ 1, 1 ]
             Reporter: [ 1, 1 ]
             Musician: [ 1, 1 ]
@@ -53,6 +53,7 @@
             ChiefMedicalOfficer: [ 1, 1 ]
             Paramedic: [ 1, 1 ]
             Chemist: [ 2, 2 ]
+            ADTVirologist: [ 2, 2 ]
             MedicalDoctor: [ 2, 3 ]
             MedicalIntern: [ 2, 4 ]
             ADTPathologist: [ 1, 1 ]
@@ -87,7 +88,7 @@
             # Juridical
             Lawyer: [ 2, 2 ]
             IAA: [ 1, 1 ]
-            Magistrat: [ 1, 1 ]
+            # Magistrat: [ 1, 1 ]
 
             # Silicon
             StationAi: [ 1, 1 ]

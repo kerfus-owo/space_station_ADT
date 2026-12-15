@@ -12,10 +12,10 @@ namespace Content.Server.ADT.Language;
 
 public sealed partial class LanguageSystem : SharedLanguageSystem
 {
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private MindSystem _mind = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
 
     public int Seed { get; private set; }
 
@@ -42,9 +42,15 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
         Seed = _random.Next();
     }
 
-    private void OnLanguageSwitch(LanguageChosenMessage args)
+    private void OnLanguageSwitch(LanguageChosenMessage args, EntitySessionEventArgs session)
     {
+        if (session.SenderSession.AttachedEntity is not { Valid: true } user)
+            return;
+
         var uid = GetEntity(args.Uid);
+        if (uid != user)
+            return;
+
         if (!TryComp<LanguageSpeakerComponent>(uid, out var component))
             return;
         if (!GetLanguagesKnowledged(uid, LanguageKnowledge.BadSpeak, out var langs, out _) || !langs.ContainsKey(args.SelectedLanguage))
@@ -55,8 +61,60 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
         UpdateUi(uid);
     }
 
-    public string ObfuscateMessage(EntityUid uid, string originalMessage, List<string> replacements, bool obfiscateSyllables)
+    public string ObfuscateMessage(EntityUid uid, string originalMessage, List<string> replacements, bool obfiscateSyllables, bool replaceEntireMessage = false)
     {
+        if (replaceEntireMessage && replacements.Count > 0)
+        {
+            var picked = _random.Pick(replacements);
+            var trailing = new StringBuilder();
+            for (var i = originalMessage.Length - 1; i >= 0; i--)
+            {
+                var ch = originalMessage[i];
+                if (char.IsWhiteSpace(ch))
+                    continue;
+
+                while (i >= 0)
+                {
+                    ch = originalMessage[i];
+                    if (ch is '.' or ',' or '!' or '?')
+                    {
+                        trailing.Append(ch);
+                        i--;
+                        continue;
+                    }
+
+                    break;
+                }
+
+                break;
+            }
+
+            if (trailing.Length == 0)
+            {
+                trailing.Append('.');
+            }
+            else
+            {
+                var l = 0;
+                var r = trailing.Length - 1;
+                while (l < r)
+                {
+                    (trailing[l], trailing[r]) = (trailing[r], trailing[l]);
+                    l++;
+                    r--;
+                }
+            }
+
+            if (picked.Length > 0)
+            {
+                var pickedBuilder = new StringBuilder(picked);
+                pickedBuilder[0] = char.ToUpperInvariant(picked[0]);
+                pickedBuilder.Append(trailing);
+                return _chat.SanitizeInGameICMessageLanguages(uid, pickedBuilder.ToString(), out _);
+            }
+            return _chat.SanitizeInGameICMessageLanguages(uid, $"{picked}{trailing}", out _);
+        }
+
         var builder = new StringBuilder();
         if (obfiscateSyllables)
             ObfuscateSyllables(builder, originalMessage, replacements);

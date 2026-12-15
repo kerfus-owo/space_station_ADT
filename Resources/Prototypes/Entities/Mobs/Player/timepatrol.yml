@@ -1,6 +1,6 @@
 - type: entity
   name: Cultist
-  parent: BaseMobHuman
+  parent: MobHuman # ADT-Tweak: BaseMobHuman removed by wizden Nubody (#42419)
   id: ADTTimePatrolSpawn
   suffix: "ОБВА"
   components:
@@ -21,10 +21,7 @@
     mobState:
     - Dead
   - type: Vocal
-    sounds:
-      Male: UnisexIPC
-      Female: UnisexIPC
-      Unsexed: UnisexIPC
+    emoteSounds: UnisexIPC
   - type: NoSlip
   - type: Insulated
   - type: Tag

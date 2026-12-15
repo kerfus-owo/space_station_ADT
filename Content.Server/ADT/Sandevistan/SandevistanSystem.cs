@@ -16,21 +16,22 @@ using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Timing;
 using System.Numerics;
+using Content.Shared.Emp;
 
 namespace Content.Server.ADT.Sandevistan;
 
 public sealed class SandevistanSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedJitteringSystem _jittering = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _speed = default!;
-    [Dependency] private readonly SharedStaminaSystem _stamina = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedJitteringSystem _jittering = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private MovementSpeedModifierSystem _speed = default!;
+    [Dependency] private SharedStaminaSystem _stamina = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {
@@ -126,7 +127,7 @@ public sealed class SandevistanSystem : EntitySystem
 
         ent.Comp.Active = EnsureComp<ActiveSandevistanUserComponent>(ent);
         ent.Comp.CurrentLoad = MathF.Max(0, ent.Comp.CurrentLoad + ent.Comp.LoadPerInactiveSecond * (float)(_timing.CurTime - ent.Comp.LastEnabled).TotalSeconds);
-        _speed.RefreshMovementSpeedModifiers(ent);
+        _speed.RefreshMovementSpeedModifiers(ent.Owner);
 
         if (!HasComp<TrailComponent>(ent))
         {
@@ -209,7 +210,7 @@ public sealed class SandevistanSystem : EntitySystem
             ent.Comp.CurrentLoad += ent.Comp.EmpOverload;
             _damageable.TryChangeDamage(uid, ent.Comp.EmpDamage, ignoreResistances: true);
             _jittering.DoJitter(uid, TimeSpan.FromSeconds(30f), true);
-            _stun.TryAddParalyzeDuration(uid, TimeSpan.FromSeconds(5f));
+            _stun.TryAddParalyzeDuration(uid, TimeSpan.FromSeconds(6f));
             Spawn("EffectSparks", Transform(uid).Coordinates);
             Disable(ent, ent.Comp);
         }

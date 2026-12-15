@@ -12,13 +12,13 @@
   - !type:PlantAdjustHealth
     amount: -5
   metabolisms:
-    Poison:
+    Bloodstream:
       effects:
       - !type:HealthChange
         conditions:
-        - !type:OrganType
-          type: Novakid
-          shouldHave: false
+        - !type:MetabolizerTypeCondition
+          type: [ Novakid ]
+          inverted: true
         damage:
           types:
             Cellular: 0.5
@@ -26,5 +26,30 @@
         reagent: Ethanol
         amount: 0.4
         conditions:
-        - !type:OrganType
-            type: Novakid
+        - !type:MetabolizerTypeCondition
+          type: [ Novakid ]
+
+- type: reagent
+  id: ADTPlasmaDust
+  name: reagent-name-adt-plasma-dust
+  group: Pyrotechnic
+  desc: reagent-desc-adt-plasma-dust
+  physicalDesc: reagent-physical-desc-powdery
+  flavor: bitter
+  color: "#500064"
+  tileReactions:
+  - !type:FlammableTileReaction
+    temperatureMultiplier: 1.5
+  reactiveEffects:
+    Flammable:
+      methods: [ Touch ]
+      effects:
+      - !type:Flammable
+        multiplier: 0.4
+  metabolisms:
+    Bloodstream:
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Poison: 1.5

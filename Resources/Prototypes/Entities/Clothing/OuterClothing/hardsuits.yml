@@ -15,9 +15,6 @@
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
-  - type: TemperatureProtection
-    heatingCoefficient: 0.001
-    coolingCoefficient: 0.001
   - type: FireProtection
     reduction: 0.8
   - type: ExplosionResistance
@@ -27,11 +24,11 @@
       coefficients:
         Blunt: 0.7 # ADT-Tweak 0.9 -> 0.7
         Slash: 0.9
-        Piercing: 0.9   
+        Piercing: 0.9
         # ADT-Tweak-Start
         Heat: 0.4       # 0.8 -> 0.4
         Radiation: 0.4  # 0.5 -> 0.4
-        Caustic: 0.5    #  -> Caustic: 0.5 
+        Caustic: 0.5    #  -> Caustic: 0.5
         # ADT-Tweak-End
   - type: ClothingSpeedModifier
     walkModifier: 0.7
@@ -41,7 +38,6 @@
     clothingPrototype: ClothingHeadHelmetHardsuitAtmos
   - type: Tag
     tags:
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -85,7 +81,6 @@
     clothingPrototype: ClothingHeadHelmetHardsuitEngineering
   - type: Tag
     tags:
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -122,7 +117,6 @@
     - Hardsuit
     - WhitelistChameleon
     - HardsuitSpatio
-    - CorgiWearable
 
 #Salvage Hardsuit
 - type: entity
@@ -155,9 +149,12 @@
   - type: HeldSpeedModifier
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitSalvage
+  # ADT-Tweak-Start
+  - type: ADTGoliathPlatable
+    types: [ Blunt, Slash ]
+  # ADT-Tweak-End
   - type: Tag
     tags:
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
     - ADTHardsuitSalvage  # ADT tweak
@@ -177,7 +174,7 @@
     highPressureMultiplier: 0.5
     lowPressureMultiplier: 1000
   - type: ExplosionResistance
-    damageCoefficient: 0.7 # ADT-tweak 0.3 -> 0.7
+    damageCoefficient: 0.7 # ADT-tweak 0.5 -> 0.7
   - type: Armor
     modifiers:
       coefficients:
@@ -200,7 +197,6 @@
     node: hardsuitGoliath
   - type: Tag
     tags:
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -231,9 +227,6 @@
         Radiation: 0.1
   - type: ExplosionResistance
     damageCoefficient: 0.2
-  - type: TemperatureProtection
-    heatingCoefficient: 0.001
-    coolingCoefficient: 0.001
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitMaxim
 
@@ -252,7 +245,7 @@
     highPressureMultiplier: 0.5
     lowPressureMultiplier: 1000
   - type: ExplosionResistance
-    damageCoefficient: 0.4
+    damageCoefficient: 0.5
   - type: Armor
     modifiers:
       coefficients:
@@ -273,7 +266,6 @@
     clothingPrototype: ClothingHeadHelmetHardsuitSecurity
   - type: Tag
     tags:
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -284,6 +276,16 @@
   name: brigmedic hardsuit
   description: Special hardsuit of the guardian angel of the brig. It is the medical version of the security hardsuit.
   components:
+  # ADT-Tweak-Start
+  - type: ADTVirusProtection
+    permeability: 0.6
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  # ADT-Tweak-End
   - type: Sprite
     sprite: ADT/Clothing/OuterClothing/Hardsuits/brigmedic-praz.rsi # ADT Tweak
   - type: Clothing
@@ -291,16 +293,18 @@
   - type: PressureProtection
     highPressureMultiplier: 0.3
     lowPressureMultiplier: 1000
+  # ADT-Tweak-Start
   - type: Armor
     modifiers:
       coefficients:
-    # ADT tweak start
         Blunt: 0.75 # ADT tweak 0.8 > 0.75
         Slash: 0.75 # ADT tweak 0.7 > 0.75
         Piercing: 0.7
         Heat: 0.7
         Radiation: 0.8
         Caustic: 0.7
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.3
   - type: StaminaResistance
     damageCoefficient: 0.8
   - type: ExplosionResistance
@@ -326,13 +330,13 @@
     radius: 1.8
     energy: 2
     color: red
-    mask: /Textures/Effects/LightMasks/double_cone.png
+    lightMask: ConeDouble
   - type: RotatingLight
     speed: 360
   - type: ContainerContainer
     containers:
       toggleable-clothing: !type:ContainerSlot {}
-    # ADT tweak end
+  # ADT-Tweak-End
   - type: ClothingSpeedModifier
     walkModifier: 0.90
     sprintModifier: 0.90
@@ -392,7 +396,7 @@
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
   - type: ExplosionResistance
-    damageCoefficient: 0.5
+    damageCoefficient: 0.7
   - type: Armor
     modifiers:
       coefficients:
@@ -416,13 +420,12 @@
     clothingPrototype: ClothingHeadHelmetHardsuitCap
   - type: Tag
     tags:
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
 #Chief Engineer's Hardsuit
 - type: entity
-  parent: [ClothingOuterHardsuitBase, BaseCommandContraband]
+  parent: [ TemperatureProtectionGreat, ClothingOuterHardsuitBase, BaseCommandContraband]
   id: ClothingOuterHardsuitEngineeringWhite
   name: chief engineer's hardsuit
   description: A special hardsuit that protects against hazardous, low pressure environments, made for the chief engineer of the station.
@@ -455,7 +458,6 @@
     clothingPrototype: ClothingHeadHelmetHardsuitEngineeringWhite
   - type: Tag
     tags:
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
   # ADT-Tweak-start
@@ -472,6 +474,16 @@
   name: chief medical officer's hardsuit
   description: A special suit that protects against hazardous, low pressure environments. Built with lightweight materials for easier movement.
   components:
+  # ADT-Tweak-Start
+  - type: ADTVirusProtection
+    permeability: 0
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  # ADT-Tweak-End
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/medical.rsi
   - type: Clothing
@@ -479,13 +491,14 @@
   - type: PressureProtection
     highPressureMultiplier: 0.3
     lowPressureMultiplier: 1000
+  # ADT-Tweak-Start
   - type: Armor
     modifiers:
       coefficients:
-        Caustic: 0.1
+        Caustic: 0.2
+        Radiation: 0.7
   - type: ZombificationResistance
-    zombificationResistanceCoefficient: 0.4
-  # ADT-Tweak-Start
+    zombificationResistanceCoefficient: 0.1
   - type: FireProtection
     reduction: 0.1
   - type: ExplosionResistance
@@ -499,7 +512,6 @@
     clothingPrototype: ClothingHeadHelmetHardsuitMedical
   - type: Tag
     tags:
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -510,6 +522,16 @@
   name: experimental research hardsuit
   description: A special suit that protects against hazardous, low pressure environments. Has an additional layer of armor.
   components:
+  # ADT-Tweak-Start
+  - type: ADTVirusProtection
+    permeability: 0
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  # ADT-Tweak-End
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/rd.rsi
   - type: Clothing
@@ -537,11 +559,14 @@
   - type: Item
     # size: Huge
     size: Normal #ADT Tweak
+    # ADT-Tweak-Start
+    shape:
+    - 0,0,1,1
+    # ADT-Tweak-End
   - type: Tag
     tags:
     - WhitelistChameleon
     - HighRiskItem
-    - CorgiWearable
     - Hardsuit
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitRd
@@ -627,6 +652,16 @@
   name: blood-red hardsuit
   description: A heavily armored hardsuit designed for work in special operations. Property of Gorlex Marauders.
   components:
+  # ADT-Tweak-Start
+  - type: ADTVirusProtection
+    permeability: 0
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  # ADT-Tweak-End
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/syndicate.rsi
   - type: Item
@@ -650,7 +685,9 @@
         Heat: 0.6
         Radiation: 0.3
         Caustic: 0.3
-  - type: ClothingSpeedModifier 
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.4
+  - type: ClothingSpeedModifier
     walkModifier: 1
     sprintModifier: 1
   # ADT-Tweak-End
@@ -662,16 +699,21 @@
     - MonkeyWearable
     - Hardsuit
     - WhitelistChameleon
-    - CorgiWearable
     - ScurretWearable
   - type: StaticPrice
     price: 5000
-  - type: DNALocker # ADT-Tweak
+  # ADT-Tweak start
+  - type: DNALocker
+  - type: ClothingGrantComponent
+    component:
+    - type: SupermatterImmune
+  - type: SupermatterImmune
+  # ADT-Tweak end
   # ADT Grab start
   - type: ModifyGrabStageTime
     modifiers:
       Hard: 2.25
-      Choke: 2
+      Suffocate: 2
   # ADT Grab end
 
 # Syndicate Medic Hardsuit
@@ -691,18 +733,36 @@
     tags:
     - Hardsuit
     - WhitelistChameleon
-  - type: ClothingSpeedModifier # ADT tweak
+  # ADT-Tweak-Start
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.2
+  - type: ClothingSpeedModifier
     walkModifier: 1.0
     sprintModifier: 1.0
-  - type: DNALocker # ADT-Tweak
+  - type: DNALocker
+  - type: ClothingGrantComponent
+    component:
+    - type: SupermatterImmune
+  - type: SupermatterImmune
+  # ADT-Tweak-End
 
 #Syndicate Elite Hardsuit
 - type: entity
-  parent: [ClothingOuterHardsuitBase, BaseSyndicateContraband]
+  parent: [ TemperatureProtectionGreat, ClothingOuterHardsuitBase, BaseSyndicateContraband ]
   id: ClothingOuterHardsuitSyndieElite
   name: syndicate elite hardsuit
   description: An elite version of the blood-red hardsuit, with improved radiation resistance and fireproofing. Property of Gorlex Marauders.
   components:
+  # ADT-Tweak-Start
+  - type: ADTVirusProtection
+    permeability: 0
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  # ADT-Tweak-End
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/syndieelite.rsi
   - type: Clothing
@@ -710,11 +770,8 @@
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
-  - type: TemperatureProtection
-    heatingCoefficient: 0.001
-    coolingCoefficient: 0.001
   - type: ExplosionResistance
-    damageCoefficient: 0.1
+    damageCoefficient: 0.3
   - type: FireProtection
     reduction: 0.8
   - type: StaminaResistance # do not add these to other equipment or mobs, we don't want to microbalance these everywhere
@@ -725,16 +782,17 @@
       coefficients:
         Blunt: 0.6
         Slash: 0.6
-        Piercing: 0.6
+        Piercing: 0.5
         Heat: 0.2
         Radiation: 0.01
         Caustic: 0.5
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.4
   # ADT-Tweak-End
   - type: Item
     size: Huge
   - type: Tag
     tags:
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
   - type: ClothingSpeedModifier # ADT tweak
@@ -747,9 +805,13 @@
   - type: ModifyGrabStageTime
     modifiers:
       Hard: 1.5
-      Choke: 2
+      Suffocate: 2
+  - type: ClothingGrantComponent
+    component:
+    - type: SupermatterImmune
+  - type: SupermatterImmune
+  - type: DNALocker
   # ADT-Tweak-End
-  - type: DNALocker # ADT-Tweak
 
 #Syndicate Commander Hardsuit
 - type: entity
@@ -758,6 +820,16 @@
   name: syndicate commander hardsuit
   description: A bulked up version of the blood-red hardsuit, purpose-built for the commander of a syndicate operative squad. Has significantly improved armor for those deadly front-lines firefights.
   components:
+  # ADT-Tweak-Start
+  - type: ADTVirusProtection
+    permeability: 0
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  # ADT-Tweak-End
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/syndiecommander.rsi
   - type: Clothing
@@ -779,6 +851,8 @@
         Heat: 0.5
         Radiation: 0.25
         Caustic: 0.4
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.3
   - type: ClothingSpeedModifier
     walkModifier: 1 # 0.9 -> 1
     sprintModifier: 1 # 0.9 -> 1
@@ -790,15 +864,18 @@
     clothingPrototype: ClothingHeadHelmetHardsuitSyndieCommander
   - type: Tag
     tags:
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
   # ADT-Tweak-Start
   - type: ModifyGrabStageTime
     modifiers:
       Hard: 2.25
-      Choke: 2
+      Suffocate: 2
   - type: DNALocker
+  - type: ClothingGrantComponent
+    component:
+    - type: SupermatterImmune
+  - type: SupermatterImmune
   # ADT-Tweak-End
 
 #Cybersun Juggernaut Hardsuit
@@ -815,8 +892,6 @@
   - type: PressureProtection
     highPressureMultiplier: 0.2
     lowPressureMultiplier: 1000
-  - type: ExplosionResistance
-    damageCoefficient: 0.3
   # - type: StaminaResistance # Should not have stamina resistance, this is purely so people know it was not forgotten.
   - type: Armor
     modifiers:
@@ -827,10 +902,12 @@
         Heat: 0.2
         Radiation: 0.2
         Caustic: 0.2
-# Start ADT Tweak
+  # ADT-Tweak-Start
   - type: StaminaResistance
     damageCoefficient: 0.15
-# End ADT Tweak 
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0.1
+  # ADT-Tweak-End
   - type: ClothingSpeedModifier
     walkModifier: 0.65
     sprintModifier: 0.65
@@ -840,7 +917,6 @@
   - type: Tag
     tags:
     - MonkeyWearable
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
   - type: DNALocker # ADT-Tweak
@@ -848,6 +924,8 @@
   - type: ClothingGrantComponent
     component:
     - type: GrabProtection
+    - type: SupermatterImmune
+  - type: SupermatterImmune
   # ADT Grab end
 
 #Wizard Hardsuit
@@ -883,7 +961,6 @@
     clothingPrototype: ClothingHeadHelmetHardsuitWizard
   - type: Tag
     tags:
-    - CorgiWearable
     - Hardsuit
     - WhitelistChameleon
 
@@ -905,7 +982,7 @@
     damageCoefficient: 0.2
   - type: Armor
     modifiers:
-      coefficients: 
+      coefficients:
         Blunt: 0.95
         Slash: 0.95
         Piercing: 1
@@ -998,6 +1075,8 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertleader.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertleader.rsi
+  - type: Item
+    size: Huge
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTLeader
   - type: DNALocker # ADT-Tweak костыль
@@ -1005,7 +1084,7 @@
 
 #ERT Chaplain Hardsuit
 - type: entity
-  parent: [ BaseCentcommContraband, ClothingOuterHardsuitJuggernaut ]
+  parent: [ BaseCentcommContraband, ClothingOuterHardsuitSyndie ]
   id: ClothingOuterHardsuitERTChaplain
   name: ERT chaplain's hardsuit
   description: A protective hardsuit worn by the chaplains of an Emergency Response Team.
@@ -1014,6 +1093,8 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertchaplain.rsi #if you change this, please update the humanoid.yml with a better markers sprite.
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertchaplain.rsi
+  - type: Item
+    size: Huge
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTChaplain
   - type: DNALocker # ADT-Tweak костыль
@@ -1021,7 +1102,7 @@
 
 #ERT Engineer Hardsuit
 - type: entity
-  parent: ClothingOuterHardsuitCBURN
+  parent: [ BaseCentcommContraband, ClothingOuterHardsuitSyndieElite ]
   id: ClothingOuterHardsuitERTEngineer
   name: ERT engineer's hardsuit
   description: A protective hardsuit worn by the engineers of an emergency response team.
@@ -1030,6 +1111,8 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertengineer.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertengineer.rsi
+  - type: Item
+    size: Huge
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTEngineer
   - type: FireProtection
@@ -1056,6 +1139,8 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertmedical.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertmedical.rsi
+  - type: Item
+    size: Huge
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTMedical
   - type: DNALocker # ADT-Tweak костыль
@@ -1072,6 +1157,8 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertsecurity.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertsecurity.rsi
+  - type: Item
+    size: Huge
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTSecurity
   - type: Tag
@@ -1083,7 +1170,7 @@
 
 #ERT Janitor Hardsuit
 - type: entity
-  parent: ClothingOuterHardsuitCBURN
+  parent: [ BaseCentcommContraband, ClothingOuterHardsuitSyndieElite ]
   id: ClothingOuterHardsuitERTJanitor
   name: ERT janitor's hardsuit
   description: A protective hardsuit worn by the janitors of an emergency response team.
@@ -1092,6 +1179,8 @@
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertjanitor.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertjanitor.rsi
+  - type: Item
+    size: Huge
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitERTJanitor
   - type: DNALocker # ADT-Tweak костыль
@@ -1104,21 +1193,33 @@
   name: death squad hardsuit
   description: An advanced hardsuit favored by commandos for use in special operations.
   components:
+  # ADT-Tweak-Start
+  - type: ADTVirusProtection
+    permeability: 0
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  # ADT-Tweak-End
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/deathsquad.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Hardsuits/deathsquad.rsi
+  - type: Item
+    shape:
+    - 0,0,7,7
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
   - type: TemperatureProtection
-    heatingCoefficient: 0.001
-    coolingCoefficient: 0.001
+    coefficient: 0.001
   - type: ExplosionResistance
-    damageCoefficient: 0.2
+    damageCoefficient: 0.15
   - type: FireProtection
-    reduction: 0.8
-  - type: StaminaResistance
+    reduction: 1 # ADT-Tweak 0.8 > 1
+  - type: StaminaResistance # do not add these to other equipment or mobs, we don't want to microbalance these everywhere
     damageCoefficient: 0.15 # Needs 21 hits with a disabler to stun :godo:
   - type: Armor
     modifiers:
@@ -1127,19 +1228,26 @@
         Slash: 0.1
         Piercing: 0.1
         Heat: 0.1
-        Radiation: 0.1
+        Radiation: 0.01
         Caustic: 0.1
+        Shock: 0.1
   - type: ClothingSpeedModifier
     walkModifier: 1.0
     sprintModifier: 1.0
   - type: HeldSpeedModifier
+  - type: EmpResistance # ADT-Tweak
+    strengthMultiplier: 0
+    durationMultiplier: 0
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitDeathsquad
   # ADT-Tweak-start
+  - type: ZombificationResistance
+    zombificationResistanceCoefficient: 0 # Чтобы админы не выдавали амбузол ручками.
   - type: ClothingGrantComponent
     component:
-    - type: SupermatterImmune
-  - type: SupermatterImmune
+    - type: GrabProtection
+  - type: DNALocker
+  - type: Unremoveable
   # ADT-Tweak-end
 
 #CBURN Hardsuit
@@ -1149,6 +1257,16 @@
   name: CBURN exosuit
   description: A lightweight yet strong exosuit used for special cleanup operations.
   components:
+  # ADT-Tweak-Start
+  - type: ADTVirusProtection
+    permeability: 0
+    zones:
+    - chest
+    - arms
+    - hands
+    - legs
+    - feet
+  # ADT-Tweak-End
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/cburn.rsi
   - type: Clothing
@@ -1156,9 +1274,6 @@
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
-  - type: TemperatureProtection
-    heatingCoefficient: 0.001
-    coolingCoefficient: 0.001
   - type: ExplosionResistance
     damageCoefficient: 0.7
   - type: Armor
@@ -1166,12 +1281,16 @@
       coefficients:
         Blunt: 0.45 #ADT-tweak 0.7 -> 0.5
         Slash: 0.45 #ADT-tweak 0.7 -> 0.5
-        Piercing: 0.65 #ADT-tweak 0.6 -> 0.65
+        Piercing: 0.5 #ADT-tweak 0.6 -> 0.5
         Heat: 0.2 #ADT-tweak 0.05 -> 0.2
         Cold: 0.2 #ADT-tweak 0.1 -> 0.2
         Shock: 0.3 #ADT-tweak 0.1 -> 0.3
         Radiation: 0.1
         Caustic: 0.1
+  # ADT-Tweak-Start
+  - type: StaminaResistance
+    damageCoefficient: 0.3
+  # ADT-Tweak-End
   - type: ZombificationResistance
     zombificationResistanceCoefficient: 0.25
   - type: ClothingSpeedModifier

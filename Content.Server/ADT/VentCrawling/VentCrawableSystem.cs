@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared.ADT.VentCrawling.Components;
 using Content.Shared.ADT.VentCrawling;
+using Content.Shared.Actions;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Containers;
@@ -9,9 +10,11 @@ namespace Content.Server.ADT.VentCrawling;
 
 public sealed class VentCrawableSystem : EntitySystem
 {
-    [Dependency] private readonly SharedPhysicsSystem _physicsSystem = default!;
-    [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
-    [Dependency] private readonly SharedTransformSystem _xformSystem = default!;
+    [Dependency] private SharedPhysicsSystem _physicsSystem = default!;
+    [Dependency] private SharedContainerSystem _containerSystem = default!;
+    [Dependency] private SharedTransformSystem _xformSystem = default!;
+    [Dependency] private SharedEyeSystem _eye = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
 
     public override void Initialize()
     {
@@ -44,29 +47,59 @@ public sealed class VentCrawableSystem : EntitySystem
 
         holder.IsExitingVentCraws = true;
 
+        if (holder.ExitAction is {} action)
+        {
+            foreach (var entity in holder.Container.ContainedEntities.ToArray())
+                _actions.RemoveAction(entity, action);
+
+            holder.ExitAction = null;
+        }
+
         foreach (var entity in holder.Container.ContainedEntities.ToArray())
         {
-            RemComp<BeingVentCrawlerComponent>(entity);
+            ExitVentCrawler(entity, holder.Container);
+        }
 
-            var meta = MetaData(entity);
-            _containerSystem.Remove(entity, holder.Container, reparent: false, force: true);
-
-            var xform = Transform(entity);
-            if (xform.ParentUid != uid)
-                continue;
-
-            _xformSystem.AttachToGridOrMap(entity, xform);
-
-            if (TryComp<VentCrawlerComponent>(entity, out var ventCrawComp))
+        var crawlerQuery = EntityQueryEnumerator<BeingVentCrawlerComponent>();
+        while (crawlerQuery.MoveNext(out var crawlerUid, out var crawlerComp))
+        {
+            if (crawlerComp.Holder == uid)
             {
-                ventCrawComp.InTube = false;
-                Dirty(entity , ventCrawComp);
-            }
+                RemComp<BeingVentCrawlerComponent>(crawlerUid);
 
-            if (EntityManager.TryGetComponent(entity, out PhysicsComponent? physics))
-                _physicsSystem.WakeBody(entity, body: physics);
+                if (TryComp<VentCrawlerComponent>(crawlerUid, out var ventCrawComp))
+                {
+                    ventCrawComp.InTube = false;
+                    Dirty(crawlerUid, ventCrawComp);
+                    _eye.RefreshVisibilityMask(crawlerUid);
+                }
+            }
         }
 
         EntityManager.DeleteEntity(uid);
+    }
+
+    private void ExitVentCrawler(EntityUid entity, Container container)
+    {
+        RemComp<BeingVentCrawlerComponent>(entity);
+
+        var meta = MetaData(entity);
+        _containerSystem.Remove(entity, container, reparent: false, force: true);
+
+        var xform = Transform(entity);
+        if (xform.ParentUid != container.Owner)
+            return;
+
+        _xformSystem.AttachToGridOrMap(entity, xform);
+
+        if (TryComp<VentCrawlerComponent>(entity, out var ventCrawComp))
+        {
+            ventCrawComp.InTube = false;
+            Dirty(entity, ventCrawComp);
+            _eye.RefreshVisibilityMask(entity);
+        }
+
+        if (EntityManager.TryGetComponent(entity, out PhysicsComponent? physics))
+            _physicsSystem.WakeBody(entity, body: physics);
     }
 }

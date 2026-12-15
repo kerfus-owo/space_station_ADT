@@ -60,7 +60,7 @@ public sealed partial class Emotes : ILanguageType
         var chatMan = IoCManager.Resolve<IChatManager>();
         success = false;
 
-        chat.TryProccessRadioMessage(uid, message, out message, out _);
+        chat.TryProcessRadioMessage(uid, message, out message, out _);
         string coloredMessage = lang.AccentuateMessage(uid, Language, message);
 
         // We dont want to generate emotes
@@ -119,6 +119,11 @@ public sealed partial class Emotes : ILanguageType
                 continue;
             listener = session.AttachedEntity.Value;
 
+            // ADT-Tweak start
+            if (!data.Observer && !chat.HasLineOfSight(listener, uid, ignoreWalls: message.TrimEnd().EndsWith("!")))
+                continue;
+            // ADT-Tweak end
+
             var entRange = chat.MessageRangeCheck(session, data, range);
             if (entRange == ChatSystem.MessageRangeCheckResult.Disallowed)
                 continue;
@@ -143,7 +148,7 @@ public sealed partial class Emotes : ILanguageType
         var chatMan = IoCManager.Resolve<IChatManager>();
         success = false;
 
-        chat.TryProccessRadioMessage(uid, message, out message, out _);
+        chat.TryProcessRadioMessage(uid, message, out message, out _);
         string coloredMessage = lang.AccentuateMessage(uid, Language, message);
         string coloredLanguageMessage = random.Pick(Replacement);
         resultMessage = FormattedMessage.EscapeText(coloredMessage);
@@ -201,6 +206,11 @@ public sealed partial class Emotes : ILanguageType
             if (session.AttachedEntity is not { Valid: true } playerEntity)
                 continue;
             listener = session.AttachedEntity.Value;
+
+            // ADT-Tweak start
+            if (!data.Observer && !chat.HasLineOfSight(listener, uid))
+                continue;
+            // ADT-Tweak end
 
             var entRange = chat.MessageRangeCheck(session, data, range);
             if (entRange == ChatSystem.MessageRangeCheckResult.Disallowed)

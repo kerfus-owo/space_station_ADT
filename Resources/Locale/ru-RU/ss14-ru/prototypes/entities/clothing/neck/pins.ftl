@@ -1,5 +1,7 @@
 ent-ClothingNeckPinBase = нагрудный значок
     .desc = Значок с булавкой.
+ent-ClothingGenderPinBase = { ent-ClothingNeckPinBase }
+    .desc = { ent-ClothingNeckPinBase.desc }
 # make this right later
 ent-ClothingNeckLGBTPin = { ent-ClothingNeckPinBase }
     .desc = Разноцветный металлический значок с булавкой.
@@ -37,3 +39,5 @@ ent-ClothingNeckAutismPin = значок "нейродивергент"
     .desc = Значок в честь дня распространения информации о проблеме нейродивергентов.
 ent-ClothingNeckGoldAutismPin = значок "аутизм"
     .desc = Значок в честь дня распространения информации о проблеме аутизма.
+ent-SprayFlowerPin = значок-цветок
+    .desc = Милый значок в виде цветка. С ним что-то не так...

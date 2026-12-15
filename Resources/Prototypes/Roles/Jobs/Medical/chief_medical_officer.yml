@@ -8,17 +8,28 @@
   requirements:
     - !type:RoleTimeRequirement
       role: JobChemist
-      time: 9000 #2.5 hrs
-    - !type:RoleTimeRequirement
-      role: JobMedicalDoctor
-      time: 18000 #5 hrs
+      time: 2.5h # ADT-Tweak 2.5h
+#    - !type:RoleTimeRequirement
+#      role: JobMedicalDoctor
+#      time: 5h
     - !type:DepartmentTimeRequirement
       department: Medical
-      time: 36000 #10 hrs
+      time: 10h # ADT-Tweak 10h
+#    - !type:OverallPlaytimeRequirement
+#      time: 144000 #40 hrs
+    - !type:TraitsRequirement #Corvax-TraitsRequirement
+      inverted: true
+      traits:
+      - Muted
+    # ADT-Tweak: Start
+    - !type:SpeciesRequirement
+      inverted: true
+      species:
+      - Vox
+    # ADT-Tweak: End
   startingGear: CMOGear
   icon: "JobIconChiefMedicalOfficer"
   supervisors: job-supervisors-captain
-  canBeAntag: false
   access:
   - Medical
   - Command
@@ -33,7 +44,12 @@
   - !type:AddComponentSpecial
     components:
       - type: CommandStaff
-      # - type: PhantomTyranyTarget # ADT Phantom
+  # ADT-Tweak-Start
+  - !type:AddComponentSpecial
+    components:
+      - type: ADTVirusImmune
+        absolute: true
+  # ADT-Tweak-End
 
 - type: startingGear
   id: CMOGear

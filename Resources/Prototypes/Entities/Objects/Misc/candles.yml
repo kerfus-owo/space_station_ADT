@@ -1,6 +1,6 @@
 - type: entity
   name: candle
-  parent: BaseItem
+  parent: [ BaseItem, BaseItemDestructible ]
   id: Candle
   description: A thin wick threaded through fat.
   components:
@@ -41,6 +41,7 @@
     - type: FireVisuals
       sprite: Objects/Misc/candles.rsi
       normalState: fire-big
+    - type: SpookyExtinguishable
     - type: ToggleableVisuals
       spriteLayer: null
       inhandVisuals:
@@ -52,14 +53,7 @@
           shader: unshaded
     - type: Damageable
       damageModifierSet: ADTCandle # ADT tweak
-    - type: Destructible
-      thresholds:
-      - trigger:
-          !type:DamageTrigger
-          damage: 100
-        behaviors:
-        - !type:DoActsBehavior
-          acts: [ "Destruction" ]
+    - type: Injurable
 
 - type: entity
   name: red candle
@@ -167,15 +161,6 @@
       normalState: fire-small
     - type: Flammable
       firestacksOnIgnite: 2.0
-    - type: Destructible
-      thresholds:
-      - trigger:
-          !type:DamageTrigger
-          damage: 60
-        behaviors:
-        - !type:SpawnEntitiesBehavior
-        - !type:DoActsBehavior
-          acts: [ "Destruction" ]
 
 - type: entity
   name: small red candle
@@ -287,7 +272,7 @@
   #ADT-Tweak Start
   - type: Item
     size: Small
-  - type: ToggleableLightVisuals
+  - type: ToggleableVisuals
     spriteLayer: null
     inhandVisuals:
       left:

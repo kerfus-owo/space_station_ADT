@@ -289,3 +289,121 @@
   components:
   - type: Sprite
     sprite: ADT/Clothing/Underwear/Bottom/blueshield_panties.rsi
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomPantiesCow
+  name: cow panties
+  description: Cute cow-themed panties. Moo!
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/panties_cow.rsi
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomBoxersBlack
+  name: black boxers
+  description: Standard Nanotrasen underwear for station employees. Dyed black.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/boxers_black.rsi #спрайты от prazat911
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomBoxersBlue
+  name: blue boxers
+  description: Standard Nanotrasen underwear for station employees. Dyed blue.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/boxers_blue.rsi #спрайты от prazat911
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomBoxersRed
+  name: red boxers
+  description: Standard Nanotrasen underwear for station employees. Dyed red.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/boxers_red.rsi #спрайты от prazat911
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomPantiesBlack
+  name: black panties
+  description: Standard Nanotrasen underwear for station female employees. Dyed black.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/panties_black.rsi #спрайты от prazat911
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomPantiesBlue
+  name: blue panties
+  description: Standard Nanotrasen underwear for station female employees. Dyed blue.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/panties_blue.rsi #спрайты от prazat911
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomPantiesRed
+  name: red panties
+  description: Standard Nanotrasen underwear for station female employees. Dyed red.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/panties_red.rsi #спрайты от prazat911
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomBoxersILoveArcan
+  name: boxers "I love Arcan"
+  description: Standard underwear printed with enthusiasm for Arcan.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/boxers_i_love_arcan.rsi
+  - type: StaticPrice
+    price: 15
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomBoxersPink
+  name: pink boxers
+  description: Standard Nanotrasen underwear dyed pink.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/boxers_pink.rsi
+  - type: StaticPrice
+    price: 15
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomBoxersTSF
+  name: TSF boxers
+  description: You are a true patriot.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/boxers_tsf.rsi
+  - type: StaticPrice
+    price: 15
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomPantiesAmerica
+  name: America panties
+  description: Freedom in every stitch.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/panties_america.rsi
+  - type: StaticPrice
+    price: 15
+
+- type: entity
+  parent: ADTClothingUnderwearBottomBase
+  id: ADTClothingUnderwearBottomPantiesPink
+  name: pink panties
+  description: Standard Nanotrasen panties dyed pink.
+  components:
+  - type: Sprite
+    sprite: ADT/Clothing/Underwear/Bottom/panties_pink.rsi
+  - type: StaticPrice
+    price: 15

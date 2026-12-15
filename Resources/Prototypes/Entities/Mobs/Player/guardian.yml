@@ -1,4 +1,4 @@
-# Does not inherit from simplemob
+﻿# Does not inherit from simplemob
 - type: entity
   abstract: true
   name: GuardianBase
@@ -73,6 +73,7 @@
           layer:
             - Opaque
     - type: Damageable
+    - type: Injurable
       damageContainer: Biological
     - type: MobState
       allowedStates:
@@ -111,6 +112,8 @@
     - type: Tag
       tags:
         - CannotSuicide
+        - StunImmune
+        - SlowImmune
 
 # From the uplink injector
 - type: entity
@@ -125,11 +128,6 @@
       makeSentient: true
       name: ghost-role-information-holoparasite-name
       description: ghost-role-information-holoparasite-description
-      # ADT-Tweak-start
-      requirements:
-        - !type:OverallPlaytimeRequirement
-          time: 36000 # 10h
-      # ADT-Tweak-end
       rules: ghost-role-information-familiar-rules
       raffle:
         settings: default
@@ -197,11 +195,6 @@
       makeSentient: true
       name: ghost-role-information-holoclown-name
       description: ghost-role-information-holoclown-description
-      # ADT-Tweak-start
-      requirements:
-        - !type:OverallPlaytimeRequirement
-          time: 36000 # 10h
-      # ADT-Tweak-end
       rules: ghost-role-information-familiar-rules
       raffle:
         settings: default
@@ -237,8 +230,6 @@
           map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
           color: "#8adaff"
           shader: unshaded
-    - type: Body
-      prototype: Primate
     - type: Tag
       tags:
         - CannotSuicide
@@ -246,17 +237,10 @@
     - type: Inventory
       templateId: holoclown
     - type: Hands
+      startingHands:
+        hand_left:
+          location: Left
     - type: ComplexInteraction
-    - type: Clumsy
-      gunShootFailDamage:
-        types:
-          Blunt: 5
-          Piercing: 4
-        groups:
-          Burn: 3
-      catchingFailDamage:
-        types:
-          Blunt: 1
     - type: MeleeWeapon
       angle: 30
       animation: WeaponArcFist
@@ -271,12 +255,14 @@
     - type: RandomMetadata
       nameSegments:
       - NamesClown
-    - type: NpcFactionMember
-      factions:
-        - Syndicate
     - type: HTN
       rootTask:
         task: SimpleHumanoidHostileCompound
+    # ADT Tweak start
+    - type: LanguageSpeaker
+      languages:
+        GalacticCommon: Speak
+    # ADT Tweak end
 
 - type: entity
   parent: BaseMentalAction
@@ -285,7 +271,9 @@
   description: Either manifests the guardian or recalls it back into your body
   components:
   - type: Action
-    icon: Interface/Actions/manifest.png
     useDelay: 2
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/manifest.png
   - type: InstantAction
     event: !type:GuardianToggleActionEvent

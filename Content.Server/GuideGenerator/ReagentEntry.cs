@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text.Json.Serialization;
+using Content.Server.Body.Components;
 using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Chemistry.Reagent;
 using Content.Server.Corvax.GuideGenerator;
@@ -54,7 +55,10 @@ public sealed class ReagentEntry
             ? Color.Black
             : Color.White).ToHex();
 
-        Metabolisms = proto.Metabolisms?.ToDictionary(x => x.Key.Id, x => new Corvax.GuideGenerator.ReagentEffectsEntry(x.Value));
+        Metabolisms = proto.Metabolisms?.Metabolisms?.ToDictionary(
+            x => x.Key.Id,
+            x => new Corvax.GuideGenerator.ReagentEffectsEntry(x.Value)
+        );
         // Corvax-Wiki-End
     }
 }
@@ -68,10 +72,10 @@ public sealed class ReactionEntry
     public string Name { get; }
 
     [JsonPropertyName("reactants")]
-    public Dictionary<string, ReactantEntry> Reactants { get; }
+    public Dictionary<ProtoId<ReagentPrototype>, ReactantEntry> Reactants { get; }
 
     [JsonPropertyName("products")]
-    public Dictionary<string, float> Products { get; }
+    public Dictionary<ProtoId<ReagentPrototype>, float> Products { get; }
 
     // Corvax-Wiki-Start
     [JsonPropertyName("mixingCategories")]
@@ -105,7 +109,7 @@ public sealed class ReactionEntry
             proto.Products
                 .Select(x => KeyValuePair.Create(x.Key, x.Value.Float()))
                 .ToDictionary(x => x.Key, x => x.Value);
-        Effects = proto.Effects;
+        Effects = proto.Effects.ToList();
 
         // Corvax-Wiki-Start
         ExportEffects = proto.Effects.Select(x => new ReagentEffectEntry(x)).ToList();

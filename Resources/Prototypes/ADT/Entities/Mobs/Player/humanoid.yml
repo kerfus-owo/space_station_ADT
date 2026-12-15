@@ -1,4 +1,3 @@
-
 - type: entity
   id: ADTRandomHumanoidSpawnerERTLeader
   name: ERT leader
@@ -36,6 +35,7 @@
     - Vox
     - KoboltSpecies
     - DemonSpecies
+    - CelecernSpecies
     - NovakidSpecies
     - TajaranSpecies
     - UrsusSpecies
@@ -44,9 +44,9 @@
     - Shadekin
     - Arachnid
     - Reptilian
+    - SlimePerson
     - Felinid
     - Resomi
-    - SlimePerson
     - Dwarf
     - IPC
     - DraskSpecies # ADT-Tweak-end
@@ -55,13 +55,12 @@
       name: ghost-role-information-ert-leader-name
       description: ghost-role-information-ert-leader-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTLeader
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h #
     - type: Loadout
       prototypes: [ ADTERTLeaderGear ]
+    - type: ADTTenCodeKnowledge
     - type: RandomMetadata
       nameSegments:
       - ADTCmndNamesFirstMilitary
@@ -76,11 +75,9 @@
       name: ghost-role-information-ert-leader-name
       description: ghost-role-information-ert-leader-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTLeader
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h #
     - type: Loadout
       prototypes: [ ADTERTLeaderGearEVA ]
 
@@ -104,11 +101,9 @@
       name: ghost-role-information-ert-leader-name
       description: ghost-role-information-ert-leader-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTLeader
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h #
     - type: Loadout
       prototypes: [ ADTERTLeaderGearEVARiot ]
 
@@ -139,6 +134,7 @@
     - Vox
     - KoboltSpecies
     - DemonSpecies
+    - CelecernSpecies
     - NovakidSpecies
     - TajaranSpecies
     - UrsusSpecies
@@ -158,11 +154,9 @@
       name: ghost-role-information-ert-janitor-name
       description: ghost-role-information-ert-janitor-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTJanitor
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h #
     - type: RandomMetadata
       nameSegments:
       - NamesFirstERTEngineer
@@ -191,11 +185,9 @@
       name: ghost-role-information-ert-janitor-name
       description: ghost-role-information-ert-janitor-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTJanitor
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h #
     - type: Loadout
       prototypes: [ ADTERTJanitorGearEVA ]
 
@@ -219,11 +211,9 @@
       name: ghost-role-information-ert-janitor-name
       description: ghost-role-information-ert-janitor-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTJanitor
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h #
     - type: Loadout
       prototypes: [ ADTERTJanitorGearEVARiot ]
 
@@ -254,6 +244,7 @@
     - Vox
     - KoboltSpecies
     - DemonSpecies
+    - CelecernSpecies
     - NovakidSpecies
     - TajaranSpecies
     - UrsusSpecies
@@ -273,11 +264,9 @@
       name: ghost-role-information-ert-engineer-name
       description: ghost-role-information-ert-engineer-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTEngineer
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h #
     - type: RandomMetadata
       nameSegments:
       - NamesFirstERTEngineer
@@ -306,11 +295,9 @@
       name: ghost-role-information-ert-engineer-name
       description: ghost-role-information-ert-engineer-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTEngineer
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h #
     - type: Loadout
       prototypes: [ ADTERTEngineerGearEVA ]
 
@@ -334,11 +321,9 @@
       name: ghost-role-information-ert-engineer-name
       description: ghost-role-information-ert-engineer-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTEngineer
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h
     - type: Loadout
       prototypes: [ ADTERTEngineerGearEVARiot ]
 
@@ -368,6 +353,7 @@
     - Vox
     - KoboltSpecies
     - DemonSpecies
+    - CelecernSpecies
     - NovakidSpecies
     - TajaranSpecies
     - UrsusSpecies
@@ -388,11 +374,9 @@
       name: ghost-role-information-ert-security-name
       description: ghost-role-information-ert-security-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTSecurity
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h
     - type: RandomMetadata
       nameSegments:
       - NamesFirstERTMilitary
@@ -421,11 +405,9 @@
       name: ghost-role-information-ert-security-name
       description: ghost-role-information-ert-security-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTSecurity
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h
     - type: Loadout
       prototypes: [ ADTERTSecurityGearEVA ]
 
@@ -445,11 +427,9 @@
       name: ghost-role-information-ert-security-name
       description: ghost-role-information-ert-security-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTSecurity
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h
     - type: Loadout
       prototypes: [  ADTERTSecurityGearEVARiot ]
 
@@ -480,17 +460,18 @@
     - Vox
     - KoboltSpecies
     - DemonSpecies
+    - CelecernSpecies
     - NovakidSpecies
     - TajaranSpecies
     - UrsusSpecies
     - Moth
     - VulpkaninSpecies
     - Shadekin
-    - Felinid
-    - Resomi
     - Arachnid
     - Reptilian
     - SlimePerson
+    - Felinid
+    - Resomi
     - Dwarf
     - IPC
     - DraskSpecies # ADT-Tweak-end
@@ -499,11 +480,9 @@
       name: ghost-role-information-ert-medical-name
       description: ghost-role-information-ert-medical-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTMedical
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h
     - type: RandomMetadata
       nameSegments:
       - NamesFirstERTMedical
@@ -532,11 +511,9 @@
       name: ghost-role-information-ert-medical-name
       description: ghost-role-information-ert-medical-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTMedical
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h
     - type: Loadout
       prototypes: [ ADTERTMedicalGearEVA ]
 
@@ -560,11 +537,9 @@
       name: ghost-role-information-ert-medical-name
       description: ghost-role-information-ert-medical-description
       rules: ghost-role-information-nonantagonist-rules
+      job: ERTMedical
       raffle:
         settings: short
-      requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 180000 # 50h
     - type: Loadout
       prototypes: [ ADTERTMedicalGearEVARiot ]
 
@@ -589,6 +564,7 @@
     - Vox
     - KoboltSpecies
     - DemonSpecies
+    - CelecernSpecies
     - NovakidSpecies
     - TajaranSpecies
     - UrsusSpecies
@@ -597,33 +573,24 @@
     - Shadekin
     - Arachnid
     - Reptilian
+    - SlimePerson
     - Felinid
     - Resomi
-    - SlimePerson
     - Dwarf
     - IPC
     - DraskSpecies # ADT-Tweak-end
   id: ADTCmndCBURNAgent
   components:
     - type: MindShield
+    - type: ADTTenCodeKnowledge
     - type: Loadout
       prototypes: [ADTCmndCBURNGear]
     - type: GhostRole
       name: ghost-role-information-cmnd-cburn-agent-name
       description: ghost-role-information-cmnd-cburn-agent-description
+      job: CBURN
       raffle:
         settings: short
-      # ADT-tweak-start
-      requirements:
-      - !type:DepartmentTimeRequirement
-        department: Medical
-        time: 18000 # 5h
-      - !type:DepartmentTimeRequirement
-        department: Security
-        time: 36000 # 10h
-      - !type:OverallPlaytimeRequirement
-        time: 90000 # ADT tweak 10h > 25h
-      # ADT-Tweak-end
     - type: GhostTakeoverAvailable
     - type: RandomMetadata
       nameSegments:
@@ -631,6 +598,188 @@
       - NamesLastERTCallsign  # Corvax Localization
       nameFormat: name-format-standard
 # end Капитан РХБЗЗ
+
+# Роли для ЦК
+- type: randomHumanoidSettings
+  id: ADTCentcomInspectorSettings
+  parent: EventHumanoidMindShielded
+  speciesBlacklist: # ADT-Tweak-start
+    - Diona
+    - Vox
+    - KoboltSpecies
+    - DemonSpecies
+    - CelecernSpecies
+    - NovakidSpecies
+    - TajaranSpecies
+    - UrsusSpecies
+    - Moth
+    - VulpkaninSpecies
+    - Shadekin
+    - Arachnid
+    - Reptilian
+    - SlimePerson
+    - Felinid
+    - Resomi
+    - Dwarf
+    - IPC
+    - DraskSpecies # ADT-Tweak-end
+  components:
+    - type: Loadout
+      prototypes: [ ADTCentComInspectorGear ]
+      roleLoadout: [ RoleSurvivalStandard ]
+
+- type: entity
+  name: CentComm Inspector
+  id: ADTRandomHumanoidSpawnerCentcomInspector
+  components:
+    - type: Sprite
+      sprite: ADT/Markers/jobs.rsi
+      state: inspector_cc
+    - type: RandomHumanoidSpawner
+      settings: ADTCentcomInspectorSettings
+
+- type: randomHumanoidSettings
+  id: ADTCentcomInquisitorSettings
+  parent: EventHumanoidMindShielded
+  speciesBlacklist: # ADT-Tweak-start
+    - Diona
+    - Vox
+    - KoboltSpecies
+    - DemonSpecies
+    - CelecernSpecies
+    - NovakidSpecies
+    - TajaranSpecies
+    - UrsusSpecies
+    - Moth
+    - VulpkaninSpecies
+    - Shadekin
+    - Arachnid
+    - Reptilian
+    - SlimePerson
+    - Felinid
+    - Resomi
+    - Dwarf
+    - IPC
+    - DraskSpecies # ADT-Tweak-end
+  components:
+    - type: Loadout
+      prototypes: [ ADTInquisitorGear ]
+      roleLoadout: [ RoleSurvivalStandard ]
+    - type: RandomMetadata
+      nameSegments:
+      - NamesFirstInquisitor
+      - NamesLastERTCallsign
+      nameFormat: name-format-standard
+
+- type: entity
+  name: CentComm Inquisitor
+  id: ADTRandomHumanoidSpawnerCentcomInquisitor
+  components:
+    - type: Sprite
+      sprite: ADT/Markers/jobs.rsi
+      state: inquisitor_cc
+    - type: RandomHumanoidSpawner
+      settings: ADTCentcomInquisitorSettings
+
+- type: randomHumanoidSettings
+  id: ADTCentcomOfficerSettings
+  parent: ADTCentcomInspectorSettings
+  components:
+    - type: Loadout
+      prototypes: [ ADTCentcomOfficerGear ]
+      roleLoadout: [ RoleSurvivalStandard ]
+
+- type: entity
+  name: CentComm Officer
+  id: ADTRandomHumanoidSpawnerCentcomOfficer
+  components:
+    - type: Sprite
+      sprite: ADT/Markers/jobs.rsi
+      state: officer_cc
+    - type: RandomHumanoidSpawner
+      settings: ADTCentcomOfficerSettings
+
+- type: entity
+  name: CentComm official
+  id: ADTRandomHumanoidSpawnerCentcomOfficial
+  components:
+    - type: Sprite
+      sprite: ADT/Markers/jobs.rsi
+      state: inspector_cc
+    - type: RandomHumanoidSpawner
+      settings: ADTCentcomOfficial
+
+- type: randomHumanoidSettings
+  id: ADTCentcomOfficial
+  speciesBlacklist: # ADT-Tweak-start
+    - Diona
+    - Vox
+    - KoboltSpecies
+    - DemonSpecies
+    - CelecernSpecies
+    - NovakidSpecies
+    - TajaranSpecies
+    - UrsusSpecies
+    - Moth
+    - VulpkaninSpecies
+    - Shadekin
+    - Arachnid
+    - Reptilian
+    - SlimePerson
+    - Felinid
+    - Resomi
+    - Dwarf
+    - IPC
+    - DraskSpecies # ADT-Tweak-end
+  parent: EventHumanoidMindShielded
+  components: # ADT-Remove-Ghostrole
+    - type: Loadout
+      prototypes: [ ADTCentcommGear ]
+      roleLoadout: [ RoleSurvivalStandard ]
+
+- type: entity
+  name: Dso officer
+  id: ADTRandomHumanoidSpawnerSODOfficer
+  components:
+    - type: Sprite
+      sprite: ADT/Markers/jobs.rsi
+      state: officer_sod
+    - type: RandomHumanoidSpawner
+      settings: ADTSODOfficerSettings
+
+- type: randomHumanoidSettings
+  id: ADTSODOfficerSettings
+  parent: EventHumanoidMindShielded
+  speciesBlacklist: # ADT-Tweak-start
+    - Diona
+    - Vox
+    - KoboltSpecies
+    - DemonSpecies
+    - CelecernSpecies
+    - NovakidSpecies
+    - TajaranSpecies
+    - UrsusSpecies
+    - Moth
+    - VulpkaninSpecies
+    - Shadekin
+    - Arachnid
+    - Reptilian
+    - SlimePerson
+    - Felinid
+    - Resomi
+    - Dwarf
+    - IPC
+    - DraskSpecies # ADT-Tweak-end
+  components:
+    - type: Loadout
+      prototypes: [ ADTSODOfficerGear ]
+      roleLoadout: [ RoleSurvivalStandard ]
+    - type: RandomMetadata
+      nameSegments:
+      - NamesFirstSODOfficer
+      - NamesLastERTCallsign
+      nameFormat: name-format-standard
+# Роли для ЦК конец
 
 # SPACE SEC
 
@@ -850,6 +999,8 @@
     name: ghost-role-information-pirate-name
     description: ghost-role-information-pirate-description
     rules: ghost-role-information-pirate-rules
+  - type: GhostVisibleAntag
+    name: ghost-role-information-pirate-name
   - type: GhostTakeoverAvailable
 
 
@@ -865,6 +1016,8 @@
     randomizeName: true
   - type: Loadout
     prototypes: [ADTPirateCaptainGear]
+  - type: GhostVisibleAntag
+    name: ghost-role-information-captain-pirate-name
 
 - type: entity
   name: Firstmate Pirate
@@ -878,6 +1031,8 @@
     randomizeName: true
   - type: Loadout
     prototypes: [ADTPirateFirstmateGear]
+  - type: GhostVisibleAntag
+    name: ghost-role-information-pirate-firstmate-name
 
 
 - type: entity
@@ -892,6 +1047,8 @@
     randomizeName: true
   - type: Loadout
     prototypes: [ADTRoleMobVoxRaiderGear]
+  - type: GhostVisibleAntag
+    name: ghost-role-information-vox_raider-name
 
 - type: startingGear
   id: ADTRoleMobVoxRaiderGear
@@ -909,7 +1066,7 @@
     - BoxSurvivalNitrogen
     - ChemistryBottleNocturine
     - ChemistryBottleNocturine
-  
+
 - type: entity
   name: ADTMobIanHero-name
   parent: MobHuman
@@ -959,20 +1116,10 @@
     eyes: ClothingEyesGlassesOutlawGlasses
     mask: ClothingMaskItalianMoustache
 
-- type: entity
-  name: ADTEvilBot-name
-  parent: ADTDroneAntagIPC
-  id: ADTMobEvilBot
-  components:
-  - type: Loadout
-    prototypes: [ADTRoleMobEvilBotGear]
-  - type: TTS
-    voice: sentrybot
-    
-
 - type: startingGear
   id: ADTRoleMobEvilBotGear
   equipment:
     jumpsuit: ClothingUniformJumpsuitColorWhite
     gloves: ClothingHandsGlovesColorWhite
     outerClothing: ADTOuterClothingCoatsCrazyScientist
+

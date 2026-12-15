@@ -1,3 +1,4 @@
+# Drask
 - type: soundCollection
   id: DraskCough
   files:
@@ -52,6 +53,38 @@
     - /Audio/ADT/IPC/buzz-two.ogg
 
 - type: soundCollection
+  id: StartUp
+  files:
+    - /Audio/ADT/IPC/startup.ogg
+
+- type: soundCollection
+  id: CalculatingIPC
+  files:
+    - /Audio/ADT/IPC/calculating1.ogg
+    - /Audio/ADT/IPC/calculating2.ogg
+
+- type: soundCollection
+  id: PinkLaugh
+  files:
+    - /Audio/ADT/IPC/pink_laugh1.ogg
+    - /Audio/ADT/IPC/pink_laugh2.ogg
+
+- type: soundCollection
+  id: PinkScream
+  files:
+    - /Audio/ADT/IPC/pink_scream1.ogg
+    - /Audio/ADT/IPC/pink_scream2.ogg
+
+- type: soundCollection
+  id: KerfusMeow
+  files:
+    - /Audio/ADT/IPC/kerfus_meow1.ogg
+    - /Audio/ADT/IPC/kerfus_meow2.ogg
+    - /Audio/ADT/IPC/kerfus_meow3.ogg
+
+# Novakid
+
+- type: soundCollection
   id: NovakidLaugh
   files:
     - /Audio/ADT/Novakid/novakid_laugh01.ogg
@@ -59,6 +92,26 @@
     - /Audio/ADT/Novakid/novakid_laugh03.ogg
     - /Audio/ADT/Novakid/novakid_laugh04.ogg
     - /Audio/ADT/Novakid/novakid_laugh05.ogg
+
+- type: soundCollection
+  id: NovakidYawn
+  files:
+    - /Audio/ADT/Novakid/novakid_yawn.ogg
+
+- type: soundCollection
+  id: MaleNovakidSneezes
+  files:
+    - /Audio/ADT/Novakid/novakid_sneeze_male.ogg
+
+- type: soundCollection
+  id: FemaleNovakidSneezes
+  files:
+    - /Audio/ADT/Novakid/novakid_sneeze_female.ogg
+
+- type: soundCollection
+  id: NovakidCoughs
+  files:
+    - /Audio/ADT/Novakid/novakid_cough.ogg
 
 - type: soundCollection
   id: TajaranHisses
@@ -91,6 +144,32 @@
   id: TajaranPurrs
   files:
   - /Audio/ADT/Felinid/cat_purr1.ogg
+  - /Audio/Corvax/Effects/Tajaran/purr.ogg
+
+- type: soundCollection
+  id: TajaranSneezes
+  files:
+  - /Audio/ADT/Felinid/hairball.ogg
+
+- type: soundCollection
+  id: TajaranYawns
+  files:
+  - /Audio/Corvax/Effects/Tajaran/sneeze.ogg
+
+- type: soundCollection
+  id: TajaranCry
+  files:
+  - /Audio/Corvax/Effects/Tajaran/cry.ogg
+
+- type: soundCollection
+  id: TajaranSigh
+  files:
+  - /Audio/Corvax/Effects/Tajaran/sigh.ogg
+
+- type: soundCollection
+  id: TajaranGasp
+  files:
+  - /Audio/Corvax/Effects/Tajaran/gasp.ogg
 
 - type: soundCollection
   id: MothBuzz
@@ -213,6 +292,7 @@
   id: FelinidPurrs
   files:
   - /Audio/ADT/Felinid/cat_purr1.ogg
+  - /Audio/Corvax/Effects/Tajaran/purr.ogg
 
 # Resomi
 - type: soundCollection
@@ -262,6 +342,11 @@
   - /Audio/ADT/Voice/Human/spit_1.ogg
   - /Audio/ADT/Voice/Human/spit_2.ogg
 
+- type: soundCollection
+  id: Blink
+  files:
+    - /Audio/ADT/Effects/Emotes/blink.ogg
+
 # Slimes
 - type: soundCollection
   id: SlimeWhistles
@@ -301,7 +386,11 @@
 - type: soundCollection
   id: SlimeBubbles
   files:
-    - /Audio/ADT/Voice/Slime/s_bubble.ogg
+    - /Audio/ADT/Voice/Slime/s_bubble_1.ogg
+    - /Audio/ADT/Voice/Slime/s_bubble_2.ogg
+    - /Audio/ADT/Voice/Slime/s_bubble_3.ogg
+    - /Audio/ADT/Voice/Slime/s_bubble_4.ogg
+    - /Audio/ADT/Voice/Slime/s_bubble_5.ogg
 
 - type: soundCollection
   id: MaleSlimeCry
@@ -341,6 +430,7 @@
   id: VoxCry
   files:
     - /Audio/ADT/Voice/Vox/voxcry.ogg
+    - /Audio/Voice/Vox/vox_cry.ogg # Wizard`s Den
 
 # Shadekin
 
@@ -353,3 +443,56 @@
   id: Purse
   files:
     - /Audio/Effects/thudswoosh.ogg
+
+
+# Creature Human
+
+- type: soundCollection
+  id: ButcherScream
+  files:
+    - /Audio/ADT/Butcher/butcherscream.ogg
+
+- type: soundCollection
+  id: ButcherSneeze
+  files:
+    - /Audio/ADT/Butcher/butchersneeze.ogg
+
+- type: soundCollection
+  id: ButcherLaugh
+  files:
+    - /Audio/ADT/Butcher/butcherlaugh.ogg
+
+- type: soundCollection
+  id: ButcherCough
+  files:
+    - /Audio/ADT/Butcher/butchercough.ogg
+
+- type: soundCollection
+  id: ButcherYawn
+  files:
+    - /Audio/ADT/Butcher/butcheryawn.ogg
+
+- type: soundCollection
+  id: ButcherSigh
+  files:
+    - /Audio/ADT/Butcher/butchersigh.ogg
+
+- type: soundCollection
+  id: ButcherCry
+  files:
+    - /Audio/ADT/Butcher/butchercry.ogg
+
+# Celecern
+- type: soundCollection
+  id: ADTCelecernSnort
+  files:
+    - /Audio/ADT/Voice/Celecern/snort-1.ogg
+    - /Audio/ADT/Voice/Celecern/snort-2.ogg
+    - /Audio/ADT/Voice/Celecern/snort-3.ogg
+    - /Audio/ADT/Voice/Celecern/sigh-1.ogg
+    - /Audio/ADT/Voice/Celecern/sigh-2.ogg
+
+- type: soundCollection
+  id: ADTCelecernClop
+  files:
+    - /Audio/ADT/Voice/Celecern/hoof_stomp.ogg

@@ -81,9 +81,9 @@ public enum LogType
     ChemicalReaction = 17,
 
     /// <summary>
-    /// Reagent effects related interactions.
+    /// EntityEffect related interactions.
     /// </summary>
-    ReagentEffect = 18,
+    EntityEffect = 18,
 
     /// <summary>
     /// Canister valve was opened or closed.
@@ -478,10 +478,38 @@ public enum LogType
     /// Events relating to midi playback.
     /// </summary>
     Instrument = 103,
+
+    /// <summary>
+    /// Events related to players connecting/disconnecting.
+    /// </summary>
+    Connection = 104,
+
     // ADT Start
     /// <summary>
     /// A player grabbed another player
     /// </summary>
-    Grab = 104
-    /// ADT End
+    Grab = 105,
+
+    /// <summary>
+    /// A player in soft crit tried to catch their breath.
+    /// </summary>
+    CatchBreath = 106,
+    // ADT End
+
+    /// <summary>
+    /// Silicon law changes.
+    /// </summary>
+    SiliconLaw = 107,
+
+    // ADT-Tweak-Start
+    CanvasSessionStart = 1100,
+    CanvasJoin = 1101,
+    CanvasKick = 1102,
+    CanvasSubmit = 1103,
+    CanvasModeration = 1104,
+    CanvasDrawingBan = 1105,
+    CanvasReport = 1106,
+    CanvasWhitelist = 1107,
+    Economy = 1108,
+    // ADT-Tweak-End
 }

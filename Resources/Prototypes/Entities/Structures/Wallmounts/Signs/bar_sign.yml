@@ -1,6 +1,6 @@
-﻿- type: entity
+- type: entity
   id: BaseBarSign
-  parent: [ BaseWallmountGlass, BaseWallmountMetallic ]
+  parent: [ BaseWallmountGlass, BaseWallmountMachine ]
   name: bar sign
   abstract: true
   components:
@@ -9,7 +9,12 @@
   - type: Sprite
     sprite: Structures/Wallmounts/barsign.rsi
     state: empty
+  #ADT-Tweak Fix
+  - type: ApcPowerReceiver
+  - type: ExtensionCableReceiver
+  #ADT-Tweak End
   - type: BarSign
+    emped: EmpBarSign
   - type: AccessReader
     access: [["Bar"]]
   - type: ActivatableUIRequiresPower
@@ -45,6 +50,10 @@
   id: BarSign
   name: bar sign
   suffix: Random
+  components:
+  - type: Construction
+    graph: ADTBarSignGraph
+    node: barSign
 
 # Missing appearance components & various other sprite issues.
 #- type: entity
@@ -286,3 +295,12 @@
   components:
   - type: BarSign
     current: WhiskeyEchoes
+
+- type: entity
+  parent: BaseBarSign
+  id: BarSignEmped
+  name: glitchy bar sign 
+  description: You imagine a good smack might fix it.
+  components:
+  - type: BarSign
+    current: EmpBarSign

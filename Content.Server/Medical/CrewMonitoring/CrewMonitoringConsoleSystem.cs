@@ -1,34 +1,20 @@
 using System.Linq;
 using Content.Server.DeviceNetwork;
 using Content.Server.DeviceNetwork.Systems;
-using Content.Server.Popups;
-using Content.Server.PowerCell;
+using Content.Shared.PowerCell;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Events;
-using Content.Shared.Emag.Systems;
 using Content.Shared.Medical.CrewMonitoring;
 using Content.Shared.Medical.SuitSensor;
 using Content.Shared.Pinpointer;
 using Robust.Server.GameObjects;
-using Robust.Shared.Audio.Systems;
-// ADT-Tweak-Start
-using Robust.Shared.Prototypes;
-using Content.Shared.Roles;
-// ADT-Tweak-End
 
 namespace Content.Server.Medical.CrewMonitoring;
 
-public sealed class CrewMonitoringConsoleSystem : EntitySystem
+public sealed partial class CrewMonitoringConsoleSystem : EntitySystem
 {
-    [Dependency] private readonly PowerCellSystem _cell = default!;
-    [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
-
-
-    // ADT-Tweak-Start
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    // ADT-Tweak-End
+    [Dependency] private PowerCellSystem _cell = default!;
+    [Dependency] private UserInterfaceSystem _uiSystem = default!;
 
     public override void Initialize()
     {
@@ -36,7 +22,6 @@ public sealed class CrewMonitoringConsoleSystem : EntitySystem
         SubscribeLocalEvent<CrewMonitoringConsoleComponent, ComponentRemove>(OnRemove);
         SubscribeLocalEvent<CrewMonitoringConsoleComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
         SubscribeLocalEvent<CrewMonitoringConsoleComponent, BoundUIOpenedEvent>(OnUIOpened);
-        SubscribeLocalEvent<CrewMonitoringConsoleComponent, GotEmaggedEvent>(OnEmagged); // ADT-Tweak
     }
 
     private void OnRemove(EntityUid uid, CrewMonitoringConsoleComponent component, ComponentRemove args)
@@ -86,43 +71,6 @@ public sealed class CrewMonitoringConsoleSystem : EntitySystem
 
         // Update all sensors info
         var allSensors = component.ConnectedSensors.Values.ToList();
-
-        //ADT-Tweak-Start: Filtering by departments
-        if (component.Departments.Count > 0)
-        {
-            var allowedDepartmentNames = new List<string>();
-            foreach (var dept in component.Departments)
-            {
-                var deptId = dept.ToString();
-                if (_proto.TryIndex<DepartmentPrototype>(deptId, out var department))
-                {
-                    var localizedDepartmentName = Loc.GetString(department.Name);
-                    allowedDepartmentNames.Add(localizedDepartmentName);
-                }
-            }
-
-            if (allowedDepartmentNames.Count > 0)
-            {
-                allSensors = allSensors.Where(s => s.JobDepartments != null &&
-                    s.JobDepartments.Any(dept => allowedDepartmentNames.Contains(dept))).ToList();
-            }
-        }
-        // ADT-Tweak-End
-        _uiSystem.SetUiState(uid, CrewMonitoringUIKey.Key, new CrewMonitoringState(allSensors, component.IsEmagged)); // ADT-Tweak
+        _uiSystem.SetUiState(uid, CrewMonitoringUIKey.Key, new CrewMonitoringState(allSensors));
     }
-
-    // ADT-Tweak-Start
-    private void OnEmagged(EntityUid uid, CrewMonitoringConsoleComponent component, ref GotEmaggedEvent ev)
-    {
-        if (ev.Handled || component.IsEmagged)
-            return;
-
-        _audio.PlayPvs(component.SparkSound, uid);
-        _popup.PopupEntity(Loc.GetString("crew-monitoring-component-upgrade-emag"), uid);
-
-        component.IsEmagged = true;
-        UpdateUserInterface(uid, component);
-        ev.Handled = true;
-    }
-    // ADT-Tweak-End
 }

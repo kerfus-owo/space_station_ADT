@@ -2,100 +2,24 @@
   id: ADTChaplain
   icons:
   - sprite: /Textures/ADT/Interface/chaplain-alert.rsi
-    state: power0
-  - sprite: /Textures/ADT/Interface/chaplain-alert.rsi
-    state: power1
-  - sprite: /Textures/ADT/Interface/chaplain-alert.rsi
-    state: power2
-  - sprite: /Textures/ADT/Interface/chaplain-alert.rsi
-    state: power3
-  - sprite: /Textures/ADT/Interface/chaplain-alert.rsi
-    state: power4
-  - sprite: /Textures/ADT/Interface/chaplain-alert.rsi
-    state: power5
+    state: base
+  alertViewEntity: ADTAlertChaplainFaithSpriteView
   name: alerts-chaplain-name
   description: alerts-chaplain-desc
-  minSeverity: 0
-  maxSeverity: 5
 
-- type: alert
-  id: PhantomVessels
-  icons:
-  - sprite: /Textures/ADT/Interface/vessels-alert.rsi
-    state: fantom0
-  - sprite: /Textures/ADT/Interface/vessels-alert.rsi
-    state: fantom1
-  - sprite: /Textures/ADT/Interface/vessels-alert.rsi
-    state: fantom2
-  - sprite: /Textures/ADT/Interface/vessels-alert.rsi
-    state: fantom3
-  - sprite: /Textures/ADT/Interface/vessels-alert.rsi
-    state: fantom4
-  - sprite: /Textures/ADT/Interface/vessels-alert.rsi
-    state: fantom5
-  - sprite: /Textures/ADT/Interface/vessels-alert.rsi
-    state: fantom6
-  - sprite: /Textures/ADT/Interface/vessels-alert.rsi
-    state: fantom7
-  - sprite: /Textures/ADT/Interface/vessels-alert.rsi
-    state: fantom8
-  - sprite: /Textures/ADT/Interface/vessels-alert.rsi
-    state: fantom9
-  - sprite: /Textures/ADT/Interface/vessels-alert.rsi
-    state: fantom10
-  name: alerts-vessels-name
-  description: alerts-vessels-desc
-  minSeverity: 0
-  maxSeverity: 10
+- type: entity
+  id: ADTAlertChaplainFaithSpriteView
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: GenericCounterAlert
+    glyphWidth: 5
+  - type: Sprite
+    sprite: /Textures/ADT/Interface/chaplain-alert.rsi
+    layers:
+    - map: [ "enum.AlertVisualLayers.Base" ]
+    - map: [ "1" ]
+    - map: [ "10" ]
 
-- type: alert
-  id: PhantomEssense
-  icons:
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence1
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence2
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence3
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence4
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence5
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence6
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence7
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence8
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence9
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence10
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence11
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence12
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence13
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence14
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence15
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-essense.rsi
-    state: essence16
-  name: alerts-revenant-essence-name
-  description: alerts-revenant-essence-desc
-  minSeverity: 0
-  maxSeverity: 16
-
-- type: alert
-  id: PhantomStopHaunt
-  icons:
-  - sprite: /Textures/ADT/Interface/Alerts/phantom-haunted.rsi
-    state: icon
-  name: alerts-phantom-stop-haunt
-  description: alerts-phantom-stop-haunt-desc
-  clickEvent: !type:StopHauntAlertEvent
 
 - type: alert
   id: Crawling
@@ -104,6 +28,25 @@
     state: icon
   name: alerts-crawling-name
   description: alerts-crawling-desc
+
+- type: alert
+  id: ADTHumanSoftCrit
+  category: Health
+  clickEvent: !type:TryCatchBreathAlertEvent
+  icons:
+  - sprite: /Textures/Interface/Alerts/human_critical.rsi
+    state: critical
+  name: alerts-adt-soft-crit-name
+  description: alerts-adt-soft-crit-desc
+
+- type: alert
+  id: ADTHumanSoftCritNoBreath
+  category: Health
+  icons:
+  - sprite: /Textures/Interface/Alerts/human_critical.rsi
+    state: critical
+  name: alerts-adt-soft-crit-name
+  description: alerts-adt-soft-crit-no-breath-desc
 
 - type: alert
   id: ADTAlertPolymorph
@@ -130,30 +73,6 @@
   description: alerts-shadekin-power-desc
   minSeverity: 0
   maxSeverity: 4
-
-- type: alert
-  id: Chemicals
-  icons:
-  - sprite: /Textures/ADT/Changeling/Alerts/chemicals_counter.rsi
-    state: chemicals0
-  - sprite: /Textures/ADT/Changeling/Alerts/chemicals_counter.rsi
-    state: chemicals1
-  - sprite: /Textures/ADT/Changeling/Alerts/chemicals_counter.rsi
-    state: chemicals2
-  - sprite: /Textures/ADT/Changeling/Alerts/chemicals_counter.rsi
-    state: chemicals3
-  - sprite: /Textures/ADT/Changeling/Alerts/chemicals_counter.rsi
-    state: chemicals4
-  - sprite: /Textures/ADT/Changeling/Alerts/chemicals_counter.rsi
-    state: chemicals5
-  - sprite: /Textures/ADT/Changeling/Alerts/chemicals_counter.rsi
-    state: chemicals6
-  - sprite: /Textures/ADT/Changeling/Alerts/chemicals_counter.rsi
-    state: chemicals7
-  name: alerts-changeling-chemicals-name
-  description: alerts-changeling-chemicals-desc
-  minSeverity: 0
-  maxSeverity: 7
 
 - type: alert
   id: XenoQueenBloobCount
@@ -241,3 +160,126 @@
     state: take_entity
   name: alerts-pickup-name
   description: alerts-pickup-desc
+
+# ADT Heretic: алерт Покрова тени
+- type: alert
+  id: ShadowCloak
+  icons:
+  - sprite: /Textures/ADT/Heretic/Interface/Alerts/shdaow_cloak.rsi
+    state: curse
+  name: alerts-shadow-cloak-name
+  description: alerts-shadow-cloak-desc
+
+- type: alert
+  id: ADTColdDrask
+  category: Temperature
+  icons:
+  - sprite: /Textures/Interface/Alerts/temperature.rsi
+    state: cold1
+  - sprite: /Textures/Interface/Alerts/temperature.rsi
+    state: cold2
+  - sprite: /Textures/Interface/Alerts/temperature.rsi
+    state: cold3
+  maxSeverity: 3
+  name: alerts-cold-comfy-name
+  description: alerts-cold-comfy-desc
+
+- type: alert
+  id: ADTRegenerativeCore
+  icons:
+  - sprite: /Textures/ADT/Interface/Alerts/regenerative_core.rsi
+    state: icon
+  name: alerts-adt-regenerative-core-name
+  description: alerts-adt-regenerative-core-desc
+
+- type: alert
+  id: ADTFreakyLegs
+  icons:
+  - sprite: /Textures/ADT/Interface/Alerts/lavaland_food.rsi
+    state: freaky_legs
+  name: alerts-adt-freaky-legs-name
+  description: alerts-adt-freaky-legs-desc
+
+- type: alert
+  id: ADTTailODead
+  icons:
+  - sprite: /Textures/ADT/Interface/Alerts/lavaland_food.rsi
+    state: tail_o_dead
+  name: alerts-adt-tail-o-dead-name
+  description: alerts-adt-tail-o-dead-desc
+
+- type: alert
+  id: ADTBeerGrubStew
+  icons:
+  - sprite: /Textures/ADT/Interface/Alerts/lavaland_food.rsi
+    state: beer_grub_stew
+  name: alerts-adt-beer-grub-stew-name
+  description: alerts-adt-beer-grub-stew-desc
+
+- type: alert
+  id: ADTThickRedPaste
+  icons:
+  - sprite: /Textures/ADT/Interface/Alerts/lavaland_food.rsi
+    state: thick_red_paste
+  name: alerts-adt-thick-red-paste-name
+  description: alerts-adt-thick-red-paste-desc
+
+- type: alert
+  id: ADTXenoSticks
+  icons:
+  - sprite: /Textures/ADT/Interface/Alerts/lavaland_food.rsi
+    state: xeno_sticks
+  name: alerts-adt-xeno-sticks-name
+  description: alerts-adt-xeno-sticks-desc
+
+- type: alert
+  id: ADTAbuGhosh
+  icons:
+  - sprite: /Textures/ADT/Interface/Alerts/lavaland_food.rsi
+    state: abu_ghosh
+  name: alerts-adt-abu-ghosh-name
+  description: alerts-adt-abu-ghosh-desc
+
+# 0 - таймер до ломки, 1 - лёгкая ломка, 2 - средняя и тяжёлая.
+- type: alert
+  id: NicotineCraving
+  icons:
+  - sprite: /Textures/ADT/Interface/Alerts/nicotine_craving.rsi
+    state: lit-icon
+  - sprite: /Textures/ADT/Interface/Alerts/nicotine_craving.rsi
+    state: unlit-icon
+  - sprite: /Textures/ADT/Interface/Alerts/nicotine_craving.rsi
+    state: burnt-icon
+  name: alerts-nicotine-craving-name
+  description: alerts-nicotine-craving-desc
+  minSeverity: 0
+  maxSeverity: 2
+
+- type: alert
+  id: ADTKineticInterference
+  icons:
+  - sprite: /Textures/ADT/Interface/Alerts/kinetic_interference.rsi
+    state: icon
+  name: alerts-adt-kinetic-interference-name
+  description: alerts-adt-kinetic-interference-desc
+
+- type: alert
+  id: ADTWellFed
+  icons:
+  - sprite: /Textures/Interface/Alerts/hunger.rsi
+    state: overfed
+  name: alerts-adt-well-fed-name
+  description: alerts-adt-well-fed-desc
+
+- type: alert
+  id: ADTWellFedGreat
+  icons:
+  - sprite: /Textures/Interface/Alerts/hunger.rsi
+    state: overfed
+  name: alerts-adt-well-fed-great-name
+  description: alerts-adt-well-fed-great-desc
+
+- type: alert
+  parent: BorgBatteryNone
+  id: ADTSiliconBatteryNone
+  clientHandled: false

@@ -8,11 +8,14 @@ using Content.Server.Materials;
 using Content.Server.Popups;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Traits.Assorted;
+using Content.Shared.ADT.Cloning;
+using Content.Shared.ADT.Sleeping;
 using Content.Shared.Atmos;
 using Content.Shared.CCVar;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Cloning;
-using Content.Shared.Damage;
+using Content.Shared.Chat;
+using Content.Shared.Damage.Components;
 using Content.Shared.DeviceLinking.Events;
 using Content.Shared.Emag.Components;
 using Content.Shared.Emag.Systems;
@@ -21,6 +24,8 @@ using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.StatusEffectNew;
+using Content.Shared.Bed.Sleep;
 using Robust.Server.Containers;
 using Robust.Server.Player;
 using Robust.Shared.Audio.Systems;
@@ -29,35 +34,50 @@ using Robust.Shared.Containers;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Timing;
+using Content.Shared.Chemistry.Reagent;
+using Content.Shared.Damage.Systems;
 
 namespace Content.Server.Cloning;
 
-public sealed class CloningPodSystem : EntitySystem
+public sealed partial class CloningPodSystem : EntitySystem
 {
-    [Dependency] private readonly DeviceLinkSystem _signalSystem = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = null!;
-    [Dependency] private readonly EuiManager _euiManager = null!;
-    [Dependency] private readonly CloningConsoleSystem _cloningConsoleSystem = default!;
-    [Dependency] private readonly ContainerSystem _containerSystem = default!;
-    [Dependency] private readonly MobStateSystem _mobStateSystem = default!;
-    [Dependency] private readonly PowerReceiverSystem _powerReceiverSystem = default!;
-    [Dependency] private readonly IRobustRandom _robustRandom = default!;
-    [Dependency] private readonly AtmosphereSystem _atmosphereSystem = default!;
-    [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly PuddleSystem _puddleSystem = default!;
-    [Dependency] private readonly ChatSystem _chatSystem = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly IConfigurationManager _configManager = default!;
-    [Dependency] private readonly MaterialStorageSystem _material = default!;
-    [Dependency] private readonly PopupSystem _popupSystem = default!;
-    [Dependency] private readonly SharedMindSystem _mindSystem = default!;
-    [Dependency] private readonly CloningSystem _cloning = default!;
-    [Dependency] private readonly EmagSystem _emag = default!;
+    [Dependency] private DeviceLinkSystem _signalSystem = default!;
+    [Dependency] private IPlayerManager _playerManager = null!;
+    [Dependency] private EuiManager _euiManager = null!;
+    [Dependency] private CloningConsoleSystem _cloningConsoleSystem = default!;
+    [Dependency] private ContainerSystem _containerSystem = default!;
+    [Dependency] private MobStateSystem _mobStateSystem = default!;
+    [Dependency] private PowerReceiverSystem _powerReceiverSystem = default!;
+    [Dependency] private IRobustRandom _robustRandom = default!;
+    [Dependency] private AtmosphereSystem _atmosphereSystem = default!;
+    [Dependency] private SharedTransformSystem _transformSystem = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private PuddleSystem _puddleSystem = default!;
+    [Dependency] private ChatSystem _chatSystem = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IConfigurationManager _configManager = default!;
+    [Dependency] private MaterialStorageSystem _material = default!;
+    [Dependency] private PopupSystem _popupSystem = default!;
+    [Dependency] private SharedMindSystem _mindSystem = default!;
+    [Dependency] private CloningSystem _cloning = default!;
+    [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    // ADT-Tweak start
+    [Dependency] private SleepingSystem _sleepingSystem = default!;
+    [Dependency] private StatusEffectsSystem _statusEffectsSystem = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    // ADT-Tweak end
 
     public readonly Dictionary<MindComponent, EntityUid> ClonesWaitingForMind = new();
     public readonly ProtoId<CloningSettingsPrototype> SettingsId = "CloningPod";
     public const float EasyModeCloningCost = 0.7f;
+    private static readonly ProtoId<ReagentPrototype> BloodId = "Blood";
+
+    // ADT-Tweak start
+    private const float PostCloneSleepTimeMin = 25f;
+    private const float PostCloneSleepTimeMax = 50f;
+    // ADT-Tweak end
 
     public override void Initialize()
     {
@@ -147,7 +167,7 @@ public sealed class CloningPodSystem : EntitySystem
             return false;
         }
         // ADT-Clone
-        
+
         var mind = mindEnt.Comp;
         if (ClonesWaitingForMind.TryGetValue(mind, out var clone))
         {
@@ -189,10 +209,11 @@ public sealed class CloningPodSystem : EntitySystem
 
         // genetic damage checks
         if (TryComp<DamageableComponent>(bodyToClone, out var damageable) &&
-            damageable.Damage.DamageDict.TryGetValue("Cellular", out var cellularDmg))
+            _damageable.GetAllDamage((bodyToClone, damageable)).DamageDict.TryGetValue("Cellular", out var cellularDmg))
         {
             var chance = Math.Clamp((float)(cellularDmg / 100), 0, 1);
             chance *= failChanceModifier;
+            chance /= Math.Max(1f, clonePod.CloningSafety); // ADT-Tweak: сканмодуль снижает шанс неудачи
 
             if (cellularDmg > 0 && clonePod.ConnectedConsole != null)
                 _chatSystem.TrySendInGameICMessage(clonePod.ConnectedConsole.Value, Loc.GetString("cloning-console-cellular-warning", ("percent", Math.Round(100 - chance * 100))), InGameICChatType.Speak, false);
@@ -247,7 +268,7 @@ public sealed class CloningPodSystem : EntitySystem
             if (cloning.BodyContainer.ContainedEntity == null && !cloning.FailedClone)
                 continue;
 
-            cloning.CloningProgress += frameTime;
+            cloning.CloningProgress += frameTime * cloning.SpeedMultiplier; // ADT-Tweak: машинные части
             if (cloning.CloningProgress < cloning.CloningTime)
                 continue;
 
@@ -276,6 +297,18 @@ public sealed class CloningPodSystem : EntitySystem
         args.Handled = true;
     }
 
+    // ADT-Tweak start
+    private void ApplyPostCloneSleep(EntityUid clone)
+    {
+        if (!Exists(clone))
+            return;
+
+        var sleepDuration = TimeSpan.FromSeconds(_robustRandom.NextFloat(PostCloneSleepTimeMin, PostCloneSleepTimeMax));
+
+        _statusEffectsSystem.TryAddStatusEffectDuration(clone, SleepingSystem.StatusEffectForcedSleeping, sleepDuration);
+    }
+    // ADT-Tweak end
+
     public void Eject(EntityUid uid, CloningPodComponent? clonePod)
     {
         if (!Resolve(uid, ref clonePod))
@@ -290,6 +323,11 @@ public sealed class CloningPodSystem : EntitySystem
         clonePod.UsedBiomass = 0;
         UpdateStatus(uid, CloningPodStatus.Idle, clonePod);
         RemCompDeferred<ActiveCloningPodComponent>(uid);
+
+        // ADT-Tweak start
+        ApplyPostCloneSleep(entity);
+        EnsureComp<ADTCloneCellularDecayComponent>(entity);
+        // ADT-Tweak end
     }
 
     private void EndFailedCloning(EntityUid uid, CloningPodComponent clonePod)
@@ -313,7 +351,7 @@ public sealed class CloningPodSystem : EntitySystem
         while (i < 1)
         {
             tileMix?.AdjustMoles(Gas.Ammonia, 6f);
-            bloodSolution.AddReagent("Blood", 50);
+            bloodSolution.AddReagent(BloodId, 50);
             if (_robustRandom.Prob(0.2f))
                 i++;
         }

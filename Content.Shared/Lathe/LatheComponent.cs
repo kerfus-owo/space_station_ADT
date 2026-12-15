@@ -4,6 +4,7 @@ using Content.Shared.Research.Prototypes;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared.Lathe
 {
@@ -26,10 +27,14 @@ namespace Content.Shared.Lathe
         // Otherwise the material arbitrage test and/or LatheSystem.GetAllBaseRecipes needs to be updated
 
         /// <summary>
-        /// The lathe's construction queue
+        /// The lathe's construction queue.
         /// </summary>
+        /// <remarks>
+        /// This is a LinkedList to allow for constant time insertion/deletion (vs a List), and more efficient
+        /// moves (vs a Queue).
+        /// </remarks>
         [DataField]
-        public Queue<ProtoId<LatheRecipePrototype>> Queue = new();
+        public LinkedList<LatheRecipeBatch> Queue = new();
 
         /// <summary>
         /// The sound that plays when the lathe is producing an item, if any
@@ -39,6 +44,11 @@ namespace Content.Shared.Lathe
 
         [DataField]
         public string? ReagentOutputSlotId;
+
+        // ADT-Tweak-Start
+        [DataField, AutoNetworkedField]
+        public string? ReagentCostSlotId;
+        // ADT-Tweak-End
 
         /// <summary>
         /// The default amount that's displayed in the UI for selecting the print amount.
@@ -79,6 +89,23 @@ namespace Content.Shared.Lathe
         [DataField, ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
         public float MaterialUseMultiplier = 1;
         #endregion
+
+        // ADT-Tweak-Start: machine parts with tiers
+        [DataField, AutoNetworkedField]
+        public float FinalTimeMultiplier = 1;
+
+        [DataField, AutoNetworkedField]
+        public float FinalMaterialMultiplier = 1;
+
+        [DataField]
+        public float MachinePartEfficiencyExponent = 0.8f;
+
+        [DataField]
+        public float MinMachinePartEfficiency = 0.1f;
+
+        [DataField]
+        public bool SuppressMachinePartUpgrades = false;
+        // ADT-Tweak-End
     }
 
     public sealed class LatheGetRecipesEvent : EntityEventArgs
@@ -96,6 +123,34 @@ namespace Content.Shared.Lathe
             GetUnavailable = forced;
         }
     }
+
+    [Serializable]
+    public sealed partial class LatheRecipeBatch
+    {
+        public ProtoId<LatheRecipePrototype> Recipe;
+        public int ItemsPrinted;
+        public int ItemsRequested;
+
+        public LatheRecipeBatch(ProtoId<LatheRecipePrototype> recipe, int itemsPrinted, int itemsRequested)
+        {
+            Recipe = recipe;
+            ItemsPrinted = itemsPrinted;
+            ItemsRequested = itemsRequested;
+        }
+    }
+
+    //Corvax
+    [Serializable]
+    public sealed partial class LatheGetResultEvent : EntityEventArgs
+    {
+        public readonly EntityUid ResultItem;
+
+        public LatheGetResultEvent(EntityUid result)
+        {
+            ResultItem = result;
+        }
+    }
+    //Corvax
 
     /// <summary>
     /// Event raised on a lathe when it starts producing a recipe.

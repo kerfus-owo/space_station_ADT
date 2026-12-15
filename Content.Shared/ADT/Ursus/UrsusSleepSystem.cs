@@ -7,21 +7,28 @@ using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.Nutrition.Prototypes;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.ADT.Ursus;
 
 public sealed class UrsusSleepSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly DamageableSystem _damage = default!;
-    [Dependency] private readonly SleepingSystem _sleepingSystem = default!;
-    [Dependency] private readonly HungerSystem _hunger = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private SleepingSystem _sleepingSystem = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SatiationSystem _satiation = default!;
+
+    private static readonly SatiationValue OkayThreshold = "Okay";
+
+    private static readonly EntProtoId UrsusSleepActionId = "ActionUrsusSleep";
 
     public override void Initialize()
     {
@@ -41,7 +48,7 @@ public sealed class UrsusSleepSystem : EntitySystem
     private void OnMapInit(Entity<UrsusSleepComponent> ent, ref MapInitEvent args)
     {
         if (_net.IsServer)
-            _actions.AddAction(ent.Owner, ref ent.Comp.Action, "ActionUrsusSleep");
+            _actions.AddAction(ent.Owner, ref ent.Comp.Action, UrsusSleepActionId);
     }
 
     private void OnAction(Entity<UrsusSleepComponent> ent, ref UrsusSleepEvent args)
@@ -49,7 +56,7 @@ public sealed class UrsusSleepSystem : EntitySystem
         if (HasComp<SleepingComponent>(ent.Owner))
             return;
 
-        if (TryComp<HungerComponent>(ent.Owner, out var hunger) && hunger.CurrentThreshold is not (HungerThreshold.Overfed or HungerThreshold.Okay))
+        if (TryComp<SatiationComponent>(ent.Owner, out var satiation) && _satiation.IsValueInRange((ent.Owner, satiation), SatiationSystem.Hunger, below: OkayThreshold))
         {
             _popup.PopupPredicted(Loc.GetString("ursus-sleep-hungry"), null, ent.Owner, ent.Owner);
             return;

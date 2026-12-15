@@ -1,8 +1,8 @@
-# Hacky for the stress test so don't even consider adding to this
+﻿# Hacky for the stress test so don't even consider adding to this
 - type: entity
   name: burrower
   id: ADTMobXenoNoGhost
-  parent: SimpleSpaceMobBase
+  parent: [ SimpleSpaceMobBase, BaseSlicingRefinable ]
   description: They mostly come at night. Mostly.
   suffix: NoGhost
   components:
@@ -66,10 +66,12 @@
     speedModifierThresholds:
       25: 0.5
   - type: Stamina
-    critThreshold: 200
+    baseCritThreshold: 200
   - type: Bloodstream
-    bloodReagent: FluorosulfuricAcid
-    bloodMaxVolume: 650
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: FluorosulfuricAcid
+        Quantity: 650
   - type: MeleeWeapon
     altDisarm: false
     angle: 0
@@ -87,6 +89,7 @@
   #  damage: 10
   - type: Damageable
     damageModifierSet: ADTXenoDamageSet
+  - type: Injurable
   - type: Fauna
   # End ADT
   - type: DamageStateVisuals
@@ -98,17 +101,17 @@
       Dead:
         Base: dead
   - type: Puller
-  - type: Butcherable
-    butcheringType: knife # ADT-Tweak butcheringType: Spike
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: FoodMeatXeno
       amount: 2 # ADT-Tweak 5 -> 2
   - type: TypingIndicator
     proto: alien
   - type: Temperature
+    temperature: 310.15
+  - type: TemperatureDamage
     heatDamageThreshold: 360
     coldDamageThreshold: -150
-    currentTemperature: 310.15
   - type: Tag
     tags:
       - CannotSuicide
@@ -144,17 +147,17 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      350: Dead # ADT Tweak
+      120: Dead # ADT Tweak
   - type: Stamina
-    critThreshold: 300
+    baseCritThreshold: 300
   - type: SlowOnDamage
     speedModifierThresholds:
       50: 0.7
   #ADT Start: Xeno baff
   - type: MeleeWeapon
     damage:
-      groups:
-        Brute: 27
+      types:
+        Blunt: 21
   #- type: StaminaDamageOnHit
   #  damage: 12
   # ADT End
@@ -196,7 +199,7 @@
   - type: MeleeWeapon
     damage:
   # ADT-Tweak start
-      types:  
+      types:
         Blunt: 15
   # ADT-Tweak end
   # Start ADT: Xeno Buff
@@ -239,15 +242,15 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      1000: Dead # ADT Tweak
+      250: Dead # ADT Tweak
   - type: SlowOnDamage
     speedModifierThresholds:
       150: 0.7
   - type: MovementSpeedModifier
   - type: MeleeWeapon
     damage:
-     groups:
-       Brute: 42 # ADT Tweak
+     types:
+       Blunt: 32 # ADT Tweak
   # Start ADT: Xeno Buff
   # - type: StaminaDamageOnHit
   #  damage: 35
@@ -286,7 +289,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      750: Dead # ADT Tweak
+      150: Dead # ADT Tweak
 # ADT-tweak start
   - type: Destructible
     thresholds:
@@ -303,7 +306,7 @@
     damage:
     # ADT-tweak start
      types:
-       Slash: 27
+       Slash: 17
        Blunt: 10
     # ADT-tweak end
   - type: SlowOnDamage
@@ -385,8 +388,11 @@
     sprite: Mobs/Aliens/Xenos/rouny.rsi
     offset: 0,0.6
   - type: Butcherable
-    butcheringType: Spike
     spawned:
+    - id: FoodMeatRouny
+      amount: 3
+  - type: ToolRefinable
+    refineResult:
     - id: FoodMeatRouny
       amount: 3
   # ADT-CollectiveMind-Tweak-Start

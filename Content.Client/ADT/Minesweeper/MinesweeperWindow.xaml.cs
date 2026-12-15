@@ -15,7 +15,7 @@ namespace Content.Client.ADT.Minesweeper;
 [GenerateTypedNameReferences]
 public sealed partial class MinesweeperWindow : FancyWindow
 {
-    [Dependency] private readonly IEntityManager _entManager = default!;
+    [Dependency] private IEntityManager _entManager = default!;
     private AudioSystem _audioSystem;
 
     // --- Константы / readonly ---
@@ -173,7 +173,7 @@ public sealed partial class MinesweeperWindow : FancyWindow
                 {
                     MinSize = new Vector2(32, 32),
                     MaxSize = new Vector2(32, 32),
-                    StyleClasses = { StyleBase.ButtonSquare },
+                    StyleClasses = { StyleNano.ButtonSquare },
                     Text = string.Empty,
                     Disabled = false,
                     Modulate = Color.White

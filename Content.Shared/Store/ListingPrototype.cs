@@ -30,6 +30,7 @@ public partial class ListingData : IEquatable<ListingData>
         other.Icon,
         other.Priority,
         other.ProductEntity,
+        other.ProductComponents,
         other.ProductAction,
         other.ProductUpgradeId,
         other.ProductActionEntity,
@@ -42,7 +43,8 @@ public partial class ListingData : IEquatable<ListingData>
         other.RestockTime,
         other.DiscountDownTo,
         other.DisableRefund,
-        other.ProductHereticKnowledge ///goob edit
+        other.ProductHereticKnowledge,
+        other.ApplyToMob
     )
     {
 
@@ -56,6 +58,7 @@ public partial class ListingData : IEquatable<ListingData>
         SpriteSpecifier? icon,
         int priority,
         EntProtoId? productEntity,
+        EntProtoId? productComponents,
         EntProtoId? productAction,
         ProtoId<ListingPrototype>? productUpgradeId,
         EntityUid? productActionEntity,
@@ -68,7 +71,8 @@ public partial class ListingData : IEquatable<ListingData>
         TimeSpan restockTime,
         Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> dataDiscountDownTo,
         bool disableRefund,
-        ProtoId<HereticKnowledgePrototype>? productHereticKnowledge ///goob edit
+        ProtoId<HereticKnowledgePrototype>? productHereticKnowledge,
+        bool applyToMob
     )
     {
         Name = name;
@@ -78,6 +82,7 @@ public partial class ListingData : IEquatable<ListingData>
         Icon = icon;
         Priority = priority;
         ProductEntity = productEntity;
+        ProductComponents = productComponents;
         ProductAction = productAction;
         ProductUpgradeId = productUpgradeId;
         ProductActionEntity = productActionEntity;
@@ -91,6 +96,7 @@ public partial class ListingData : IEquatable<ListingData>
         RestockTime = restockTime;
         DiscountDownTo = new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>(dataDiscountDownTo);
         DisableRefund = disableRefund;
+        ApplyToMob = applyToMob;
     }
 
     [ViewVariables]
@@ -156,6 +162,15 @@ public partial class ListingData : IEquatable<ListingData>
     public int Priority;
 
     /// <summary>
+    /// A dummy entity containing the components to be added to the buyer if the listing is bought.
+    /// </summary>
+    /// <remarks>
+    /// We use an EntProtoId rather than a ComponentRegistry to keep ListingData equatable.
+    /// </remarks>
+    [DataField]
+    public EntProtoId? ProductComponents;
+
+    /// <summary>
     /// The entity that is given when the listing is purchased.
     /// </summary>
     [DataField]
@@ -190,8 +205,8 @@ public partial class ListingData : IEquatable<ListingData>
     [DataField]
     public object? ProductEvent;
 
-    [DataField("raiseOnBuyer")]
-    public bool RaiseProductEventOnUser = false;    // adt типо
+    [DataField]
+    public bool RaiseProductEventOnUser;
 
     /// <summary>
     /// used internally for tracking how many times an item was purchased.
@@ -217,6 +232,12 @@ public partial class ListingData : IEquatable<ListingData>
     [DataField]
     public bool DisableRefund = false;
 
+    /// <summary>
+    /// Whether or not to apply the store listing to the player mob rather than the player mind.
+    /// </summary>
+    [DataField]
+    public bool ApplyToMob = false;
+
     public bool Equals(ListingData? listing)
     {
         if (listing == null)
@@ -227,9 +248,12 @@ public partial class ListingData : IEquatable<ListingData>
             Name != listing.Name ||
             Description != listing.Description ||
             ProductEntity != listing.ProductEntity ||
+            ProductComponents != listing.ProductComponents ||
             ProductAction != listing.ProductAction ||
             ProductEvent?.GetType() != listing.ProductEvent?.GetType() ||
-            RestockTime != listing.RestockTime)
+            RestockTime != listing.RestockTime ||
+            DisableRefund != listing.DisableRefund ||
+            ApplyToMob != listing.ApplyToMob)
             return false;
 
         if (Icon != null && !Icon.Equals(listing.Icon))
@@ -289,6 +313,12 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
     [DataField]
     public Dictionary<string, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>> CostModifiersBySourceId = new();
 
+    /// <summary>
+    /// If true, then this entry was locked.
+    /// </summary>
+    [DataField]
+    public bool Locked = false;
+
     /// <inheritdoc />
     public ListingDataWithCostModifiers(ListingData listingData)
         : base(
@@ -299,6 +329,7 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
             listingData.Icon,
             listingData.Priority,
             listingData.ProductEntity,
+            listingData.ProductComponents,
             listingData.ProductAction,
             listingData.ProductUpgradeId,
             listingData.ProductActionEntity,
@@ -311,7 +342,8 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
             listingData.RestockTime,
             listingData.DiscountDownTo,
             listingData.DisableRefund,
-            listingData.ProductHereticKnowledge  //goob edit
+            listingData.ProductHereticKnowledge,
+            listingData.ApplyToMob
         )
     {
     }
@@ -335,11 +367,10 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
     /// <param name="modifiers">Values for cost modification.</param>
     public void AddCostModifier(string modifierSourceId, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> modifiers)
     {
-        CostModifiersBySourceId.Add(modifierSourceId, modifiers);
+        CostModifiersBySourceId.TryAdd(modifierSourceId, modifiers);
+
         if (_costModified != null)
-        {
             _costModified = ApplyAllModifiers();
-        }
     }
 
     /// <summary> Remove cost modifier with passed sourceId. </summary>

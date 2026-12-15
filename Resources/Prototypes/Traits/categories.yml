@@ -1,13 +1,14 @@
-- type: traitCategory
-  id: Disabilities
-  name: trait-category-disabilities
+# ADT-Tweak: disabled, see Resources/Prototypes/ADT/Traits
 
-- type: traitCategory
-  id: SpeechTraits
-  name: trait-category-speech
-  maxTraitPoints: 2
-
-- type: traitCategory
-  id: Quirks
-  name: trait-category-quirks
-  maxTraitPoints: 0 # ADT quirks
+# - type: traitCategory
+#   id: Disabilities
+#   name: trait-category-disabilities
+#
+# - type: traitCategory
+#   id: SpeechTraits
+#   name: trait-category-speech
+#   maxTraitPoints: 2
+#
+# - type: traitCategory
+#   id: Quirks
+#   name: trait-category-quirks

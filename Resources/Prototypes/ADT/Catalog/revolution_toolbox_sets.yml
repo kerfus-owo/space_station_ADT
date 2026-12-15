@@ -7,16 +7,21 @@
     state: icon-open
   content:
   - ADTEmagHandMade
-  - WeaponPistolMk58
+  - SyndicateJawsOfLife
+  - C4
+  - C4
+  - C4
   - ToolboxSyndicateFilled
-  - ToolboxSyndicateFilled
-  - ClothingBeltUtilityEngineering
-  - ClothingBeltUtilityEngineering
+  - ClothingHandsGlovesColorYellow
+  - ClothingHandsGlovesColorYellow
   - ClothingBeltUtilityEngineering
   - ClothingBeltUtilityEngineering
   - ClothingHeadHatWelding
   - ClothingHeadHatWelding
-  - ClothingHeadHatWelding
+  - FireAxe
+  - FireAxe
+  - Sledgehammer
+  - Sledgehammer
 
 - type: thiefBackpackSet
   id: ADTSubversion
@@ -27,12 +32,8 @@
     state: no-trigger
   content:
   - ADTRevBlueprint
-  - ADTChemMasterFlatpack
   - ADTEnergyChemDispenserFlatpack
   - ADTJugCharcoal
-  - ADTJugCharcoal
-  - ADTJugCharcoal
-  - RemoteSignallerAdvanced
 
 - type: thiefBackpackSet
   id: ADTTechnolover
@@ -45,6 +46,7 @@
   - ADTPassagerRDIDCard
   - ADTCustomLawCircuitBoard
   - HandheldCrewMonitor
+  - Multitool
 
 - type: thiefBackpackSet
   id: ADTGunsmith
@@ -54,41 +56,23 @@
     sprite: /Textures/Objects/Weapons/Guns/Shotguns/hm_pistol.rsi
     state: bolt-open
   content:
+  - WeaponRifleAk
+  - WeaponRifleAk
+  - MagazineLightRifle
+  - MagazineLightRifle
+  - MagazineLightRifle
+  - MagazineLightRifle
+  - WeaponShotgunKammerer
   - WeaponShotgunSawn
   - WeaponShotgunSawn
   - BoxLethalshot
-  - WeaponRevolverInspector
-  - WeaponRevolverInspector
-  - WeaponRevolverPirate
-  - WeaponRifleAk
-  - ADTAttachmentSuppressor
-  - ADTAttachmentSuppressor
-  - ADTAttachmentSuppressor
-  - ADTAttachmentSuppressor
-  - ADTAttachmentLaserSight
-  - ADTAttachmentLaserSight
-  - Chainsaw
-  - Cutlass
-  - FireAxe
-  - FireAxe
-  - Sledgehammer
-  - Sledgehammer
-
-- type: thiefBackpackSet
-  id: ADTPrinting
-  name: revolution-toolbox-category-printing-name
-  description: revolution-toolbox-category-printing-description
-  sprite:
-    sprite: /Textures/Objects/Misc/module.rsi
-    state: generic
-  content:
-  - AutolatheMachineCircuitboard
-  - ProtolatheMachineCircuitboard
-  # - ExosuitFabricatorMachineCircuitboard
-  - AmmoTechFabCircuitboard
-  # - SecurityTechFabCircuitboard
-  - MedicalTechFabCircuitboard
-  - ADTTonfaBlueprint
+  - BoxLethalshot
+  - WeaponPistolMk58
+  - WeaponPistolMk58
+  - MagazinePistol
+  - MagazinePistol
+  - MagazinePistol
+  - MagazinePistol
 
 - type: thiefBackpackSet
   id: ADTCluwneRev
@@ -106,9 +90,16 @@
   - FoodPieBananaCream
   - FoodPieBananaCream
   - FoodPieBananaCream
-  - SoapOmega
-  - SoapOmega
-  - SoapOmega
+  - PipeBomb
+  - PipeBomb
+  - PipeBomb
+  - PipeBomb
+  - PipeBomb
+  - PipeBomb
+  - SoapSyndie
+  - SoapSyndie
+  - SoapSyndie
+  - SoapSyndie
   - ClothingBackpackDuffelSyndicateCostumeClown
   - ClothingBackpackDuffelSyndicateCostumeClown
   - ClothingBackpackDuffelSyndicateCostumeClown
@@ -117,11 +108,6 @@
   - ClothingShoesGaloshes
   - ClothingShoesGaloshes
   - ClothingShoesGaloshes
-  - ClothingShoesGaloshes
-  - ClothingShoesGaloshes
-  - ClothingShoesGaloshes
-  - ClothingMaskClownSecurity
-  - ClothingMaskClownSecurity
   - ClothingMaskClownSecurity
   - ClothingMaskClownSecurity
   - ClothingMaskClownSecurity
@@ -135,30 +121,35 @@
     sprite: /Textures/Objects/Weapons/Melee/stunbaton.rsi
     state: stunbaton_off
   content:
+  - ClothingOuterArmorBulletproof
+  - ClothingOuterArmorBulletproof
+  - ClothingOuterArmorReflective
+  - ClothingOuterArmorReflective
   - ADTClothingOuterArmorVestHidden
   - ADTClothingOuterArmorVestHidden
-  - ADTClothingOuterArmorVestHidden
-  - ADTClothingOuterArmorVestHidden
-  - ADTClothingOuterArmorVestHidden
-  - ADTClothingOuterArmorVestHidden
-  - ClothingOuterArmorBasic
-  - ClothingOuterArmorBasic
-  - ClothingOuterArmorBasic
+  - ClothingHeadHelmetBasic
+  - ClothingHeadHelmetBasic
+  - ClothingHeadHelmetBasic
+  - ClothingHeadHelmetBasic
+  - ClothingMaskGas
+  - ClothingMaskGas
+  - ClothingMaskGas
+  - ClothingMaskGas
+  - ClothingEyesGlassesSunglasses
+  - ClothingEyesGlassesSunglasses
+  - ClothingEyesGlassesSunglasses
+  - ClothingEyesGlassesSunglasses
+  - ClothingHandsGlovesCombat
+  - ClothingHandsGlovesCombat
+  - ADTStimulantBox
+  - ADTStimulantBox
+  - Stunbaton
+  - Stunbaton
+  - Bola
+  - Bola
+  - Bola
+  - Bola
   - BoxZiptie
-  - Bola
-  - Bola
-  - Bola
-  - Bola
-  - Bola
-  - Bola
-  - Stunbaton
-  - Stunbaton
-  - Stunbaton
-  - ADTBookPTCR
-  - ADTBookPTCR
-  - ADTBookPTCR
-  - ADTStimulantBox
-  - ADTStimulantBox
 
 - type: thiefBackpackSet
   id: ADTMedRev
@@ -172,6 +163,7 @@
   - MedkitCombatFilled
   - MedkitCombatFilled
   - MedkitAdvancedFilled
+  - MedkitAdvancedFilled
   - DefibrillatorCompact
   - DefibrillatorCompact
   - DefibrillatorCompact
@@ -180,3 +172,27 @@
   - ADTStasisBedFlatpack
   - RollerBedSpawnFolded
   - RollerBedSpawnFolded
+  - ADTChemMasterFlatpack
+  - ADTEnergyChemDispenserFlatpack
+
+- type: thiefBackpackSet
+  id: ADTFakeMindShieldRev
+  name: revolution-toolbox-category-fake-mindshieldrev-name
+  description: revolution-toolbox-category-fake-mindshieldrev-description
+  sprite:
+    sprite: /Textures/Interface/Actions/actions_fakemindshield.rsi
+    state: icon-on
+  content:
+  - ADTBoxImplanters
+  - ADTBoxFakeMindShield
+  - RadioJammer
+  - RadioJammer
+  - RadioJammer
+  - PowerCellHyper
+  - PowerCellHyper
+  - PowerCellHyper
+  - AutolatheMachineCircuitboard
+  - ProtolatheMachineCircuitboard
+  - AmmoTechFabCircuitboard
+  - MedicalTechFabCircuitboard
+  - ADTTonfaBlueprint

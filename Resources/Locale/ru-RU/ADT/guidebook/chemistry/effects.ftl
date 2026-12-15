@@ -1,10 +1,54 @@
 reagent-effect-guidebook-embalm =
     { $chance ->
         [1] Предотвращает
-        *[other] предотвращают
+       *[other] предотвращают
     } гниение трупов
 reagent-effect-guidebook-teleport =
     { $chance ->
         [1] Вызвать
-        *[other] вызвать
+       *[other] вызвать
     } неконтролируемое перемещение
+reagent-effect-guidebook-purge-allergies =
+    { $chance ->
+        [1] Лечит
+       *[other] лечит
+    } аллергию
+reagent-effect-guidebook-adjust-allergic-stack =
+    { $chance ->
+        [1]
+            { $positive ->
+                [true] Ослабляет
+               *[false] Ухудшает
+            }
+       *[other]
+            { $positive ->
+                [true] ослабляет
+               *[false] ухудшает
+            }
+    } симптомы аллергии на { $positive ->
+        [true] [color=green]{ $amount }[/color]
+       *[false] [color=red]{ $amount }[/color]
+    } ед.
+reagent-effect-guidebook-cure-clone-cellular-decay =
+    { $chance ->
+        [1] Останавливает
+       *[other] останавливают
+    } клеточный распад клонированного тела
+reagent-effect-guidebook-murder-solution-burst =
+    { $chance ->
+        [1] Наносит
+       *[other] наносят
+    } разово { $amount } ед. радиационного урона, не чаще раза в { $cooldown } с
+reagent-effect-guidebook-adt-cure-diseases =
+    { $chance ->
+        [1] Излечивает
+       *[other] излечивают
+    } { $viruses ->
+        [true] все вирусы
+       *[false] все болезни
+    }
+reagent-effect-guidebook-vampire-garlic =
+    { $chance ->
+        [1] Ослабляет
+       *[other] ослабляют
+    } вампиров-неклассиков: роняет с ног и вызывает дрожь

@@ -1,6 +1,6 @@
 - type: entity
   name: Largo
-  parent: SimpleMobBase
+  parent: [ SimpleMobBase, BaseSlicingRefinable ]
   id: MobGorillaLargo #ADT Tweak desc and name
   description: Cargo's pet, participated in the first revolution. He seems to have an 'I love Mom' tattoo.
   components:
@@ -28,14 +28,17 @@
           Base: crawling
         Dead:
           Base: dead
-    - type: Butcherable
-      spawned:
+    - type: ToolRefinable
+      refineResult:
         - id: FoodMeat
           amount: 4
         - id: ClothingHeadHatCargosoft
           amount: 1
     - type: Bloodstream
-      bloodMaxVolume: 300
+      bloodReferenceSolution:
+        reagents:
+        - ReagentId: Blood
+          Quantity: 300
     - type: Puller
       needsHands: false
     - type: InteractionPopup

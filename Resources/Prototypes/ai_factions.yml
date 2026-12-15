@@ -12,6 +12,8 @@
   - AllHostile
   - Wizard
   - SimpleHostile # ADT-tweak
+  - Xenoborg
+  - ADTAshWalker # ADT-Tweak
 
 - type: npcFaction
   id: NanoTrasen
@@ -21,7 +23,6 @@
   - Xeno
   - Zombie
   - Revolutionary
-  - DroneAntag # ADT-tweak
   - Dragon
   - AllHostile
   - Wizard
@@ -40,13 +41,14 @@
 
 - type: npcFaction
   id: PetsNT
+  friendly:
+  - NanoTrasen
   hostile:
   - Mouse
   - SimpleHostile
   - Zombie
   - Xeno
   - AllHostile
-  - Wizard
   - Dragon
 
 - type: npcFaction
@@ -66,6 +68,7 @@
   - Xeno
   - Xenoborg
   - ADTSpaceMobs # ADT-tweak
+  - ADTAshWalker # ADT-tweak
 
 - type: npcFaction
   id: SimpleNeutral
@@ -79,7 +82,6 @@
   - PetsNT
   - Zombie
   - Heretic # goob edit - heretics
-  - DroneAntag # ADT-tweak
   - Ursus # ADT-tweak
   - Dragon
   - AllHostile
@@ -103,6 +105,7 @@
   - Wizard
   - Dragon
   - Xenoborg
+  - ADTAshWalker # ADT-Tweak
 
 - type: npcFaction
   id: Zombie
@@ -120,6 +123,7 @@
   - Heretic # goob edit - heretics
   - Dragon
   - Xenoborg
+  - ADTAshWalker # ADT-Tweak
 
 - type: npcFaction
   id: Revolutionary
@@ -149,8 +153,8 @@
   - Revolutionary
   - Heretic # ADT-tweak
   - Ursus # ADT-tweak
-  - DroneAntag # ADT-tweak
   - ADTSpaceMobs # ADT-tweak
+  - ADTAshWalker # ADT-tweak
   - Wizard
   - Xenoborg
 
@@ -180,9 +184,13 @@
   - Zombie
   - Revolutionary
   - Wizard
+  - ADTAshWalker # ADT-Tweak
+  - ADTSovietBunker # ADT-Tweak
+  - ADTSmugglers # ADT-Tweak
+  - ADTMarauders # ADT-Tweak
 
   - Xeno # rivalry
 
   # cause they are hostile to them
-  - SimpleHostile 
+  - SimpleHostile
   - AllHostile

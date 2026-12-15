@@ -3,6 +3,8 @@ materials-glass = стекло
 materials-reinforced-glass = бронестекло
 materials-plasma-glass = плазменное стекло
 materials-reinforced-plasma-glass = плазменное бронестекло
+materials-uranium-glass = урановое стекло
+materials-reinforced-uranium-glass = урановое бронестекло
 # Metals
 materials-steel = сталь
 materials-gold = золото
@@ -36,3 +38,4 @@ materials-raw-uranium = руда урана
 materials-raw-bananium = руда бананиума
 materials-raw-salt = каменная соль
 materials-raw-diamond = необработанные алмазы
+materials-xenoborg-crystal = кристалл ксеноборгов

@@ -10,27 +10,26 @@
   - type: Sprite
     sprite: Objects/Misc/module.rsi
     state: generic
-  - type: StaticPrice
-    price: 100
   - type: PhysicalComposition
     materialComposition:
       Glass: 200
     chemicalComposition:
       Silicon: 20
+  - type: Circuitboard
   - type: Electronics # ADT tweak
   # ADT Start
-  - type: Food
+  - type: Edible
     requiresSpecialDigestion: true
   - type: FlavorProfile
     flavors:
     - cold
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 5
-        reagents:
-        - ReagentId: Silicon
-          Quantity: 5
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 5
+      reagents:
+      - ReagentId: Silicon
+        Quantity: 5
   - type: Tag
     tags:
     - VoxFood

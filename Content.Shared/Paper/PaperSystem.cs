@@ -7,6 +7,8 @@ using Content.Shared.Interaction;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Popups;
 using Content.Shared.Tag;
+using Content.Shared.Verbs; // ADT-Tweak: Pen signing
+using Content.Shared.ADT.Chalkboard; // ADT-Tweak: Chalkboard
 using Robust.Shared.Player;
 using Robust.Shared.Audio.Systems;
 using static Content.Shared.Paper.PaperComponent;
@@ -15,23 +17,24 @@ using Robust.Shared.Random;
 
 namespace Content.Shared.Paper;
 
-public sealed class PaperSystem : EntitySystem
+public sealed partial class PaperSystem : EntitySystem
 {
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly IPrototypeManager _protoMan = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
-    [Dependency] private readonly TagSystem _tagSystem = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _uiSystem = default!;
-    [Dependency] private readonly MetaDataSystem _metaSystem = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedPopupSystem _popupSystem = default!;
+    [Dependency] private TagSystem _tagSystem = default!;
+    [Dependency] private SharedUserInterfaceSystem _uiSystem = default!;
+    [Dependency] private MetaDataSystem _metaSystem = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+
+    [Dependency] private EntityQuery<PaperComponent> _paperQuery = default!;
 
     private static readonly ProtoId<TagPrototype> WriteIgnoreStampsTag = "WriteIgnoreStamps";
     private static readonly ProtoId<TagPrototype> WriteTag = "Write";
+    private static readonly ProtoId<TagPrototype> CrayonTag = "Crayon"; // ADT-Tweak: Chalkboard
 
-    private EntityQuery<PaperComponent> _paperQuery;
 
     public override void Initialize()
     {
@@ -47,8 +50,7 @@ public sealed class PaperSystem : EntitySystem
         SubscribeLocalEvent<RandomPaperContentComponent, MapInitEvent>(OnRandomPaperContentMapInit);
 
         SubscribeLocalEvent<ActivateOnPaperOpenedComponent, PaperWriteEvent>(OnPaperWrite);
-
-        _paperQuery = GetEntityQuery<PaperComponent>();
+        SubscribeLocalEvent<PaperComponent, GetVerbsEvent<AlternativeVerb>>(AddSignVerb); // ADT-Tweak: Signing alt verb event listener.
     }
 
     private void OnMapInit(Entity<PaperComponent> entity, ref MapInitEvent args)
@@ -99,14 +101,37 @@ public sealed class PaperSystem : EntitySystem
 
             if (entity.Comp.StampedBy.Count > 0)
             {
-                var commaSeparated =
-                    string.Join(", ", entity.Comp.StampedBy.Select(s => Loc.GetString(s.StampedName)));
-                args.PushMarkup(
-                    Loc.GetString(
-                        "paper-component-examine-detail-stamped-by",
-                        ("paper", entity),
-                        ("stamps", commaSeparated))
-                );
+                // ADT-Tweak: Start
+                // Separate into stamps and signatures.
+                var stamps = entity.Comp.StampedBy.FindAll(s => s.Type == StampType.RubberStamp);
+                var signatures = entity.Comp.StampedBy.FindAll(s => s.Type == StampType.Signature);
+
+                // If we have stamps, render them.
+                if (stamps.Count > 0)
+                {
+                    var joined = string.Join(", ", stamps.Select(s => Loc.GetString(s.StampedName)));
+                    args.PushMarkup(
+                        Loc.GetString(
+                            "paper-component-examine-detail-stamped-by",
+                            ("paper", entity),
+                            ("stamps", joined)
+                        )
+                    );
+                }
+
+                // Ditto for signatures.
+                if (signatures.Count > 0)
+                {
+                    var joined = string.Join(", ", signatures.Select(s => s.StampedName));
+                    args.PushMarkup(
+                        Loc.GetString(
+                            "paper-component-examine-detail-signed-by",
+                            ("paper", entity),
+                            ("stamps", joined)
+                        )
+                    );
+                }
+                // ADT-Tweak: End
             }
         }
     }
@@ -117,12 +142,21 @@ public sealed class PaperSystem : EntitySystem
         var editable = entity.Comp.StampedBy.Count == 0 || _tagSystem.HasTag(args.Used, WriteIgnoreStampsTag);
         if (_tagSystem.HasTag(args.Used, WriteTag))
         {
+            // ADT-Tweak Start: Chalkboard
+            if (HasComp<ChalkboardComponent>(entity) && !_tagSystem.HasTag(args.Used, CrayonTag))
+            {
+                _popupSystem.PopupClient(Loc.GetString("chalkboard-only-chalk"), entity.Owner, args.User);
+                args.Handled = true;
+                return;
+            }
+            // ADT-Tweak End
+
             if (editable)
             {
                 if (entity.Comp.EditingDisabled)
                 {
                     var paperEditingDisabledMessage = Loc.GetString("paper-tamper-proof-modified-message");
-                    _popupSystem.PopupClient(paperEditingDisabledMessage, entity, args.User);
+                    _popupSystem.PopupEntity(paperEditingDisabledMessage, entity, args.User);
 
                     args.Handled = true;
                     return;
@@ -135,7 +169,7 @@ public sealed class PaperSystem : EntitySystem
                     if (ev.FailReason is not null)
                     {
                         var fileWriteMessage = Loc.GetString(ev.FailReason);
-                        _popupSystem.PopupClient(fileWriteMessage, entity.Owner, args.User);
+                        _popupSystem.PopupEntity(fileWriteMessage, entity.Owner, args.User);
                     }
 
                     args.Handled = true;
@@ -152,7 +186,6 @@ public sealed class PaperSystem : EntitySystem
             args.Handled = true;
             return;
         }
-
         // If a stamp, attempt to stamp paper
         if (TryComp<StampComponent>(args.Used, out var stampComp) && TryStamp(entity, GetStampInfo(stampComp), stampComp.StampState))
         {
@@ -161,12 +194,10 @@ public sealed class PaperSystem : EntitySystem
                     ("user", args.User),
                     ("target", args.Target),
                     ("stamp", args.Used));
-
-            _popupSystem.PopupEntity(stampPaperOtherMessage, args.User, Filter.PvsExcept(args.User, entityManager: EntityManager), true);
             var stampPaperSelfMessage = Loc.GetString("paper-component-action-stamp-paper-self",
                     ("target", args.Target),
                     ("stamp", args.Used));
-            _popupSystem.PopupClient(stampPaperSelfMessage, args.User, args.User);
+            _popupSystem.PopupEntity(stampPaperSelfMessage, stampPaperOtherMessage, args.User, args.User);
 
             _audio.PlayPredicted(stampComp.Sound, entity, args.User);
 
@@ -221,7 +252,7 @@ public sealed class PaperSystem : EntitySystem
             RemCompDeferred(ent, ent.Comp);
             return;
         }
-        var dataset = _protoMan.Index(ent.Comp.Dataset);
+        var dataset = ProtoMan.Index(ent.Comp.Dataset);
         // Intentionally not using the Pick overload that directly takes a LocalizedDataset,
         // because we want to get multiple attributes from the same pick.
         var pick = _random.Pick(dataset.Values);
@@ -251,7 +282,7 @@ public sealed class PaperSystem : EntitySystem
         {
             entity.Comp.StampedBy.Add(stampInfo);
             Dirty(entity);
-            if ((entity.Comp.StampState == null || entity.Comp.StampState == "paper_stamp-void") && TryComp<AppearanceComponent>(entity, out var appearance)) // ADT-BookPrinter
+            if (entity.Comp.StampState == null && TryComp<AppearanceComponent>(entity, out var appearance))
             {
                 entity.Comp.StampState = spriteStampState;
                 // Would be nice to be able to display multiple sprites on the paper
@@ -262,20 +293,85 @@ public sealed class PaperSystem : EntitySystem
         return true;
     }
 
-    // ADT-BookPrinter-Start
-    public void UpdateStampState(Entity<PaperComponent> entity)
+    // ADT-Tweak: Start
+    // Send paper signing alt verb to the client if applicable. Based on LockSystem.cs for alt-click behavior.
+    private void AddSignVerb(Entity<PaperComponent> uid, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (TryComp<AppearanceComponent>(entity, out var appearance))
-        {
-            var stampState = entity.Comp.StampState ?? "paper_stamp-void";
-            _appearance.SetData(entity, PaperVisuals.Stamp, stampState, appearance);
-        }
-        else
-        {
+        if (!args.CanAccess || !args.CanInteract)
             return;
-        }
+
+        // ADT-Tweak-Start
+        if (uid.Comp.EditingDisabled)
+            return;
+        // ADT-Tweak-End
+
+        // Pens have a `Write` tag.
+        if (!args.Using.HasValue || !_tagSystem.HasTag(args.Using.Value, "Write"))
+            return;
+
+        EntityUid user = args.User;
+
+        AlternativeVerb verb = new()
+        {
+            Act = () =>
+            {
+                TrySign(uid, user);
+            },
+            Text = Loc.GetString("paper-component-verb-sign")
+            // Icon = Don't have an icon yet. Todo for later.
+        };
+        args.Verbs.Add(verb);
     }
-    // ADT-BookPrinter-End
+
+    // Actual signature code.
+    public bool TrySign(Entity<PaperComponent> paper, EntityUid signer)
+    {
+        // Generate display information.
+        StampDisplayInfo info = new StampDisplayInfo
+        {
+            StampedName = Name(signer),
+            StampedColor = Color.FromHex("#004391"),
+            Type = StampType.Signature,
+            Font = "/Fonts/ADT/GoodVibesCyr.ttf" // 🌟Starlight🌟
+        };
+
+        // Try stamp with the info, return false if failed.
+        if (TryStamp(paper, info, "sign"))
+        {
+            _popupSystem.PopupClient(
+                Loc.GetString(
+                    "paper-component-action-signed-self",
+                    ("target", paper)
+                ),
+                signer,
+                signer
+            );
+
+            _popupSystem.PopupEntity(
+                Loc.GetString(
+                    "paper-component-action-signed-other",
+                    ("user", signer),
+                    ("target", paper)
+                ),
+                paper,
+                Filter.PvsExcept(signer, entityManager: EntityManager),
+                true
+            );
+
+            _audio.PlayPvs(paper.Comp.Sound, paper);
+
+            _adminLogger.Add(LogType.Verb,
+                LogImpact.Low,
+                $"{ToPrettyString(signer):player} has signed {ToPrettyString(paper):paper}.");
+
+            UpdateUserInterface(paper);
+
+            return true;
+        }
+
+        return false;
+    }
+    // ADT-Tweak: end
 
     public void CopyStamps(Entity<PaperComponent?> source, Entity<PaperComponent?> target)
     {
@@ -324,7 +420,11 @@ public sealed class PaperSystem : EntitySystem
 
     private void UpdateUserInterface(Entity<PaperComponent> entity)
     {
-        _uiSystem.SetUiState(entity.Owner, PaperUiKey.Key, new PaperBoundUserInterfaceState(entity.Comp.Content, entity.Comp.StampedBy, entity.Comp.Mode));
+        // ADT-Tweak: Start
+        _uiSystem.SetUiState(entity.Owner,
+            PaperUiKey.Key,
+            new PaperBoundUserInterfaceState(entity.Comp.Content, entity.Comp.StampedBy, entity.Comp.Mode));
+        // ADT-Tweak: End
     }
 }
 

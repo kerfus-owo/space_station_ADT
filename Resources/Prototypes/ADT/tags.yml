@@ -20,19 +20,13 @@
   id: ADTLasgunRevolverCell
 
 - type: Tag
-  id: PhantomEctoplasm
-
-- type: Tag
-  id: PhantomEctoplasmBattery
-
-- type: Tag
-  id: PhantomEctoplasmPistolBattery
-
-- type: Tag
-  id: PhantomFreedom
+  id: RPD
 
 - type: Tag
   id: IgnoreBalanceChecks
+
+- type: Tag
+  id: ADTVendingCargoAccount
 
 - type: Tag
   id: SpaceCash
@@ -71,6 +65,9 @@
   id: ADTOldRadio  # ADT Радио Апдейт
 
 - type: Tag
+  id: ADTMicrophoneInstrument
+
+- type: Tag
   id: ADTBorgUse
 
 - type: Tag
@@ -104,6 +101,9 @@
   id: ADTTelescopicBaton
 
 - type: Tag
+  id: ADTBolt
+
+- type: Tag
   id: ADTBola
 
 - type: Tag
@@ -116,10 +116,16 @@
   id: Heart
 
 - type: Tag
+  id: HideFromGhostWarps
+
+- type: Tag
   id: Kidneys
 
 - type: Tag
   id: Liver
+
+- type: Tag
+  id: LoneOpsUplink
 
 - type: Tag
   id: Lungs
@@ -128,13 +134,16 @@
   id: Mask
 
 - type: Tag
+  id: MesonVisible
+
+- type: Tag
   id: Organ
 
 - type: Tag
   id: Stomach
 
 - type: Tag
-  id: Stunbaton
+  id: Storage
 
 - type: Tag
   id: Table
@@ -195,6 +204,9 @@
 
 - type: Tag
   id: ADTArmorSacrafice
+
+- type: Tag
+  id: ADTBarbellAttachment
 
 - type: Tag
   id: ADTSyndieThingies
@@ -258,7 +270,7 @@
   id: VehicleKey
 
 - type: Tag
-  id: JanicartKeys
+  id: LegCuffs
 
 #mech_gygax
 
@@ -498,6 +510,9 @@
   id: ADTCatEmotes
 
 - type: Tag
+  id: ADTIPCCuteEmotes
+
+- type: Tag
   id: ADTVoxEmotes
 
 - type: Tag
@@ -508,6 +523,9 @@
 
 - type: Tag
   id: ADTShadekinEmotes
+
+- type: Tag
+  id: ADTNovakidEmotes
 
 - type: Tag
   id: ADTDogEmotes
@@ -531,6 +549,14 @@
 - type: Tag
   id: ADTKeyPangaariBike
 
+- type: Tag
+  id: ADTGoldPlatedDrinkJiggerTag
+
+- type: Tag
+  id: ADTGoldPlatedBarSpoonTag
+
+- type: Tag
+  id: ADTGoldPlatedDrinkShakerTag
 #sponsor_items - End
 
 - type: Tag
@@ -564,6 +590,9 @@
   id: LavaDungeonBloodMiner
 
 - type: Tag
+  id: LavaDungeonDrake
+
+- type: Tag
   id: ADTLighter
 
 - type: Tag
@@ -583,12 +612,6 @@
 
 - type: Tag
   id: ADTMinerArmor
-
-- type: Tag
-  id: ADTMinerArmorOne
-
-- type: Tag
-  id: ADTMinerArmorTwo
 
 - type: Tag
   id: ADTBsoWeapon
@@ -648,9 +671,6 @@
   id: ADTBSCrystal
 
 - type: Tag
-  id: ADTDoNotMakeOrigami
-
-- type: Tag
   id: YV2Pistol
 
 - type: Tag
@@ -659,8 +679,8 @@
 - type: Tag
   id: ADTFullRiotShieldSyndi
 
-- type: Tag
-  id: ADTMegaCell
+#- type: Tag
+#  id: ADTMegaCell
 
 - type: Tag
   id: ADTSheet
@@ -722,3 +742,376 @@
 - type: Tag
   id: ADTClosedRadio
 
+- type: Tag
+  id: ADTDrill
+
+- type: Tag
+  id: Katana
+
+- type: Tag
+  id: MagazineLightRiflePan
+
+- type: Tag
+  id: SecwayKeys
+
+- type: Tag
+  id: ATVKeys
+
+- type: Tag
+  id: SyndicateSegwayKeys
+
+- type: Tag
+  id: SkeletonMotorcycleKeys
+
+- type: Tag
+  id: GunUpgradeVampirism
+
+- type: Tag
+  id: ADTGunUpgradeAoETiles
+
+- type: Tag
+  id: ADTGunUpgradeRepeater
+
+- type: Tag
+  id: ADTGunUpgradeSyphon
+
+- type: Tag
+  id: ADTGunUpgradeIndoors
+
+- type: Tag
+  id: ADTGunUpgradeTracer
+
+- type: Tag
+  id: ADTGunUpgradeChassis
+
+- type: Tag
+  id: ADTGunUpgradeResonator
+
+- type: Tag
+  id: ADTResonator
+
+- type: Tag
+  id: ADTGutlunch
+
+- type: Tag
+  id: MansusLinkMind
+
+- type: Tag
+  id: SiliconFootstepSound
+
+- type: Tag
+  id: ADTSvet217KnifeKS43Cherry
+
+- type: Tag
+  id: ADTStryzAniKatana
+
+- type: Tag
+  id: ADTEnergyShield
+
+- type: Tag
+  id: BoxDonkSoftBox
+
+- type: Tag
+  id: ADTMechEquipmentScience
+
+- type: Tag
+  id: ADTArchimedesLArm
+
+- type: Tag
+  id: ADTArchimedesRArm
+
+- type: Tag
+  id: ADTArchimedesLLeg
+
+- type: Tag
+  id: ADTArchimedesRLeg
+
+- type: Tag
+  id: ADTArchimedesArmModule
+
+- type: Tag
+  id: ADTArchimedesCentralControlModule
+
+- type: Tag
+  id: ADTArchimedesPeripheralsControlModule
+
+- type: Tag
+  id: FiringPin
+
+# XENOBIO - START
+- type: Tag
+  id: XenobiologyGreyExtract
+
+- type: Tag
+  id: XenobiologyOrangeExtract
+
+- type: Tag
+  id: XenobiologyPurpleExtract
+
+- type: Tag
+  id: XenobiologyBlueExtract
+
+- type: Tag
+  id: XenobiologyMetalExtract
+
+- type: Tag
+  id: XenobiologyYellowExtract
+
+- type: Tag
+  id: XenobiologyDarkPurpleExtract
+
+- type: Tag
+  id: XenobiologyDarkBlueExtract
+
+- type: Tag
+  id: XenobiologySilverExtract
+
+- type: Tag
+  id: XenobiologyBluespaceExtract
+
+- type: Tag
+  id: XenobiologySepiaExtract
+
+- type: Tag
+  id: XenobiologyCeruleanExtract
+
+- type: Tag
+  id: XenobiologyPyriteExtract
+
+- type: Tag
+  id: XenobiologyRedExtract
+
+- type: Tag
+  id: XenobiologyGreenExtract
+
+- type: Tag
+  id: XenobiologyPinkExtract
+
+- type: Tag
+  id: XenobiologyGoldExtract
+
+- type: Tag
+  id: XenobiologyOilExtract
+
+- type: Tag
+  id: XenobiologyLightPinkExtract
+
+- type: Tag
+  id: XenobiologyBlackExtract
+
+- type: Tag
+  id: XenobiologyAdamantineExtract
+
+- type: Tag
+  id: XenoSlime
+
+- type: Tag
+  id: XenoNozzleBackTank
+
+- type: Tag
+  id: XenoVacNozzle
+
+- type: Tag
+  id: XenobiologyRainbowExtract
+
+# XENOBIO - END
+
+# Adventure Space MIT
+- type: Tag
+  id: BoardBSA
+
+- type: Tag
+  id: BlueprintBSA
+# Adventure Space MIT
+
+- type: Tag
+  id: ConstantTemperatureThresholds # make entity ignore parent temperature thresholds from TemperatureContainerComponent
+
+- type: Tag
+  id: ADTMagmite
+
+- type: Tag
+  id: ADTMagmitePartsInert
+
+- type: Tag
+  id: LavaDungeonWorldAnvil
+
+- type: Tag
+  id: ADTAshFloraShavings
+
+- type: Tag
+  id: ADTSlidingPuzzle
+
+- type: Tag
+  id: ADTMagmaGem
+
+- type: Tag
+  id: ADTGem
+
+- type: Tag
+  id: ADTGemAmber
+
+- type: Tag
+  id: ADTGemSimple
+
+- type: Tag
+  id: ADTReishi
+
+- type: Tag
+  id: ADTThaliPortion
+
+- type: Tag
+  id: ADTAshDrakeHide
+
+- type: Tag
+  id: ADTFireblossom
+
+- type: Tag
+  id: ADTLegionCore
+
+- type: Tag
+  id: ADTGoldgrub
+
+- type: Tag
+  id: ADTCactusBerry
+
+- type: Tag
+  id: ADTAshFloraLeaf
+
+- type: Tag
+  id: ADTFishingBait
+
+- type: Tag
+  id: ADTBaitAshEater
+
+- type: Tag
+  id: ADTBaitBloodyLeach
+
+- type: Tag
+  id: ADTBaitGoldgrubLarva
+
+- type: Tag
+  id: ADTCharredKrill
+
+- type: Tag
+  id: ADTLavaFish
+
+- type: Tag
+  id: ADTLavaFishPart
+
+- type: Tag
+  id: ADTLavalandDye
+
+- type: Tag
+  id: ADTCircularSawBlade
+
+- type: Tag
+  id: ADTSandstone
+
+- type: Tag
+  id: ADTBoneAxe
+
+- type: Tag
+  id: ADTPicoServoStockPart
+
+- type: Tag
+  id: ADTMagazineMagnumLesser
+
+- type: Tag
+  id: ADTCelecernEmotes
+
+- type: Tag
+  id: RMCTankFlamerFmW60
+
+- type: Tag
+  id: ReactorPart
+
+- type: Tag
+  id: GasTurbineBlade
+
+- type: Tag
+  id: GasTurbineStator
+
+- type: Tag
+  id: RMCTankFlamerM560
+
+- type: Tag
+  id: RMCTankFlamerMakeshift
+
+- type: Tag
+  id: ADTWeaverChitin
+
+- type: Tag
+  id: LavaDungeonAshVillage
+
+- type: Tag
+  id: LavaDungeonHeliosEntrance
+
+- type: Tag
+  id: ADTCartilagePads
+
+- type: Tag
+  id: ADTCartilageGreaves
+
+- type: Tag
+  id: ADTSpearBone
+
+- type: Tag
+  id: ADTBowImprovised
+
+- type: Tag
+  id: ADTGoliathMeat
+
+- type: Tag
+  id: ADTSpearChitin
+
+- type: Tag
+  id: ADTBowBone
+
+- type: Tag
+  id: ADTArrowWooden
+
+- type: Tag
+  id: ADTGemRuby
+
+- type: Tag
+  id: ADTSinewRestraints
+
+- type: Tag
+  id: ADTBoneKnifeEel
+
+- type: Tag
+  id: ADTGoliathCloak
+
+- type: Tag
+  id: ADTBow
+
+- type: Tag
+  id: ADTJanicartUpgradeBuffer
+
+- type: Tag
+  id: ADTJanicartUpgradeVacuum
+
+- type: Tag
+  id: ADTJanicartUpgradeSpeed
+
+- type: Tag
+  id: ADTMagicStaff
+
+- type: Tag
+  id: ADTOar
+
+- type: Tag
+  id: ADTCoaltreeLog
+
+- type: Tag
+  id: ADTMinigunAmmoBackpack # Used by ADTWeaponMinigun
+
+- type: Tag
+  id: ADTMagazine40mmGrenadeDrum
+
+- type: Tag
+  id: ADTCartridgeLightRifleCaseless
+
+- type: Tag
+  id: ADTFlareGun

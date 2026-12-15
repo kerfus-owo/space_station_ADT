@@ -1,15 +1,4 @@
 - type: entity
-  save: false
-  parent: BaseMobSkeletonPerson
-  id: MobSkeletonPerson
-  components:
-  - type: InteractionPopup
-    successChance: 1
-    interactSuccessString: hugging-success-generic
-    interactSuccessSound: /Audio/Effects/thudswoosh.ogg
-    messagePerceivedByOthers: hugging-success-generic-others
-
-- type: entity
   name: skeleton pirate
   parent: MobSkeletonPerson
   id: MobSkeletonPirate
@@ -18,11 +7,6 @@
     name: ghost-role-information-skeleton-pirate-name
     description: ghost-role-information-skeleton-pirate-description
     rules: ghost-role-information-freeagent-rules
-# ADT-Tweak-start
-    requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 7200 # 2h overall
-# ADT-Tweak-end
     mindRoles:
     - MindRoleGhostRoleFreeAgent
     raffle:
@@ -42,11 +26,6 @@
     name: ghost-role-information-skeleton-biker-name
     description: ghost-role-information-skeleton-biker-description
     rules: ghost-role-information-freeagent-rules
-# ADT-Tweak-start
-    requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 7200 # 2h overall
-# ADT-Tweak-end
     mindRoles:
     - MindRoleGhostRoleFreeAgent
     raffle:
@@ -66,9 +45,9 @@
     description: ghost-role-information-closet-skeleton-description
     rules: ghost-role-information-closet-skeleton-rules # ADT-Tweak
 # ADT-Tweak-start
-    requirements:
-      - !type:OverallPlaytimeRequirement
-        time: 7200 # 2h overall
+    # requirements:
+    #   - !type:OverallPlaytimeRequirement # Удалили
+    #     time: 7200 # 2h overall
 # ADT-Tweak-end
     mindRoles:
     - MindRoleGhostRoleFreeAgent

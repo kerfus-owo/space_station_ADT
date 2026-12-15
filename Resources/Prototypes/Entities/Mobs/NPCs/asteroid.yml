@@ -5,6 +5,7 @@
   - MobDamageable
   - MobAtmosExposed
   - MobCombat
+  - BaseMobAnimal
   abstract: true
   components:
   - type: Reactive
@@ -12,18 +13,13 @@
       Flammable: [Touch]
       Extinguish: [Touch]
       Acidic: [Touch, Ingestion]
-  - type: Body
-    prototype: Animal
   - type: Climbing
   - type: NameIdentifier
     group: GenericNumber
   - type: StatusEffects
     allowed:
-    - Stutter
     - Weakness #ADT-Weakness-Tweak
     - Electrocution
-    - TemporaryBlindness
-    - RadiationProtection
     - Adrenaline
   # - type: StandingState #ADT-tweak: а оно надо?
   - type: Tag
@@ -33,7 +29,7 @@
 
 - type: entity
   id: MobGoliath
-  parent: [ BaseMobAsteroid, MobBloodstream ]
+  parent: [ BaseMobAsteroid, MobBloodstream, BaseSlicingRefinable, BaseMobDestructible ]
   name: goliath
   description: A massive beast that uses long tentacles to ensnare its prey, threatening them is not advised under any conditions.
   components:
@@ -53,8 +49,10 @@
     baseSprintSpeed : 2.50 #ADT‑Tweak
   # ADT-Commented-start
   # - type: Bloodstream
-  #   bloodMaxVolume: 350
-  #   chemicalMaxVolume: 0
+  # bloodReferenceSolution:
+  #   reagents:
+  #   - ReagentId: Blood
+  #     Quantity: 350
   # ADT-Commented-end
   - type: MobThresholds
     thresholds:
@@ -92,18 +90,21 @@
     - Goliath
     - FootstepSound
   - type: NoSlip
-  - type: Butcherable
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: FoodMeatGoliath
       amount: 3
     - id: MaterialGoliathHide1
-      amount: 1 # ADT tweak 3>>1
-    # ADT tweak start
+  # ADT Tweak Start
+      amount: 1
     - id: MaterialBones1
       maxAmount: 5
-    # ADT tweak end
-  - type: Fauna # ADT tweak
-  - type: AshStormImmune # ADT tweak
+  - type: Fauna
+  - type: AshStormImmune
+  - type: ADTMobLoot
+    loots:
+      ADTKineticTrophyGoliathTentacle: 0.1
+  # ADT Tweak End
 
 - type: entity
   parent: BaseAction
@@ -113,15 +114,17 @@
   components:
   - type: Action
     raiseOnUser: true
-    icon:
-      sprite: Mobs/Aliens/Asteroid/goliath.rsi
-      state: goliath_tentacle_spawn
-    iconOn:
-      sprite: Mobs/Aliens/Asteroid/goliath.rsi
-      state: goliath_tentacle_wiggle
     sound:
       path: "/Audio/Weapons/slash.ogg"
     useDelay: 8
+  - type: Sprite
+    sprite: Mobs/Aliens/Asteroid/goliath.rsi
+    layers:
+    - state: goliath_tentacle_spawn
+      map: ["enum.ActionVisuals.Icon"]
+    - state: goliath_tentacle_wiggle
+      map: ["enum.ActionVisuals.IconToggled"]
+      visible: false
   - type: TargetAction
     range: 10
   - type: WorldTargetAction
@@ -141,7 +144,10 @@
     sprite: Mobs/Aliens/Asteroid/goliath.rsi
     layers:
     - state: goliath_tentacle_wiggle
-  - type: StunOnContact
+  - type: StunOnCollide
+    stunAmount: 1
+    knockdownAmount: 5
+    fixture: fix
     blacklist:
       tags:
       - Goliath
@@ -201,7 +207,7 @@
 
 - type: entity
   id: MobHivelord
-  parent: [ BaseMobAsteroid, FlyingMobBase ]
+  parent: [ BaseMobAsteroid, FlyingMobBase, BaseSlicingRefinable, BaseMobDestructible ]
   name: hivelord
   description: A truly alien creature, it is a mass of unknown organic material, constantly fluctuating. When attacking, pieces of it split off and attack in tandem with the original.
   components:
@@ -255,8 +261,8 @@
         9
       NavSmash: !type:Bool
         true
-  - type: Butcherable
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: FoodHivelordRemains
 
 - type: entity
@@ -318,13 +324,11 @@
   name: hivelord remains
   description: All that remains of a hivelord, it seems to be what allows it to break pieces of itself off without being hurt... its healing properties will soon become inert if not used quickly. Try not to think about what you're eating.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 5
-        reagents:
-        - ReagentId: Rororium
-          Quantity: 5
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Rororium
+        Quantity: 5
   - type: Sprite
     sprite: Objects/Consumable/Food/rorocore.rsi
     state: boiled
@@ -342,6 +346,8 @@
   - type: Tag
     tags:
     - HivelordRemains
+    - Meat
+    - Raw
 
 - type: entity
   id: FoodHivelordRemainsInert
@@ -361,11 +367,12 @@
   - type: Tag
     tags:
     - HivelordRemains
-
+    - Meat
+    - Raw
 
 - type: entity
   id: MobBasilisk
-  parent: [ BaseMobAsteroid, MobBloodstream ]
+  parent: [ BaseMobAsteroid, MobBloodstream, BaseSlicingRefinable, BaseMobDestructible ]
   name: basilisk
   description: A territorial beast, covered in a thick shell that absorbs energy. Its stare causes victims to freeze from the inside.
   components:
@@ -412,8 +419,10 @@
     capacity: 1
     count: 1
   - type: Bloodstream
-    bloodMaxVolume: 200
-    chemicalMaxVolume: 0
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Blood
+        Quantity: 200
   - type: NpcFactionMember
     factions:
     - SimpleHostile
@@ -431,11 +440,13 @@
     reflectProb: 1
     reflects:
     - Energy
-  - type: Butcherable
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: DiamondOre1
       amount: 1
       maxAmount: 3
+    - id: ADTMaterialSinew1 # ADT tweak
+      maxAmount: 2 # ADT tweak
 
 - type: weightedRandomEntity
   id: GoliathActions

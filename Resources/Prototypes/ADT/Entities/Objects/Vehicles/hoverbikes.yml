@@ -7,6 +7,9 @@
   - type: MovementIgnoreGravity
   - type: MovementAlwaysTouching
   - type: CanMoveInAir
+  - type: Physics
+    bodyType: KinematicController
+    bodyStatus: InAir
   - type: AmbientSound
     sound: /Audio/Effects/shuttle_thruster.ogg
     range: 8
@@ -16,8 +19,6 @@
     buckleOffset: "0.1, -0.05"
     #maxBuckleDistance: 1
   - type: MovementSpeedModifier
-    acceleration: 1.2
-    friction: 1.5
     baseWalkSpeed: 1.5
     baseSprintSpeed: 6
   - type: Sprite
@@ -70,7 +71,7 @@
   - type: Icon
     sprite: ADT/Objects/Vehicles/lavabike.rsi
     state: vehicle
-  - type: Vehicle
+  - type: ADTVehicle
     southOver: true
     northOver: true
     northOverride: -0.1

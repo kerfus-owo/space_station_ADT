@@ -7,6 +7,12 @@
     - !type:DepartmentTimeRequirement
       department: Security
       time: 108000 #30 hrs
+    # ADT-Tweak start
+    - !type:TraitsRequirement
+      inverted: true
+      traits:
+      - Muted
+    # ADT-Tweak end
     - !type:SpeciesRequirement
       inverted: true
       species:
@@ -16,7 +22,6 @@
   startingGear: CorrectionsOfficerGear
   icon: "JobIconADTCorrectionsOfficer"
   supervisors: job-supervisors-hos
-  canBeAntag: false
   access:
   - Security
   - Brig
@@ -27,19 +32,21 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant ]
+  - !type:AddComponentSpecial
+    components:
+      - type: ADTTenCodeKnowledge
 
 - type: startingGear
   id: CorrectionsOfficerGear
   equipment:
-    eyes: ClothingEyesGlassesSecurity
     ears: ClothingHeadsetSecurity
     belt: ClothingBeltSecurityLightbatonFilled
-    pocket1: WeaponPistolMk58
+    pocket1: ADTSecVoucher
     id: ADTCorrectionsOfficerPDA
   storage:
     back:
     - Flash
-    - MagazinePistol
+    # - MagazinePistol магазин идёт в комплекте с МК-58 из ваучера РВИ
 
 - type: chameleonOutfit
   id: ADTCorrectionsOfficerChameleonOutfit

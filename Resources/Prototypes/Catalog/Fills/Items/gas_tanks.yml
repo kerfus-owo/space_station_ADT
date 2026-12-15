@@ -26,12 +26,12 @@
   suffix: Filled
   components:
   - type: GasTank
-    outputPressure: 21.3
+    releasePressure: 21.3
     air:
       # 46.5 minutes 30->46.5 ADT tweak 
       volume: 7.5 # 5->7.5 ADT tweak 
       moles:
-        - 3.077068575 # 2.051379050->3.077068575 oxygen ADT tweak 
+        Oxygen: 3.077068575 # 2.051379050->3.077068575 oxygen ADT tweak 
       temperature: 293.15
 
 - type: entity
@@ -40,12 +40,12 @@
   suffix: Filled
   components:
   - type: GasTank
-    outputPressure: 21.3
+    releasePressure: 21.3
     air:
       # 6 minutes 4->6 ADT tweak
       volume: 0.99 # 0.66->0.99 ADT tweak
       moles:
-        - 0.4061730525 # oxygen 0.270782035->0.4061730525 ADT tweak 
+        Oxygen: 0.4061730525 # oxygen 0.270782035->0.4061730525 ADT tweak 
       temperature: 293.15
 
 - type: entity
@@ -54,15 +54,13 @@
   suffix: Filled
   components:
   - type: GasTank
-    outputPressure: 21.3
+    releasePressure: 21.3
     air:
       # 6 minutes 4->6 ADT tweak
       volume: 0.99 # 0.66->0.99 ADT tweak
       moles:
-        - 0 # oxygen
-        - 0.4061730525 # nitrogen 0.270782035->0.4061730525 ADT tweak
+        Nitrogen: 0.4061730525 # nitrogen 0.270782035->0.4061730525 ADT tweak
       temperature: 293.15
-
 
 - type: entity
   id: ExtendedEmergencyOxygenTankFilled
@@ -70,12 +68,12 @@
   suffix: Filled
   components:
   - type: GasTank
-    outputPressure: 21.3
+    releasePressure: 21.3
     air:
       # 13.5 minutes 9->13.5 ADT tweak
       volume: 2.25 # 1.5->2.25 ADT tweak
       moles:
-        - 0.9231205725 # oxygen 0.615413715->0.9231205725 ADT tweak
+        Oxygen: 0.9231205725 # oxygen 0.615413715->0.9231205725 ADT tweak
       temperature: 293.15
 
 - type: entity
@@ -84,15 +82,13 @@
   suffix: Filled
   components:
   - type: GasTank
-    outputPressure: 21.3
+    releasePressure: 21.3
     air:
       # 13.5 minutes 9->13.5 ADT tweak
       volume: 2.25 # 1.5->2.25 ADT tweak
       moles:
-        - 0 # oxygen
-        - 0.9231205725 # nitrogen 0.615413715->0.9231205725 ADT tweak
+        Nitrogen: 0.9231205725 # nitrogen 0.615413715->0.9231205725 ADT tweak
       temperature: 293.15
-
 
 - type: entity
   id: DoubleEmergencyOxygenTankFilled
@@ -100,12 +96,12 @@
   suffix: Filled
   components:
   - type: GasTank
-    outputPressure: 21.3
+    releasePressure: 21.3
     air:
       # 22.5 minutes 15->22.5 ADT tweak
       volume: 3.75 # 2.5->3.75 ADT tweak
       moles:
-        - 1.5385342875 # oxygen 1.025689525->1.5385342875 ADT tweak
+        Oxygen: 1.5385342875 # oxygen 1.025689525->1.5385342875 ADT tweak
       temperature: 293.15
 
 - type: entity
@@ -114,13 +110,12 @@
   suffix: Filled
   components:
   - type: GasTank
-    outputPressure: 21.3
+    releasePressure: 21.3
     air:
       # 22.5 minutes 15->22.5 ADT tweak
       volume: 3.75 # 2.5->3.75 ADT tweak
       moles:
-        - 0 # oxygen
-        - 1.5385342875 # nitrogen 1.025689525->1.5385342875 ADT tweak
+        Nitrogen: 1.5385342875 # nitrogen 1.025689525->1.5385342875 ADT tweak
       temperature: 293.15
 
 - type: entity
@@ -129,19 +124,13 @@
   suffix: Filled
   components:
   - type: GasTank
-    outputPressure: 22.4
+    releasePressure: 22.4
     air:
       # 6 minutes 4->6 ADT tweak
       volume: 0.99 # 0.66->0.99 ADT tweak
       moles:
-        - 0.4061730525 # 95% oxygen 270782035->0.4061730525 ADT tweak
-        - 0 # nitrogen
-        - 0 # CO2
-        - 0 # plasma
-        - 0 # tritium
-        - 0 # water vapor
-        - 0 # ammonia
-        - 0.021377529 # 5% N2O 0.014251686->0.021377529 ADT tweak
+        Oxygen: 0.4061730525 # 95% oxygen 270782035->0.4061730525 ADT tweak
+        NitrousOxide: 0.021377529 # 5% N2O 0.014251686->0.021377529 ADT tweak
         # 0.4275505815       total 0.285033721->0.4275505815 ADT tweak
       temperature: 293.15
 
@@ -151,13 +140,13 @@
   suffix: Filled
   components:
   - type: GasTank
-    outputPressure: 101.3
+    releasePressure: 101.3
     air:
       # 9 minutes due to output pressure 6->9 ADT tweak
       volume: 7.5 # 5->7.5 ADT tweak
       moles:
-        - 0.6769550865 # 22% oxygen 0.451303391->0.6769550865 ADT tweak
-        - 2.4001134885 # 78% nitrogen 1.600075659->2.4001134885 ADT tweak
+        Oxygen: 0.6769550865 # 22% oxygen 0.451303391->0.6769550865 ADT tweak
+        Nitrogen: 2.4001134885 # 78% nitrogen 1.600075659->2.4001134885 ADT tweak
         # 3.077068575       total 2.051379050->3.077068575 ADT tweak
       temperature: 293.15
 
@@ -172,8 +161,7 @@
       # 46.5 minutes 31->46.5 ADT tweak
       volume: 7.5 # 5->7.5 ADT tweak
       moles:
-        - 0           # oxygen not included
-        - 3.077068575 # nitrogen 2.051379050->3.077068575 ADT tweak
+        Nitrogen: 3.077068575 # nitrogen 2.051379050->3.077068575 ADT tweak
       temperature: 293.15
 
 - type: entity
@@ -188,19 +176,13 @@
     #  * 101.325 | one atmosphere
     # __________
     #    30.3975   optimal output pressure
-    outputPressure: 30.4
+    releasePressure: 30.4
     air:
       # only 33 minutes due to pressure 22->33 ADT tweak
       volume: 7.5 # 5->7.5 ADT tweak
       moles:
-        - 2.1539480025 # 70% oxygen 1.435965335->2.1539480025 ADT tweak
-        - 0 # nitrogen
-        - 0 # CO2
-        - 0 # plasma
-        - 0 # tritium
-        - 0 # water vapor
-        - 0 # ammonia
-        - 0.9231205725 # 30% N2O 0.615413715->0.9231205725 ADT tweak
+        Oxygen: 2.1539480025 # 70% oxygen 1.435965335->2.1539480025 ADT tweak
+        NitrousOxide: 0.9231205725 # 30% N2O 0.615413715->0.9231205725 ADT tweak
         # 3.077068575       total 2.051379050->3.077068575 ADT tweak
       temperature: 293.15
 
@@ -211,13 +193,101 @@
   suffix: Filled
   components:
   - type: GasTank
-    outputPressure: 101.3
+    releasePressure: 101.3
     air:
       # 9 minutes of agony 6->9 ADT tweak
       volume: 7.5 # 5->7.5 ADT tweak
       moles:
-        - 0           # oxygen
-        - 0           # nitrogen
-        - 0           # CO2
-        - 3.077068575 # plasma 2.051379050->3.077068575 ADT tweak
+        Plasma: 3.077068575 # plasma 2.051379050->3.077068575 ADT tweak
       temperature: 293.15
+
+- type: entity
+  parent: AirTank
+  id: MaxCap # As of currently writing, tanks have an explosion intensity of about 125, which is about as powerful as an explosive grenade.
+  categories: [ Debug ]
+  suffix: Max Cap
+  components:
+  - type: GasTank
+    air:
+      volume: 5
+      moles:
+        Oxygen: 1.0 # If trit fire burn ratio is ever changed, this value will need to be adjusted.
+        Tritium: 0.5
+      temperature: 373.149
+
+- type: entity
+  parent: EmergencyOxygenTank
+  id: MaxCapSmall # As of currently writing, mini tanks have an explosion intensity of about 40.
+  categories: [ Debug ]
+  suffix: Max Cap
+  components:
+  - type: GasTank
+    air:
+      volume: 0.66
+      moles:
+        Oxygen: 0.1 # If trit fire burn ratio is ever changed, this value will need to be adjusted.
+        Tritium: 0.05
+        Plasma: 0.06 # High mass to slow flow rate
+      temperature: 373.149
+
+- type: entity
+  parent: ExtendedEmergencyOxygenTank
+  id: MaxCapSmallEx # As of currently writing, extended tanks currently have an explosive intensity of about 65
+  categories: [ Debug ]
+  suffix: Max Cap
+  components:
+  - type: GasTank
+    air:
+      volume: 1.5
+      moles:
+        Oxygen: 0.41027581
+        Tritium: 0.205137905
+      temperature: 373.149
+
+- type: entity
+  parent: DoubleEmergencyOxygenTank
+  id: MaxCapSmallDouble # As of currently writing, extended tanks currently have an explosive intensity of about 85
+  categories: [ Debug ]
+  suffix: Max Cap
+  components:
+  - type: GasTank
+    air:
+      volume: 2.5
+      moles:
+        Oxygen:  0.68379301666
+        Tritium: 0.34189650833
+      temperature: 373.149
+
+- type: entity
+  parent: AirTank
+  id: MaxCapSilly
+  categories: [ Debug ]
+  name: max cap
+  suffix: Max Cap, Impossible
+  components:
+  - type: GasTank
+    air:
+      volume: 5
+      moles:
+        Oxygen: 6
+        Tritium: 3
+      temperature: 373.149
+
+- type: entity
+  parent: AirTank
+  id: MaxCapBluespace
+  categories: [ Debug ]
+  name: max cap
+  suffix: Max Cap, Canister
+  components:
+  - type: Explosive
+    maxIntensity: 200
+  - type: GasTank
+    safetyPressure: 5066.25
+    overpressure: 15198.75
+    air:
+      volume: 1500
+      moles:
+        Oxygen: 1400
+        Tritium: 700
+      temperature: 373.149

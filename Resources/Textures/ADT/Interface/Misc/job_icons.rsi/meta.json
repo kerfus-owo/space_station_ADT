@@ -9,7 +9,25 @@
     },
     "states": [
         {
+            "name": "Superpupermattery"
+        },
+        {
+            "name": "Scavengeator"
+        },
+        {
+            "name": "Anomalist"
+        },
+        {
+            "name": "Cargoniator"
+        },
+        {
+            "name": "Protector"
+        },
+        {
             "name": "Magistrat"
+        },
+        {
+            "name": "Machine"
         },
         {
             "name": "ADTPathologist"
@@ -45,10 +63,22 @@
             "name": "Taumaturg"
         },
         {
-            "name": "BloodBrother"
+            "name": "ADTCentcomInspector"
         },
         {
-            "name": "BloodBrotherLead"
+            "name": "ADTCentcomOperator"
+        },
+        {
+            "name": "ADTCentcomOfficer"
+        },
+        {
+            "name": "ADTCentcomОfficer"
+        },
+        {
+            "name": "ADTInquisition"
+        },
+        {
+            "name": "ADTSODOfficer"
         }
     ]
 }

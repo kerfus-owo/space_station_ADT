@@ -30,15 +30,15 @@ namespace Content.Shared._RMC14.Attachable.Systems;
 
 public sealed class AttachableHolderSystem : EntitySystem
 {
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedVerbSystem _verbSystem = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private SharedVerbSystem _verbSystem = default!;
 
     public override void Initialize()
     {
@@ -206,8 +206,7 @@ public sealed class AttachableHolderSystem : EntitySystem
         }
 
         _gun.AttemptShoot(args.User,
-            holder.Comp.SupercedingAttachable.Value,
-            attachableGunComponent,
+            (holder.Comp.SupercedingAttachable.Value, attachableGunComponent),
             holderGunComponent.ShootCoordinates.Value);
     }
 
@@ -405,7 +404,7 @@ public sealed class AttachableHolderSystem : EntitySystem
         RaiseLocalEvent(holder, ref holderEv);
     }
 
-    //Detaching
+    // Отсоединение
     public void StartDetach(Entity<AttachableHolderComponent> holder, string slotId, EntityUid userUid)
     {
         if (TryGetAttachable(holder, slotId, out var attachable) && holder.Comp.Slots.ContainsKey(slotId) && !holder.Comp.Slots[slotId].Locked)
@@ -500,15 +499,20 @@ public sealed class AttachableHolderSystem : EntitySystem
             return false;
 
         if (!string.IsNullOrWhiteSpace(slotId))
-            return _whitelist.IsWhitelistPass(holder.Comp.Slots[slotId].Whitelist, attachableUid);
+        {
+            if (!_whitelist.IsWhitelistPass(holder.Comp.Slots[slotId].Whitelist, attachableUid))
+                return false;
+
+            return true;
+        }
 
         foreach (var key in holder.Comp.Slots.Keys)
         {
-            if (_whitelist.IsWhitelistPass(holder.Comp.Slots[key].Whitelist, attachableUid))
-            {
-                slotId = key;
-                return true;
-            }
+            if (!_whitelist.IsWhitelistPass(holder.Comp.Slots[key].Whitelist, attachableUid))
+                continue;
+
+            slotId = key;
+            return true;
         }
 
         return false;
@@ -580,8 +584,13 @@ public sealed class AttachableHolderSystem : EntitySystem
 
         foreach (var slotId in holder.Comp.Slots.Keys)
         {
-            if (_whitelist.IsWhitelistPass(holder.Comp.Slots[slotId].Whitelist, attachableUid) && (!ignoreLock || !holder.Comp.Slots[slotId].Locked))
-                list.Add(slotId);
+            if (!_whitelist.IsWhitelistPass(holder.Comp.Slots[slotId].Whitelist, attachableUid))
+                continue;
+
+            if (!ignoreLock && holder.Comp.Slots[slotId].Locked)
+                continue;
+
+            list.Add(slotId);
         }
 
         return list;
@@ -705,7 +714,14 @@ public sealed class AttachableHolderSystem : EntitySystem
 
     public void RelayEvent<T>(Entity<AttachableHolderComponent> holder, ref T args) where T : notnull
     {
-        var ev = new AttachableRelayedEvent<T>(args, holder.Owner);
+        EntityUid user = default;
+
+        if (args is GotEquippedHandEvent equippedEvent)
+            user = equippedEvent.User;
+        else if (args is GotUnequippedHandEvent unequippedEvent)
+            user = unequippedEvent.User;
+
+        var ev = new AttachableRelayedEvent<T>(args, holder.Owner, user);
 
         foreach (var slot in holder.Comp.Slots.Keys)
         {

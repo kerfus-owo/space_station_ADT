@@ -22,8 +22,9 @@
     kits:
     - MiningCrusher
     - MiningExtraction
-    #- MiningResonator
+    - MiningResonator
     - MiningSurvival
+    - MiningPKAUpgrades
     #- MiningDrone
 
 - type: entity

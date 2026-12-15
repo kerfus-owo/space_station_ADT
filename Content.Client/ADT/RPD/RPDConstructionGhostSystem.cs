@@ -1,5 +1,6 @@
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
+using Content.Shared.Atmos.Components;
 using Content.Shared.ADT.RPD;
 using Content.Shared.ADT.RPD.Components;
 using Content.Shared.ADT.RPD.Systems;
@@ -12,11 +13,12 @@ namespace Content.Client.ADT.RPD;
 
 public sealed class RPDConstructionGhostSystem : EntitySystem
 {
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly RPDSystem _rpdSystem = default!;
-    [Dependency] private readonly IPlacementManager _placementManager = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    private string _placementMode = typeof(AlignRPDConstruction).Name;
+    private const string PlacementMode = nameof(AlignRPDConstruction);
+
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private RPDSystem _rpdSystem = default!;
+    [Dependency] private IPlacementManager _placementManager = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
     private Direction _placementDirection = default;
 
     public override void Update(float frameTime)
@@ -59,16 +61,21 @@ public sealed class RPDConstructionGhostSystem : EntitySystem
         // If the placer has not changed, exit
         _rpdSystem.UpdateCachedPrototype(heldEntity.Value, rpd);
 
-        if (heldEntity == placerEntity && rpd.CachedPrototype.Prototype == placerProto)
+        var layer = (_placementManager.CurrentMode as AlignRPDConstruction)?.Layer ?? AtmosPipeLayer.Primary;
+        var layerProto = _rpdSystem.GetPrototypeForLayer(rpd, layer);
+        var expectedProto = layerProto?.Id ?? rpd.CachedPrototype.Prototype;
+
+        if (heldEntity == placerEntity && expectedProto == placerProto)
             return;
 
         // Create a new placer
         var newObjInfo = new PlacementInformation
         {
             MobUid = heldEntity.Value,
-            PlacementOption = _placementMode,
-            EntityType = rpd.CachedPrototype.Prototype,
-            Range = (int) Math.Ceiling(SharedInteractionSystem.InteractionRange),
+            PlacementOption = PlacementMode,
+            EntityType = expectedProto,
+            Range = (int) Math.Ceiling(rpd.CachedPrototype.Mode == RpdMode.ConstructObject ? rpd.Range : SharedInteractionSystem.InteractionRange),
+            IsTile = false,
             UseEditorContext = false,
         };
 

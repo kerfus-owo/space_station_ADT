@@ -1,5 +1,6 @@
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
+using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.GameWindow;
 using Content.Shared.Players;
@@ -21,7 +22,7 @@ namespace Content.Server.GameTicking
     [UsedImplicitly]
     public sealed partial class GameTicker
     {
-        [Dependency] private readonly IPlayerManager _playerManager = default!;
+        [Dependency] private IPlayerManager _playerManager = default!;
 
         private void InitializePlayer()
         {
@@ -58,7 +59,7 @@ namespace Content.Server.GameTicking
 
                     // Make the player actually join the game.
                     // timer time must be > tick length
-                    // Timer.Spawn(0, args.Session.JoinGame); // Corvax-Queue: Moved to `JoinQueueManager`
+                    // Timer.Spawn(0, () => _playerManager.JoinGame(session)); // Corvax-Queue: Moved to `JoinQueueManager`
 
                     var record = await _db.GetPlayerRecordByUserId(args.Session.UserId);
                     var firstConnection = record != null &&
@@ -86,31 +87,9 @@ namespace Content.Server.GameTicking
                             $"Дата создания аккаунта: {creationDate}\n" +
                             "Администрации быть внимательней :0, у данного игрока меньше 10ч на нашем сервере.\n" +
                             "ВНИМАНИЕ!!!",
-                            colorOverrid: Color.White
-                        );
-
-                        // Получаем всех администраторов
-                        var clients = _adminManager.ActiveAdmins
-                        .Where(admin => _adminManager.GetAdminData(admin)?.Flags.HasFlag(AdminFlags.Adminchat) == true)
-                        .Select(p => p.Channel).ToList();
-
-                        Filter filter = Filter.Empty();
-                        foreach (var client in clients)
-                        {
-                            var sessionAdmin = _playerManager.GetSessionByChannel(client);
-                            filter.AddPlayer(sessionAdmin);
-                        }
-
-                        var soundPath = new ResPath("/Audio/ADT/Misc/sgu.ogg");
-                        var audioParams = AudioParams.Default.WithVolume(-8f);
-                        var replay = false;
-
-                        // Каждому воспроизводим звук
-                        _audio.PlayGlobal(
-                            soundPath,
-                            filter,
-                            replay,
-                            audioParams
+                            colorOverrid: Color.White,
+                            audioPath: "/Audio/ADT/Misc/sgu.ogg",
+                            audioVolume: -8f
                         );
                     }
                     else
@@ -119,10 +98,18 @@ namespace Content.Server.GameTicking
                     }
                     // ADT-Tweak-end
 
-                    // ADT-Tweak-start: Постит в дис админчата, о заходе новых игроков
-                    if (!string.IsNullOrEmpty(_cfg.GetCVar(ADTDiscordWebhookCCVars.DiscordAdminchatWebhook)) && firstConnection)
+                    // ADT-Tweak-Start
+                    if (LobbyEnabled && _roundStartCountdownHasNotStartedYetDueToNoPlayers && !HandleLobbyWarmupConnect())
                     {
-                        var webhookUrl = _cfg.GetCVar(ADTDiscordWebhookCCVars.DiscordAdminchatWebhook);
+                        _roundStartCountdownHasNotStartedYetDueToNoPlayers = false;
+                        _roundStartTime = _gameTiming.CurTime + LobbyDuration;
+                    }
+                    // ADT-Tweak-End
+
+                    // ADT-Tweak-start: Постит в дис админчата, о заходе новых игроков
+                    if (!string.IsNullOrEmpty(_cfg.GetCVar(ADTCCVars.DiscordAdminchatWebhook)) && firstConnection)
+                    {
+                        var webhookUrl = _cfg.GetCVar(ADTCCVars.DiscordAdminchatWebhook);
 
                         if (webhookUrl == null)
                             return;
@@ -137,19 +124,17 @@ namespace Content.Server.GameTicking
                         await _discord.CreateMessage(identifier, payload);
                     }
                     // ADT-Tweak-end
-                    RaiseNetworkEvent(GetConnectionStatusMsg(), session.Channel);
+                    // RaiseNetworkEvent(GetConnectionStatusMsg(), session.Channel); // ADT-Tweak
 
                     if (firstConnection && _cfg.GetCVar(CCVars.AdminNewPlayerJoinSound))
                         _audio.PlayGlobal(new SoundPathSpecifier("/Audio/Effects/newplayerping.ogg"),
                             Filter.Empty().AddPlayers(_adminManager.ActiveAdmins), false,
                             audioParams: new AudioParams { Volume = -5f });
 
-                    if (LobbyEnabled && _roundStartCountdownHasNotStartedYetDueToNoPlayers)
-                    {
-                        _roundStartCountdownHasNotStartedYetDueToNoPlayers = false;
-                        _roundStartTime = _gameTiming.CurTime + LobbyDuration;
-                    }
-
+                    // ADT-Tweak start
+                    if (session.Channel.IsConnected)
+                        RaiseNetworkEvent(GetConnectionStatusMsg(), session.Channel);
+                    // ADT-Tweak end
                     break;
                 }
 
@@ -164,6 +149,7 @@ namespace Content.Server.GameTicking
                         else
                             SpawnWaitDb();
 
+                        _adminLogger.Add(LogType.Connection, LogImpact.Low, $"User {args.Session:Player} attached to {(args.Session.AttachedEntity != null ? ToPrettyString(args.Session.AttachedEntity) : "nothing"):entity} connected to the game.");
                         break;
                     }
 
@@ -190,6 +176,8 @@ namespace Content.Server.GameTicking
                         }
                     }
 
+                    _adminLogger.Add(LogType.Connection, LogImpact.Low, $"User {args.Session:Player} attached to {(args.Session.AttachedEntity != null ? ToPrettyString(args.Session.AttachedEntity) : "nothing"):entity} connected to the game.");
+
                     break;
                 }
 
@@ -203,6 +191,8 @@ namespace Content.Server.GameTicking
 
                     if (_playerGameStatuses.ContainsKey(args.Session.UserId)) // Corvax-Queue: Delete data only if player was in game
                         _userDb.ClientDisconnected(session);
+
+                    _adminLogger.Add(LogType.Connection, LogImpact.Low, $"User {args.Session:Player} attached to {(args.Session.AttachedEntity != null ? ToPrettyString(args.Session.AttachedEntity) : "nothing"):entity} disconnected from the game.");
                     break;
                 }
             }
@@ -272,7 +262,7 @@ namespace Content.Server.GameTicking
                 }
             }
 
-            RaiseNetworkEvent(new TickerJoinGameEvent(), session.Channel);
+                RaiseNetworkEvent(new TickerJoinGameEvent(), session.Channel);
         }
 
         private void PlayerJoinLobby(ICommonSession session)
@@ -281,9 +271,9 @@ namespace Content.Server.GameTicking
             _db.AddRoundPlayers(RoundId, session.UserId);
 
             var client = session.Channel;
-            RaiseNetworkEvent(new TickerJoinLobbyEvent(), client);
-            RaiseNetworkEvent(GetStatusMsg(session), client);
-            RaiseNetworkEvent(GetInfoMsg(), client);
+                RaiseNetworkEvent(new TickerJoinLobbyEvent(), client);
+                RaiseNetworkEvent(GetStatusMsg(session), client);
+                RaiseNetworkEvent(GetInfoMsg(), client);
             RaiseLocalEvent(new PlayerJoinedLobbyEvent(session));
         }
 

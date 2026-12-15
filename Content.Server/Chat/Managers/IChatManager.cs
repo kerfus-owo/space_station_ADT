@@ -23,7 +23,7 @@ namespace Content.Server.Chat.Managers
         void SendHookOOC(string sender, string message);
         void SendHookAdmin(string sender, string message);
         void SendAdminAnnouncement(string message, AdminFlags? flagBlacklist = null, AdminFlags? flagWhitelist = null);
-        void SendAdminAnnouncementColor(string message, AdminFlags? flagBlacklist = null, AdminFlags? flagWhitelist = null, Color? colorOverrid = null); // ADT-Tweak
+        void SendAdminAnnouncementColor(string message, AdminFlags? flagBlacklist = null, AdminFlags? flagWhitelist = null, Color? colorOverrid = null, string? audioPath = null, float audioVolume = 0); // ADT-Tweak
         void SendAdminAnnouncementMessage(ICommonSession player, string message, bool suppressLog = true);
 
         void ChatMessageToOne(ChatChannel channel, string message, string wrappedMessage, EntityUid source, bool hideChat,
@@ -50,5 +50,7 @@ namespace Content.Server.Chat.Managers
         /// <param name="player">The player sending a chat message.</param>
         /// <returns>False if the player has violated rate limits and should be blocked from sending further messages.</returns>
         RateLimitStatus HandleRateLimit(ICommonSession player);
+
+        string PrependFollowButtonIfAppropriate(string wrappedMessage, EntityUid source, INetChannel recipient);
     }
 }

@@ -19,11 +19,21 @@
     MagbootsStealObjective: 1
     CorgiMeatStealObjective: 1
     ClipboardStealObjective: 1
+    KnuckleDustersStealObjective: 1
     CaptainGunStealObjective: 0.5
     CaptainJetpackStealObjective: 0.5
     HandTeleporterStealObjective: 0.5
-#    EnergyShotgunStealObjective: 0.5 # ADT objective
-    ADTMobileDefibrillatorStealObjective: 1 # ADT Objective
+    # ADT-Tweak start
+#    EnergyShotgunStealObjective: 0.5
+    ADTMobileDefibrillatorStealObjective: 1
+    ADTBudgetCardCargoStealObjective: 0.5
+    ADTBudgetCardServiceStealObjective: 1
+    ADTBudgetCardEngineeringStealObjective: 1
+    ADTBudgetCardMedicalStealObjective: 1
+    ADTBudgetCardScienceStealObjective: 1
+    ADTBudgetCardSecurityStealObjective: 0.5
+    ADTAmassCreditsTraitorObjective: 1
+    # ADT-Tweak end
 
 - type: weightedRandom
   id: TraitorObjectiveGroupKill
@@ -48,12 +58,26 @@
 #    RandomTraitorAliveObjective: 1 - Removed because the objective was boring and didn't progress the round.
     RandomTraitorProgressObjective: 1
 
+- type: weightedRandom
+  id: TraitorObjectiveGroupSabotage
+  weights:
+    SupercritAnomaliesObjective: 1
+
+#misc objectives that don't fall other another category
+- type: weightedRandom
+  id: TraitorObjectiveGroupOther
+  weights:
+    HijackTradeStationObjective: 1
+    MailFraudObjective: 1
+
+
 #Thief groups
 - type: weightedRandom
   id: ThiefObjectiveGroups
   weights:
     ThiefObjectiveGroupCollection: 1
     ThiefObjectiveGroupItem: 1
+    ADTObjectiveGroupCreditsThief: 1 # ADT-Tweak
 
 - type: weightedRandom
   id: ThiefBigObjectiveGroups
@@ -68,27 +92,29 @@
     HeadBedsheetStealCollectionObjective: 1
     StampStealCollectionObjective: 1
     DoorRemoteStealCollectionObjective: 1
+    OfficerHandgunsStealCollectionObjective: 1         #sec
     TechnologyDiskStealCollectionObjective: 1           #sci
     MailStealCollectionObjective: 1                     #cargo
     IDCardsStealCollectionObjective: 1
-    LAMPStealCollectionObjective: 2                     #only for moth
+    LAMPStealCollectionObjective: 0.1                   #only for moth, weight decreased cause boring and insanely easy
 
 - type: weightedRandom
   id: ThiefObjectiveGroupItem
   weights:
+    ChiefEngineerToolbeltStealObjective: 0.5             #command
+    CaptainSwordStealObjective: 0.5
+    ClothingHeadsetAltMedicalStealObjective: 1
     ForensicScannerStealObjective: 1                    #sec
     FlippoEngravedLighterStealObjective: 0.5
     ClothingHeadHatWardenStealObjective: 1
     WantedListCartridgeStealObjective: 1
     # ClothingOuterHardsuitVoidParamedStealObjective: 1   #med #ADT tweak
     MedicalTechFabCircuitboardStealObjective: 1
-    ClothingHeadsetAltMedicalStealObjective: 1
     FireAxeStealObjective: 1                            #eng
     AmePartFlatpackStealObjective: 1
     ADTClothingMaskGasCEStealObjective: 1    # ADT Tweak: add gas mask CE
 # ADT-Tweak до убирал ибо вызывало ошибки. "Corvax-StealTarget"  ExpeditionsCircuitboardStealObjective: 1            #sup
     CargoShuttleCircuitboardStealObjective: 1
-    ClothingEyesHudBeerStealObjective: 1                #srv
     BibleStealObjective: 1
     ClothingNeckGoldmedalStealObjective: 1              #other
     ClothingNeckClownmedalStealObjective: 0.5
@@ -105,7 +131,7 @@
     BoozeDispenserStealObjective: 1
     AltarNanotrasenStealObjective: 1
     PlantRDStealObjective: 1
-    ToiletGoldenStealObjective: 1
+    # ToiletGoldenStealObjective: 1 # ADT-Tweak
 
 - type: weightedRandom
   id: ThiefObjectiveGroupAnimal
@@ -123,4 +149,39 @@
   id: ThiefObjectiveGroupEscape
   weights:
     EscapeThiefShuttleObjective: 1
-#Changeling, crew, wizard, when you code it...
+
+# Changeling
+- type: weightedRandom # we need these dummy groups since its shitty code that won't stand having less than two groups before the objectives themselves
+  id: ChangelingObjectiveGroupDevourDummy
+  weights:
+    ChangelingObjectiveGroupDevour: 1
+
+- type: weightedRandom
+  id: ChangelingObjectiveGroupDevour
+  weights:
+    ChangelingDevouredCountObjective: 1
+    ChangelingMostDevouredObjective: 1
+
+- type: weightedRandom
+  id: ChangelingObjectiveGroupEscapeDummy
+  weights:
+    ChangelingObjectiveGroupEscape: 1
+
+- type: weightedRandom
+  id: ChangelingObjectiveGroupEscape
+  weights:
+    ChangelingSurviveObjective: 0.5
+    ChangelingEscapeDepartmentObjective: 1.0
+    ChangelingEscapeIdentityObjective: 1.5
+
+- type: weightedRandom
+  id: ChangelingObjectiveGroupKillDummy
+  weights:
+    ChangelingObjectiveGroupKill: 1
+
+- type: weightedRandom
+  id: ChangelingObjectiveGroupKill
+  weights:
+    ChangelingKillRandomPersonObjective: 1
+
+# Crew, wizard, when you code it...

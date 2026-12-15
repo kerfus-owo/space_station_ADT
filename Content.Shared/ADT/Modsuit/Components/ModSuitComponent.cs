@@ -70,6 +70,12 @@ public sealed partial class ModSuitComponent : Component
     [DataField, AutoNetworkedField]
     public EntityUid? ActionMenuEntity;
 
+    [DataField]
+    public EntProtoId ToggleAllAction = "ADTActionToggleMODAll";
+
+    [DataField]
+    public EntityUid? ToggleAllActionEntity;
+
     #endregion
 
     #region Stats
@@ -80,10 +86,11 @@ public sealed partial class ModSuitComponent : Component
     public int MaxComplexity = 15;
 
     /// <summary>
-    ///     non-modifyed energy using. 1 toggled part - 1 energy per PowerCellDraw use
+    ///     Base battery draw per toggled part, in watts. Active modules add their
+    ///     energyUsing on top of this; see ModSuitSystem.UpdateCellDraw.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float ModEnergyBaseUsing = 0.5f;
+    public float ModEnergyBaseUsing = 0.1f;
 
     /// <summary>
     ///     Dictionary of inventory slots and entity prototypes to spawn into the clothing container.
@@ -155,6 +162,24 @@ public sealed partial class ModSuitComponent : Component
 
     [AutoNetworkedField]
     public EntityUid? TempUser = null;
+
+    [DataField]
+    public TimeSpan SequenceDelay = TimeSpan.FromSeconds(0.25);
+
+    [ViewVariables]
+    public List<EntityUid> PendingSequence = new();
+
+    [ViewVariables]
+    public TimeSpan NextSequenceTime;
+
+    [ViewVariables]
+    public EntityUid? SequenceUser;
+
+    /// <summary>
+    ///     If true, this MOD suit requires a battery to function. If false, it has infinite power.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool RequiresBattery = true;
 }
 
 [Serializable, NetSerializable]

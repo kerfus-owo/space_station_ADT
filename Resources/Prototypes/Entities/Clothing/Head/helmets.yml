@@ -42,27 +42,51 @@
   # ADT End
 
 
-#Basic Helmet (Security Helmet)
+#Security Helmet
 - type: entity
-  parent: [ClothingHeadHelmetArmoredBase, BaseSecurityContraband]
+  parent: [ClothingHeadHelmetArmoredBase, BaseFoldable, BaseSecurityContraband]
   id: ClothingHeadHelmetBasic
-  name: helmet
-  description: Standard security gear. Protects the head from impacts.
+  name: security helmet
+  description: Standard security gear. Protects the head from impacts, and comes with a visor which can be lowered to protect the eyes.
   components:
   - type: Sprite
     sprite: Clothing/Head/Helmets/security.rsi
+  #ADT-Tweak-Start
+    layers:
+    - state: icon
+      map: [ "unfoldedLayer" ]
+    - state: icon-open
+      map: ["foldedLayer"]
+      visible: false
+  #ADT-Tweak-End
   - type: Clothing
     sprite: Clothing/Head/Helmets/security.rsi
   - type: Tag
     tags:
     - WhitelistChameleon
     - SecurityHelmet
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
+
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes]
+#  - type: Foldable
+#    canFoldInsideContainer: true
+#    unfoldVerbText: fold-raise-visor-verb
+#    foldVerbText: fold-lower-visor-verb
+#  - type: FoldableClothing
+#    foldedEquippedPrefix: visor
+#    foldedHeldPrefix: visor
+#  - type: HideLayerClothing
+#    layers:
+#      Hair: HEAD
+  #ADT-Tweak-End
+  #ADT-Tweak-Start
+  - type: Foldable
+    canFoldInsideContainer: true
+    unfoldVerbText: verb-common-close
+    foldVerbText: verb-common-open
+  - type: FoldableClothing
+    foldedEquippedPrefix: open
+    foldedHeldPrefix: open
+  - type: Appearance
   #ADT-Tweak-End
 
 #Mercenary Helmet
@@ -76,9 +100,11 @@
     sprite: Clothing/Head/Helmets/merc_helmet.rsi
   - type: Clothing
     sprite: Clothing/Head/Helmets/merc_helmet.rsi
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
+  #ADT-Tweak-Start
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
+  #ADT-Tweak-End
 
 #SWAT Helmet
 - type: entity
@@ -102,12 +128,10 @@
         Caustic: 0.95
   - type: ExplosionResistance
     damageCoefficient: 0.75
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
   #ADT-Tweak-End
 
 #Syndicate SWAT Helmet
@@ -122,23 +146,27 @@
     sprite: Clothing/Head/Helmets/swat_syndicate.rsi
   - type: Clothing
     sprite: Clothing/Head/Helmets/swat_syndicate.rsi
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
   #ADT-Tweak-End
 
 #Light Riot Helmet
 - type: entity
-  parent: [ClothingHeadHelmetBase, BaseSecurityContraband]
+  parent: [ClothingHeadHelmetBase, BaseSecurityContraband] # ADT-Tweak
   id: ClothingHeadHelmetRiot
   name: light riot helmet
-  description: It's a helmet specifically designed to protect against close range attacks.
+  description: It's a helmet specifically designed to protect against close range attacks, it has a foldable visor.
   components:
   - type: Sprite
     sprite: Clothing/Head/Helmets/light_riot.rsi
+    layers:
+    - state: icon
+      map: [ "unfoldedLayer" ]
+    - state: visor-icon
+      map: [ "foldedLayer" ]
+      visible: false
   - type: Clothing
     sprite: Clothing/Head/Helmets/light_riot.rsi
   - type: IngestionBlocker
@@ -148,12 +176,22 @@
         Blunt: 0.8
         Slash: 0.8
         Piercing: 0.95
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
+
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes, mask, ears]
+#  - type: Foldable
+#    canFoldInsideContainer: true
+#    unfoldVerbText: fold-lower-visor-verb
+#    foldVerbText: fold-raise-visor-verb
+#  - type: FoldableClothing
+#    foldedEquippedPrefix: visor
+#    foldedHeldPrefix: visor
+#  - type: Tag
+#    tags:
+#    - WhitelistChameleon
+#    - SecurityHelmet
+#  - type: HideLayerClothing
+#    layers:
+#      Hair: HEAD
   #ADT-Tweak-End
 
 #Bombsuit Helmet
@@ -193,9 +231,11 @@
     sprite: Clothing/Head/Helmets/janitor_bombsuit.rsi
   - type: Clothing
     sprite: Clothing/Head/Helmets/janitor_bombsuit.rsi
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
+  #ADT-Tweak-Start
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
+  #ADT-Tweak-End
 
 #Cult Helmet
 - type: entity
@@ -216,17 +256,15 @@
         Slash: 0.8
         Piercing: 0.9
         Heat: 0.9
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes, mask, ears]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
   #ADT-Tweak-End
 
 #Space Ninja Helmet
 - type: entity
-  parent: [ClothingHeadEVAHelmetBase, BaseMajorContraband]
+  parent: [ClothingHeadEVAHelmetBase, BaseHighlyIllegalContraband]
   id: ClothingHeadHelmetSpaceNinja
   name: space ninja helmet
   description: What may appear to be a simple black garment is in fact a highly sophisticated nano-weave helmet. Standard issue ninja gear.
@@ -256,14 +294,16 @@
     sprite: Clothing/Head/Helmets/templar.rsi
   - type: Clothing
     sprite: Clothing/Head/Helmets/templar.rsi
+  - type: Item
+    storedRotation: 0
   - type: IngestionBlocker
   - type: IdentityBlocker
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes, mask, ears]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
+  #ADT-Tweak-End
+  #ADT-Tweak-Start
   - type: Tag
     tags:
       - ADTTemplarHelmet
@@ -280,9 +320,11 @@
     sprite: Clothing/Head/Helmets/thunderdome.rsi
   - type: Clothing
     sprite: Clothing/Head/Helmets/thunderdome.rsi
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
+  #ADT-Tweak-Start
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
+  #ADT-Tweak-End
 
 #Wizard Helmet
 - type: entity
@@ -297,32 +339,39 @@
     sprite: Clothing/Head/Helmets/wizardhelm.rsi
   - type: IngestionBlocker
   - type: IdentityBlocker
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes, mask, ears]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
   #ADT-Tweak-End
 
 #Fire Helmet
 - type: entity
-  parent: ClothingHeadLightBase
+  parent: [ClothingHeadLightBase, TemperatureProtection]
   id: ClothingHeadHelmetFire
   name: fire helmet
   description: An atmos tech's best friend. Provides some heat resistance and looks cool.
   components:
   - type: Sprite
     sprite: Clothing/Head/Helmets/firehelmet.rsi
+  - type: ToggleableVisuals
+    clothingVisuals:
+      head:
+      - state: equipped-helmet-light
+        shader: unshaded
   - type: Clothing
-    sprite: Clothing/Head/Helmets/firehelmet.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-helmet
     quickEquip: true
   - type: IngestionBlocker
-  - type: TemperatureProtection
-    heatingCoefficient: 0.01
-    coolingCoefficient: 0.2
   - type: FireProtection
     reduction: 0.15 # not fully sealed so less protection
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellSmall
   - type: IdentityBlocker
   - type: Tag
     tags:
@@ -332,23 +381,34 @@
     layers:
       Hair: HEAD
       Snout: HEAD
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
 
 #Atmos Fire Helmet
 - type: entity
-  parent: [ClothingHeadLightBase, BaseEngineeringContraband]
+  parent: [ClothingHeadLightBase, TemperatureProtection, BaseEngineeringContraband]
   id: ClothingHeadHelmetAtmosFire
   name: atmos fire helmet
   description: An atmos fire helmet, able to keep the user cool in any situation.
   components:
   - type: Sprite
     sprite: Clothing/Head/Helmets/atmos_firehelmet.rsi
+  - type: ToggleableVisuals
+    clothingVisuals:
+      head:
+      - state: equipped-helmet-light
+        shader: unshaded
   - type: Clothing
     sprite: Clothing/Head/Helmets/atmos_firehelmet.rsi
     quickEquip: true
+    clothingVisuals:
+      head:
+      - state: equipped-helmet
   - type: IngestionBlocker
-  - type: TemperatureProtection
-    heatingCoefficient: 0.01
-    coolingCoefficient: 0.2
   - type: FireProtection
     reduction: 0.2
   - type: PressureProtection
@@ -359,16 +419,11 @@
     tags:
     - WhitelistChameleon
     - FireHelmet
-    - CorgiWearable
   - type: HideLayerClothing
     layers:
       Hair: HEAD
       Snout: HEAD
   - type: BreathMask
-  #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes, mask, ears]
-  #ADT-Tweak-End
 
 #Chitinous Helmet
 - type: entity
@@ -388,12 +443,10 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.9
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes, mask, ears]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
   #ADT-Tweak-End
 
 #ERT HELMETS
@@ -408,12 +461,10 @@
     sprite: Clothing/Head/Helmets/ert_leader.rsi
   - type: Clothing
     sprite: Clothing/Head/Helmets/ert_leader.rsi
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
   #ADT-Tweak-End
 
 #ERT Security Helmet
@@ -427,12 +478,10 @@
     sprite: Clothing/Head/Helmets/ert_security.rsi
   - type: Clothing
     sprite: Clothing/Head/Helmets/ert_security.rsi
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
   #ADT-Tweak-End
 
 #ERT Medic Helmet
@@ -446,12 +495,10 @@
     sprite: Clothing/Head/Helmets/ert_medic.rsi
   - type: Clothing
     sprite: Clothing/Head/Helmets/ert_medic.rsi
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
   #ADT-Tweak-End
 
 #ERT Engineer Helmet
@@ -465,12 +512,10 @@
     sprite: Clothing/Head/Helmets/ert_engineer.rsi
   - type: Clothing
     sprite: Clothing/Head/Helmets/ert_engineer.rsi
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
   #ADT-Tweak-End
 
 #ERT Janitor Helmet
@@ -484,12 +529,10 @@
     sprite: Clothing/Head/Helmets/ert_janitor.rsi
   - type: Clothing
     sprite: Clothing/Head/Helmets/ert_janitor.rsi
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
   #ADT-Tweak-End
 
 - type: entity
@@ -509,12 +552,10 @@
         Slash: 0.85
         Piercing: 0.85
         Heat: 0.85
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes]
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
   #ADT-Tweak-End
 
 #Bone Helmet
@@ -533,8 +574,14 @@
     graph: BoneHelmet
     node: helmet
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes, mask]
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.92
+        Slash: 0.92
+        Piercing: 0.93
+        Heat: 0.93
+        Caustic: 0.95
   #ADT-Tweak-End
 
 #Ironclad II Helmet
@@ -548,13 +595,15 @@
     sprite: Clothing/Head/Helmets/podwars_helmet.rsi
   - type: Clothing
     sprite: Clothing/Head/Helmets/podwars_helmet.rsi
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
+  #ADT-Tweak-Start
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
+  #ADT-Tweak-End
 
 #Justice Helmet
 - type: entity
-  parent: ClothingHeadHelmetBasic
+  parent: [ClothingHeadHelmetArmoredBase, BaseSecurityContraband]
   id: ClothingHeadHelmetJustice
   name: justice helm
   description: Advanced security gear. Protects the station from ne'er-do-wells.
@@ -571,6 +620,7 @@
   - type: Clothing
     sprite: Clothing/Head/Helmets/justice.rsi
     equippedPrefix: off
+  - type: ItemToggleExaminableStatus
   - type: ItemToggle
     predictable: false # issues between ToggleCellDraw and ItemToggleActiveSound
     onUse: false
@@ -600,10 +650,10 @@
   - type: PointLight
     enabled: false
     radius: 1.4
-    energy: 1.4
+    energy: 2.5
     color: red
     netsync: false
-    mask: /Textures/Effects/LightMasks/double_cone.png
+    lightMask: ConeDouble
   - type: RotatingLight
     speed: 360
   - type: PowerCellSlot
@@ -622,12 +672,20 @@
   - type: Construction
     graph: HelmetJustice
     node: helmet
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
   #ADT-Tweak-Start
-  - type: CoveredSlot
-    slots: [eyes]
+#  - type: HideLayerClothing
+#    layers:
+#      Hair: HEAD
+#  - type: Tag
+#    tags:
+#    - WhitelistChameleon
+#    - SecurityHelmet
+  #ADT-Tweak-End
+  #ADT-Tweak-Start
+  - type: Tag
+    tags:
+    - WhitelistChameleon
+    - SecurityHelmet
   #ADT-Tweak-End
 
 - type: entity
@@ -639,9 +697,11 @@
     slots:
       cell_slot:
         name: power-cell-slot-component-slot-name-default
-  - type: HideLayerClothing
-    layers:
-      Hair: HEAD
+  #ADT-Tweak-Start
+  #- type: HideLayerClothing
+  #  layers:
+  #    Hair: HEAD
+  #ADT-Tweak-End
 
 - type: entity
   parent: BaseAction
@@ -654,3 +714,23 @@
     itemIconStyle: BigItem
   - type: InstantAction
     event: !type:ToggleActionEvent
+
+#card helmet
+- type: entity
+  parent: ClothingHeadHelmetBase
+  id: CardHelmet
+  name: cardboard helmet
+  description: A medieval helmet built from cardboard.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Helmets/card_helmet.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Helmets/card_helmet.rsi
+  - type: IngestionBlocker
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+  - type: Construction
+    graph: cardHelmet
+    node: cardhelmet

@@ -15,11 +15,7 @@ namespace Content.Shared.Chemistry.Components;
 [Access(typeof(SolutionPurgeSystem))]
 public sealed partial class SolutionPurgeComponent : Component
 {
-    /// <summary>
-    /// The name of the solution to detract from.
-    /// </summary>
-    [DataField(required: true)]
-    public string Solution = string.Empty;
+    public override bool SessionSpecific => true; // ADT-Tweak
 
     /// <summary>
     /// The reagent(s) to be ignored when purging the solution

@@ -1,8 +1,22 @@
+#- type: latheRecipe
+#  id: ADTMaterialBScrystalArt
+#  result: ADTMaterialBScrystalArt1
+#  completetime: 5
+#  materials:
+#    Plasma: 200
+#    Diamond: 200
+#    ADTBScrystal: 100
+
+# Adventure Space MIT
 - type: latheRecipe
-  id: ADTMaterialBScrystalArt
-  result: ADTMaterialBScrystalArt1
-  completetime: 5
+  parent: BaseCircuitboardRecipe
+  abstract: true
+  id: BasePlSiGoCircuitboardRecipe
   materials:
-    Plasma: 200
-    Diamond: 200
-    ADTBScrystal: 100
+    Steel: 100
+    Plastic: 150
+    Glass: 150
+    Plasma: 100
+    Silver: 150
+    Gold: 100
+# Adventure Space MIT

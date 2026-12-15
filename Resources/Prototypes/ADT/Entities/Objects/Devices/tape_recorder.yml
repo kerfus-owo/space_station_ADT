@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   parent: BaseItem
   id: ADTTapeRecorder
   name: tape recorder
@@ -71,6 +71,7 @@
   - type: Item
     size: Tiny
   - type: Damageable
+  - type: Injurable
   - type: TapeCassette
     maxCapacity: 180
     repairWhitelist:
@@ -96,7 +97,7 @@
   id: CassetteTapeInterview
   components:
   - type: Label
-    currentLabel: Interview with Garry Smosh
+    localizedLabel: adt-cassette-label-interview-garry-smosh
   - type: TapeCassette
     recordedData:
       - timestamp: 2

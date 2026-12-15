@@ -1,6 +1,6 @@
 - type: entity
   id: DiseaseDiagnoser
-  parent: [ BaseMachinePowered, SmallConstructibleMachine ]
+  parent: [ BaseMachinePowered, SmallConstructibleMachine, BaseSmallConstructibleMachineDestructible ]
   name: Disease Diagnoser Delta Extreme
   description: A machine that analyzes disease samples.
   placement:
@@ -17,6 +17,43 @@
   - type: Appearance
   - type: Machine
     board: DiagnoserMachineCircuitboard
+  # ADT-Tweak-Start
+  - type: GenericVisualizer
+    visuals:
+      enum.DiseaseDiagnoserVisuals.Printing:
+        enum.DiseaseMachineVisualLayers.IsRunning:
+          True: {state: "running"}
+          False: {state: "icon"}
+      enum.PowerDeviceVisuals.Powered:
+        enum.DiseaseMachineVisualLayers.IsOn:
+          True: { visible: True }
+          False: { visible: False }
+  - type: ItemSlots
+    slots:
+      swab:
+        whitelist:
+          components:
+          - BotanySwab
+  - type: ContainerContainer
+    containers:
+      swab: !type:ContainerSlot
+      machine_board: !type:Container
+      machine_parts: !type:Container
+  - type: DiseaseDiagnoser
+    workDuration: 5
+    workingSound:
+      path: /Audio/Machines/spinning.ogg
+      params:
+        volume: -4
+  # ADT-Tweak-End
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
 
 - type: entity
   name: disease diagnoser report
@@ -37,7 +74,7 @@
   - type: PaperVisuals
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_perforated.svg.96dpi.png"
     headerImagePath: "/Textures/Interface/Paper/paper_heading_virus.svg.96dpi.png"
-    headerMargin: 0.0, 0.0, 0.0, 6.0
+    headerMargin: 0.0, 6.0, 0.0, 0.0
     backgroundImageTile: true
     backgroundPatchMargin: 0.0, 6.0, 0.0, 6.0
     contentMargin: 12.0, 0.0, 12.0, 0.0

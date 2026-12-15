@@ -6,57 +6,53 @@
   flavor: bitter
   color: "#e69edd"
   metabolisms:
-    Gas:
+    Respiration:
       effects:
-      - !type:GenericStatusEffect
+      - !type:ModifyStatusEffect
         # Filo tweak
         conditions:
-        - !type:OrganType
-          type: Novakid
-          shouldHave: false
+        - !type:MetabolizerTypeCondition
+          type: [ Novakid ]
         # Filo tweak
-        key: SeeingRainbows
-        component: SeeingRainbows
+        effectProto: StatusEffectSeeingRainbow
         type: Add
         time: 8
-        refresh: false
       - !type:HealthChange
         conditions:
-        - !type:ReagentThreshold
+        - !type:ReagentCondition
           reagent: BZ
           min: 0.5
-        scaleByQuantity: true
         ignoreResistances: true
         damage:
           types:
             Cellular: 0.005
       - !type:PopupMessage
         conditions:
-        - !type:ReagentThreshold
+        - !type:ReagentCondition
           reagent: BZ
           min: 1
-        - !type:OrganType
-          type: Slime
+        - !type:MetabolizerTypeCondition
+          type: [ Slime ]
         type: Local
         visualType: Medium
         messages: [ "effect-sleepy" ]
         probability: 0.1
-      - !type:MovespeedModifier
+      - !type:MovementSpeedModifier
         conditions:
-        - !type:ReagentThreshold
+        - !type:ReagentCondition
           reagent: BZ
           min: 1
-        - !type:OrganType
-          type: Slime
+        - !type:MetabolizerTypeCondition
+          type: [ Slime ]
         walkSpeedModifier: 0.65
         sprintSpeedModifier: 0.65
       - !type:GenericStatusEffect
         conditions:
-        - !type:ReagentThreshold
+        - !type:ReagentCondition
           reagent: BZ
           min: 1
-        - !type:OrganType
-          type: Slime
+        - !type:MetabolizerTypeCondition
+          type: [ Slime ]
         key: ForcedSleep
         component: ForcedSleeping
         time: 3
@@ -72,56 +68,24 @@
   boilingPoint: -183.0
   meltingPoint: -218.4
   metabolisms:
-    Gas:
+    Respiration:
       effects:
       - !type:Oxygenate
         factor: 8
         conditions:
-        - !type:OrganType
-          type: Human
-      - !type:Oxygenate
-        factor: 8
-        conditions:
-        - !type:OrganType
-          type: Novakid
-      - !type:Oxygenate
-        factor: 8
-        conditions:
-        - !type:OrganType
-          type: Drask
-      - !type:Oxygenate
-        factor: 8
-        conditions:
-        - !type:OrganType
-          type: Animal
-      - !type:Oxygenate
-        factor: 8
-        conditions:
-        - !type:OrganType
-          type: Rat
-      - !type:Oxygenate
-        factor: 8
-        conditions:
-        - !type:OrganType
-          type: Plant
-      - !type:Oxygenate
-        factor: 8
-        conditions:
-        - !type:OrganType
-          type: Resomi
+        - !type:MetabolizerTypeCondition
+          type: [ Human, Novakid, Drask, Animal, Rat, Plant, Resomi, Arachnid, Ursus ]
       - !type:ModifyLungGas
         conditions:
-        - !type:OrganType
-          type: Vox
-          shouldHave: false
+        - !type:MetabolizerTypeCondition
+          type: [ Vox ]
         ratios:
           CarbonDioxide: 1.0
           Pluoxium: -1.0
       - !type:HealthChange
         conditions:
-        - !type:OrganType
-          type: Vox
-        scaleByQuantity: true
+        - !type:MetabolizerTypeCondition
+          type: [ Vox ]
         ignoreResistances: true
         damage:
           types:
@@ -148,19 +112,18 @@
   boilingPoint: -253.0
   meltingPoint: -259.2
   metabolisms:
-    Gas:
+    Respiration:
       effects:
-      - !type:MovespeedModifier
+      - !type:MovementSpeedModifier
         conditions:
-          - !type:ReagentThreshold
+          - !type:ReagentCondition
             reagent: Nitrium
             min: 3
-        statusLifetime: 15
         walkSpeedModifier: 1.35
         sprintSpeedModifier: 1.35
       - !type:GenericStatusEffect
         conditions:
-          - !type:ReagentThreshold
+          - !type:ReagentCondition
             reagent: Nitrium
             min: 6
         key: Stun
@@ -168,7 +131,7 @@
         type: Remove
       - !type:GenericStatusEffect
         conditions:
-          - !type:ReagentThreshold
+          - !type:ReagentCondition
             reagent: Nitrium
             min: 6
         key: KnockedDown
@@ -176,7 +139,7 @@
         type: Remove
       - !type:GenericStatusEffect
         conditions:
-          - !type:ReagentThreshold
+          - !type:ReagentCondition
             reagent: Nitrium
             min: 6
         key: ForcedSleep
@@ -185,10 +148,9 @@
         type: Remove
       - !type:HealthChange
         conditions:
-          - !type:ReagentThreshold
+          - !type:ReagentCondition
             reagent: Nitrium
             min: 9
-        scaleByQuantity: true
         ignoreResistances: true
         damage:
           types:
@@ -204,29 +166,29 @@
   boilingPoint: -253.0
   meltingPoint: -259.2
   metabolisms:
-    Gas:
+    Respiration:
       effects:
       - !type:GenericStatusEffect
         conditions:
-        - !type:ReagentThreshold
+        - !type:ReagentCondition
           reagent: Healium
           min: 1
         key: ForcedSleep
         component: ForcedSleeping
-        refresh: false
         type: Add
       - !type:HealthChange
         conditions:
-        - !type:ReagentThreshold
+        - !type:ReagentCondition
           reagent: Healium
           min: 2
-        scaleByQuantity: true
         ignoreResistances: true
         damage:
-          groups:
-            Brute: -1.5
-            Burn: -2
           types:
+            Blunt: -0.5
+            Slash: -0.5
+            Piercing: -0.5
+            Heat: -1
+            Shock: -1
             Asphyxiation: -0.5
             Poison: -0.5
 
@@ -261,15 +223,14 @@
   boilingPoint: -253.0
   meltingPoint: -259.2
   metabolisms:
-    Gas:
+    Respiration:
       effects:
       - !type:HealthChange
         conditions:
-        - !type:ReagentThreshold
+        - !type:ReagentCondition
           reagent: Zauker
           min: 0.25
           max: 8
-        scaleByQuantity: true
         ignoreResistances: true
         damage:
           types:
@@ -279,10 +240,9 @@
             Bloodloss: 0.25
       - !type:HealthChange
         conditions:
-        - !type:ReagentThreshold
+        - !type:ReagentCondition
           reagent: Zauker
           min: 8
-        scaleByQuantity: true
         ignoreResistances: true
         damage:
           types:

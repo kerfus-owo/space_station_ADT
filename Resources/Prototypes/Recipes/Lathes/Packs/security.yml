@@ -10,6 +10,7 @@
   - TargetHuman
   - TargetSyndicate
   - Zipties
+  - SecurityBola
 
 # Practice ammo/mags and practice weapons
 - type: latheRecipePack
@@ -51,9 +52,6 @@
   - MagazinePistolSubMachineGunTopMountedEmpty
   - MagazineRifle
   - MagazineRifleEmpty
-  - MagazineShotgun
-  - MagazineShotgunEmpty
-  - MagazineShotgunSlug
   - SpeedLoaderMagnum
   - SpeedLoaderMagnumEmpty
   - ADTSpeedLoaderMagnumLesser # ADT tweak
@@ -80,7 +78,7 @@
   - PowerCageMedium
   - PowerCageSmall
   - TelescopicShield
-  - ClothingBackpackHarmpack
+  # - ClothingBackpackHarmpack # ADT-Tweak
 
 - type: latheRecipePack
   id: SecurityBoards
@@ -91,10 +89,14 @@
   - ShuttleGunSvalinnMachineGunCircuitboard
 
 - type: latheRecipePack
-  parent:
-  - ScienceExplosives # sec gets everything for modular grenade making that sci does
+  # ADT-Tweak-Start
+  # parent:
+  # - ScienceExplosives # sec gets everything for modular grenade making that sci does
+  # ADT-Tweak-End
   id: SecurityExplosives
   recipes:
+  - CableDetStack1
+  - EmptyDetonator
   - ExplosivePayload
   - GrenadeBlast
   - GrenadeEMP
@@ -107,32 +109,32 @@
   recipes:
   - BoxBeanbag
   - BoxShotgunIncendiary
-  - BoxShotgunUranium
+  # - BoxShotgunUranium # ADT-Tweak - вырезан крафт урановых патронов
   - BoxShellTranquilizer
   - MagazineBoxLightRifleIncendiary
-  - MagazineBoxLightRifleUranium
+  # - MagazineBoxLightRifleUranium # ADT-Tweak - вырезан крафт урановых патронов
   - MagazineBoxMagnumIncendiary
-  - MagazineBoxMagnumUranium
+  # - MagazineBoxMagnumUranium # ADT-Tweak - вырезан крафт урановых патронов
   - ADTMagazineBoxMagnumLesserIncendiary # ADT tweak
-  - ADTMagazineBoxMagnumLesserUranium # ADT tweak
+  # - ADTMagazineBoxMagnumLesserUranium # ADT tweak # ADT-Tweak - вырезан крафт урановых патронов
   - MagazineBoxPistolIncendiary
-  - MagazineBoxPistolUranium
+  # - MagazineBoxPistolUranium # ADT-Tweak - вырезан крафт урановых патронов
   - MagazineBoxRifleIncendiary
-  - MagazineBoxRifleUranium
+  # - MagazineBoxRifleUranium # ADT-Tweak - вырезан крафт урановых патронов
   - MagazineLightRifleIncendiary
-  - MagazineLightRifleUranium
+  # - MagazineLightRifleUranium # ADT-Tweak - вырезан крафт урановых патронов
   - MagazinePistolIncendiary
-  - MagazinePistolUranium
+  # - MagazinePistolUranium # ADT-Tweak - вырезан крафт урановых патронов
   - MagazinePistolSubMachineGunIncendiary
-  - MagazinePistolSubMachineGunUranium
+  # - MagazinePistolSubMachineGunUranium # ADT-Tweak - вырезан крафт урановых патронов
   - MagazineRifleIncendiary
-  - MagazineRifleUranium
+  # - MagazineRifleUranium # ADT-Tweak - вырезан крафт урановых патронов
   - MagazineShotgunBeanbag
   - MagazineShotgunIncendiary
   - SpeedLoaderMagnumIncendiary
-  - SpeedLoaderMagnumUranium
+  # - SpeedLoaderMagnumUranium # ADT-Tweak - вырезан крафт урановых патронов
   - ADTSpeedLoaderMagnumLesserIncendiary # ADT tweak
-  - ADTSpeedLoaderMagnumLesserUranium # ADT tweak
+  # - ADTSpeedLoaderMagnumLesserUranium # ADT tweak # ADT-Tweak - вырезан крафт урановых патронов
 
 - type: latheRecipePack
   id: SecurityWeapons
@@ -143,9 +145,13 @@
   - WeaponLaserCarbine
   - WeaponXrayCannon
   - WeaponTemperatureGun
-  - ADTWeaponIonRifle  #ADT tweak
-  - ADTWeaponIonCarbine #ADT tweak
-  
+  # ADT-Tweak-Start
+  - ADTWeaponIonRifle
+  - ADTWeaponIonCarbine
+  - WeaponLaserSvalinn
+  - ADTWeaponLaserSvalinnRifle
+  # ADT-Tweak-End
+
 - type: latheRecipePack
   id: SecurityDisablers
   recipes:
